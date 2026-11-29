@@ -6,8 +6,13 @@ Use `vp run dev` to start the workspace. Before substantial work, run `vpx @tans
 
 - Keep project documentation accurate. For changes to `AGENTS.md` or `.agents/`, follow the [repository guidance policy](../AGENTS.md). Ask only when the request conflicts with an existing convention and the user has yet to resolve the conflict.
 - After code or config changes, run `vp check --fix` from the owning package. Use `vp run -w fix` for cross-package, root, generated, or workspace changes. These commands format, lint, and typecheck. For larger work, run at meaningful milestones and before handoff. Fix issues in scope and rerun the same command. Run [focused tests](testing.md) after fixes.
-- For Markdown-only changes, use the narrow formatter when applicable. Check generated output and command results before claiming completion. Use commit hooks as a backstop. Use Conventional Commits and task-based branch prefixes such as `feat/` and `fix/`.
+- For Markdown-only changes, use the narrow formatter when applicable. Check generated output and command results before claiming completion. Use commit hooks as a backstop.
 - Reserve `vp run fallow` for explicitly requested cleanup analysis. Verify findings against dynamic usage, entry points, generated files, and package boundaries before changing code. Keep it out of normal validation and hooks.
+
+## Git
+
+- Use Conventional Commits and choose the type that describes the change's purpose, such as `feat`, `fix`, `perf`, `refactor`, or `docs`. Use task-based branch prefixes such as `feat/` and `fix/`.
+- Make each commit independently reviewable. Group related code, tests, and supporting docs in the same commit. Split unrelated features, fixes, performance improvements, and refactors into separate commits, even when they touch the same file. Review the staged diff before each commit.
 
 ## Operations with side effects
 

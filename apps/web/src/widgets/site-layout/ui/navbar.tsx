@@ -1,12 +1,13 @@
 "use client";
 
 import { useLocation } from "@tanstack/react-router";
-import { Suspense, lazy } from "react";
+import { Hydrate } from "@tanstack/react-start";
+import { condition } from "@tanstack/react-start/hydration";
+import { Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { m } from "@tsu-stack/i18n/messages";
 import { Link } from "@tsu-stack/i18n/tanstack-start/components/link";
 import { Button } from "@tsu-stack/ui/components/button";
-import { useScroll } from "@tsu-stack/ui/hooks/use-scroll";
 import { cn } from "@tsu-stack/ui/lib/utils";
 
 import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
@@ -14,10 +15,12 @@ import { Logo } from "@/shared/ui/logo";
 import { ThemeSwitcher } from "@/shared/ui/theme-switcher";
 
 import { useNavbarUserQuery } from "@/widgets/site-layout/api/navbar-user.query";
+import { desktopNavMediaQuery } from "@/widgets/site-layout/config/nav-links.config";
 
 import { appConfig } from "@/config/app.config";
 
 import { DesktopNav } from "./desktop-nav";
+import { HomeNavigationLink } from "./home-navigation-link";
 import { MobileNav } from "./mobile-nav";
 
 const AccountMenu = lazy(async () => {
@@ -25,60 +28,83 @@ const AccountMenu = lazy(async () => {
   return { default: auth.AccountMenu };
 });
 
+function subscribeDesktopNav(onChange: () => void) {
+  const mediaQuery = window.matchMedia(desktopNavMediaQuery);
+  mediaQuery.addEventListener("change", onChange);
+  return () => mediaQuery.removeEventListener("change", onChange);
+}
+
+function matchesDesktopNav() {
+  return typeof window !== "undefined" && window.matchMedia(desktopNavMediaQuery).matches;
+}
+
 export function Navbar() {
-  const scrolled = useScroll(0);
+  const topMarkerRef = useRef<HTMLDivElement>(null);
+  const [scrolled, setScrolled] = useState(false);
   const { data: user } = useNavbarUserQuery();
   const pathname = useLocation({ select: (location) => location.pathname });
+  const isDesktop = useSyncExternalStore(subscribeDesktopNav, matchesDesktopNav, () => false);
+  // Consult the live breakpoint during hydration and update when it changes.
+  const desktopHydration = condition(isDesktop || matchesDesktopNav());
+
+  useEffect(() => {
+    const marker = topMarkerRef.current;
+    if (!marker || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.rootBounds) setScrolled(entry.boundingClientRect.top < entry.rootBounds.top);
+      },
+      { threshold: 1 }
+    );
+    observer.observe(marker);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 border-b border-transparent bg-background motion-safe:transition-[border-color,box-shadow] lg:bg-background/85 lg:backdrop-blur-xl",
-        scrolled && "border-border/70"
-      )}
-    >
-      <div className="home-container flex h-14 items-center justify-between gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr]">
-        <Link
-          to="/"
-          className="inline-flex shrink-0 justify-self-start rounded-sm transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-ring"
-          aria-label={m.navbar__home({ siteName: appConfig.site.shortName })}
-        >
-          <Logo className="h-5 text-base" />
-        </Link>
-        <DesktopNav />
-        <div className="flex items-center justify-end gap-1.5">
-          <LocaleSwitcher />
-          <ThemeSwitcher size="icon-sm" radius="full" />
-          {user ? (
-            <Suspense fallback={<span aria-hidden="true" className="size-8 shrink-0" />}>
-              <AccountMenu user={user} />
-            </Suspense>
-          ) : (
-            <>
-              <Button
-                className="hidden lg:inline-flex"
-                size="sm"
-                radius="full"
-                variant="ghost"
-                nativeLink
-                render={<Link to="/sign-in" />}
-              >
-                {m.auth__sign_in_link()}
-              </Button>
+    <>
+      <div ref={topMarkerRef} aria-hidden="true" className="pointer-events-none absolute start-0 top-0 size-px" />
+      <header
+        className={cn(
+          "sticky top-0 z-50 border-b border-transparent bg-background motion-safe:transition-[border-color,box-shadow] lg:bg-background/85 lg:backdrop-blur-xl",
+          scrolled && "border-border/70"
+        )}
+      >
+        <div className="home-container flex h-14 items-center justify-between gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+          <HomeNavigationLink
+            href="/"
+            className="inline-flex shrink-0 justify-self-start rounded-sm transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-ring"
+            aria-label={m.navbar__home({ siteName: appConfig.site.shortName })}
+          >
+            <Logo className="h-5 text-base" />
+          </HomeNavigationLink>
+          <div className="hidden lg:block">
+            <Hydrate when={desktopHydration} split={false}>
+              <DesktopNav />
+            </Hydrate>
+          </div>
+          <div className="flex items-center justify-end gap-1.5">
+            <LocaleSwitcher />
+            <ThemeSwitcher size="icon-sm" radius="full" />
+            {user ? (
+              <Suspense fallback={<span aria-hidden="true" className="size-8 shrink-0" />}>
+                <AccountMenu user={user} />
+              </Suspense>
+            ) : (
               <Button
                 className="hidden lg:inline-flex"
                 size="sm"
                 radius="full"
                 nativeLink
-                render={<Link to="/sign-in" />}
+                render={<Link to="/sign-in" preload="intent" />}
               >
                 {m.navbar__get_started()}
               </Button>
-            </>
-          )}
-          <MobileNav key={pathname} showGuestActions={!user} />
+            )}
+            <MobileNav key={pathname} showGuestActions={!user} />
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+    </>
   );
 }

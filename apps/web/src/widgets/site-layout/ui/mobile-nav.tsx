@@ -8,7 +8,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@t
 import { Button } from "@tsu-stack/ui/components/button";
 import { cn } from "@tsu-stack/ui/lib/utils";
 
-import { getHomeNavigation } from "@/widgets/site-layout/config/nav-links.config";
+import { desktopNavMediaQuery, getHomeNavigation } from "@/widgets/site-layout/config/nav-links.config";
 
 import { NavLinkItem } from "./nav-link-item";
 
@@ -26,7 +26,7 @@ export function MobileNav({ showGuestActions }: { showGuestActions: boolean }) {
 
   useEffect(() => {
     if (!open) return;
-    const desktop = window.matchMedia("(min-width: 64rem)");
+    const desktop = window.matchMedia(desktopNavMediaQuery);
     const closeOnDesktop = () => {
       if (desktop.matches) setOpen(false);
     };
@@ -95,14 +95,13 @@ export function MobileNav({ showGuestActions }: { showGuestActions: boolean }) {
               <NavLinkItem key={href} href={href} label={label} onClick={close} className="px-4 py-2 text-lg" />
             ))}
             {showGuestActions && (
-              <div className="mt-5 grid grid-cols-2 gap-2">
-                <Button className="w-full" variant="outline" nativeLink render={<Link to="/sign-in" onClick={close} />}>
-                  {m.auth__sign_in_link()}
-                </Button>
-                <Button className="w-full" nativeLink render={<Link to="/sign-in" onClick={close} />}>
-                  {m.navbar__get_started()}
-                </Button>
-              </div>
+              <Button
+                className="mt-5 w-full"
+                nativeLink
+                render={<Link to="/sign-in" preload="intent" onClick={close} />}
+              >
+                {m.navbar__get_started()}
+              </Button>
             )}
           </div>
         )}

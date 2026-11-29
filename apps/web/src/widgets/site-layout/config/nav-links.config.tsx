@@ -20,6 +20,8 @@ import { apiDocsUrl, repositoryUrl, scaffoldingUrl } from "@/shared/config/proje
 
 import { type LinkItemType } from "@/widgets/site-layout/types";
 
+export const desktopNavMediaQuery = "(min-width: 64rem)";
+
 export function getHomeNavigation() {
   const source = `${repositoryUrl}/tree/main`;
   const application: LinkItemType[] = [
