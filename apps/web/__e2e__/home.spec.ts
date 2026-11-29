@@ -59,7 +59,10 @@ test("keeps the public navbar usable while the mobile menu is open", async ({ pa
   await expect(page.locator("html")).toHaveClass(/\blight\b/);
   await expect(menu).toBeVisible();
 
-  await menu.getByRole("button", { name: "Resources" }).focus();
+  const resources = menu.locator("summary").filter({ hasText: /^Resources$/ });
+  await resources.press("Enter");
+  await expect(resources).toBeFocused();
+  await expect(menu.locator("details[open]")).toContainText("Resources");
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
   await expect(page.getByRole("main")).toBeVisible();
@@ -83,6 +86,19 @@ test("keeps the public navbar usable while the mobile menu is open", async ({ pa
   await menu.getByRole("link", { name: "Anmelden", exact: true }).click();
   await expect(page).toHaveURL(/\/de\/sign-in\/?(?:\?|$)/);
   await expect(page.getByLabel("E-Mail", { exact: true })).toBeVisible();
+});
+
+test("keeps the setup terminal in sync with the selected step", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./");
+
+  const setup = page.locator("#request-path");
+  const title = "Choose your stack";
+  const step = setup.locator("summary").filter({ hasText: title });
+  await step.press("Enter");
+  await expect(step).toHaveAttribute("aria-current", "step");
+  await expect(setup.locator("details[open]")).toHaveText(new RegExp(title));
+  await expect(setup.locator('[data-slot="setup-display"] [data-slot="card-title"]')).toHaveText(title);
 });
 
 test("keeps legal navigation and content in the selected locale", async ({ page }) => {

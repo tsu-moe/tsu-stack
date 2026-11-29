@@ -23,12 +23,20 @@ const TERMINAL_ACTION_MS = STEP_DURATION_MS - TERMINAL_OUTPUT_HOLD_MS;
 const TERMINAL_TICK_MS = 32;
 const MIN_VISIBLE_RATIO = 0.25;
 
+const SETUP_PROGRESS_KEYFRAMES = `
+@keyframes setup-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+`;
+
 export function SetupSection() {
   const { ref, when, hydrate } = useHomeWidgetHydration();
   const { interactionProps, onHydrated } = useDeferredAccordionIntent(ref, hydrate);
 
   return (
     <section id="request-path" aria-labelledby="home-setup-title" className="scroll-mt-20">
+      <style>{SETUP_PROGRESS_KEYFRAMES}</style>
       <SectionHeading
         id="home-setup-title"
         primary={m.home_page__setup_journey_title()}
@@ -119,50 +127,42 @@ function SetupDemo() {
           <AccordionItem
             key={id}
             value={id}
-            className="relative isolate rounded-xl border-0 bg-transparent transition-colors hover:bg-muted/35 motion-reduce:transition-none lg:grow data-open:bg-muted/55"
+            className="relative isolate rounded-xl border-0 bg-transparent transition-colors [--accordion-duration:300ms] [--accordion-easing:cubic-bezier(0.23,1,0.32,1)] open:bg-muted/55 hover:bg-muted/35 motion-reduce:transition-none lg:grow"
           >
-            {index === activeIndex && (
-              <span
-                ref={progressRef}
-                data-slot="setup-step-progress"
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 -z-10 origin-left bg-foreground/6 motion-safe:animate-[setup-progress_linear_both] motion-reduce:hidden"
-                style={{
-                  animationDuration: STEP_DURATION_MS + "ms",
-                  animationPlayState: canAutoplay ? "running" : "paused"
-                }}
-                onAnimationEnd={() =>
-                  setActiveIndex((current) => (current === index ? (index + 1) % setupSteps.length : current))
-                }
-              />
-            )}
             <AccordionTrigger
               showIndicator={false}
               aria-current={index === activeIndex ? "step" : undefined}
-              className="rounded-xl px-5 py-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-panel-open:pb-0"
+              className="rounded-xl px-5 py-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [[open]>&]:pb-0"
             >
+              {index === activeIndex && (
+                <span
+                  ref={progressRef}
+                  data-slot="setup-step-progress"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 -z-10 origin-left bg-foreground/6 motion-safe:animate-[setup-progress_linear_both] motion-reduce:hidden"
+                  style={{
+                    animationDuration: STEP_DURATION_MS + "ms",
+                    animationPlayState: canAutoplay ? "running" : "paused"
+                  }}
+                  onAnimationEnd={() =>
+                    setActiveIndex((current) => (current === index ? (index + 1) % setupSteps.length : current))
+                  }
+                />
+              )}
               <span className="relative block">
                 <span
                   aria-hidden="true"
-                  className="block font-mono text-sm text-muted-foreground transition-colors duration-200 group-data-panel-open/trigger:text-foreground motion-reduce:transition-none"
+                  className="block font-mono text-sm text-muted-foreground transition-colors duration-200 motion-reduce:transition-none [details[open]_&]:text-foreground"
                 >
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <span className="mt-1.5 block text-lg font-medium tracking-tight text-muted-foreground transition-colors duration-200 group-data-panel-open/trigger:text-foreground motion-reduce:transition-none">
+                <span className="mt-1.5 block text-lg font-medium tracking-tight text-muted-foreground transition-colors duration-200 motion-reduce:transition-none [details[open]_&]:text-foreground">
                   {title()}
                 </span>
               </span>
             </AccordionTrigger>
-            <AccordionContent
-              className="min-h-0 overflow-hidden p-0"
-              render={(props) => (
-                <div
-                  {...props}
-                  className="grid grid-rows-[1fr] transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] not-data-open:grid-rows-[0fr] data-starting-style:grid-rows-[0fr] motion-reduce:transition-none"
-                />
-              )}
-            >
-              <span className="block max-w-sm px-5 pt-2 pb-4 text-sm leading-6 text-muted-foreground opacity-100 transition-opacity duration-300 in-data-ending-style:opacity-0 in-data-starting-style:opacity-0 motion-reduce:transition-none">
+            <AccordionContent className="min-h-0 overflow-hidden p-0">
+              <span className="block max-w-sm px-5 pt-2 pb-4 text-sm leading-6 text-muted-foreground">
                 {description()}
               </span>
             </AccordionContent>
