@@ -1,4 +1,4 @@
-import { useLocation } from "@tsu-stack/i18n/tanstack-start/hooks/use-location";
+import { useLocation } from "@tsu-stack/i18n/tanstack-start/hooks/use-location.hook";
 import { SidebarInset, SidebarProvider } from "@tsu-stack/ui/components/sidebar";
 import { cn } from "@tsu-stack/ui/lib/utils";
 

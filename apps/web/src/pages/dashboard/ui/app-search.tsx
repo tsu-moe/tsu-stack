@@ -22,7 +22,7 @@ import {
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@tsu-stack/ui/components/empty";
 import { Kbd } from "@tsu-stack/ui/components/kbd";
 import { useSidebar } from "@tsu-stack/ui/components/sidebar";
-import { useKeypress } from "@tsu-stack/ui/hooks/use-keypress";
+import { useKeypress } from "@tsu-stack/ui/hooks/use-keypress.hook";
 
 import { getDashboardNavigation } from "@/pages/dashboard/config/dashboard-navigation.config";
 import { type SidebarNavGroup, type SidebarNavItem } from "@/pages/dashboard/types";

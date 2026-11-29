@@ -1,6 +1,6 @@
 import { useForm } from "@tanstack/react-form";
 
-import { useNavigate } from "@tsu-stack/i18n/tanstack-start/hooks/use-navigate";
+import { useNavigate } from "@tsu-stack/i18n/tanstack-start/hooks/use-navigate.hook";
 import { type NavigateTo } from "@tsu-stack/i18n/tanstack-start/types";
 
 import { useSignInMutation } from "@/features/auth/api/sign-in.mutation";
