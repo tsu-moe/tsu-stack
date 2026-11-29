@@ -95,7 +95,11 @@ export function MobileNav({ showGuestActions }: { showGuestActions: boolean }) {
               <NavLinkItem key={href} href={href} label={label} onClick={close} className="px-4 py-2 text-lg" />
             ))}
             {showGuestActions && (
-              <Button className="mt-5 w-full" nativeLink render={<Link to="/sign-in" onClick={close} />}>
+              <Button
+                className="mt-5 w-full"
+                nativeLink
+                render={<Link to="/sign-in" preload="intent" onClick={close} />}
+              >
                 {m.navbar__get_started()}
               </Button>
             )}
