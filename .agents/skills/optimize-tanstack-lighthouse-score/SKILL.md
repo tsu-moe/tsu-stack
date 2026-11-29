@@ -1,9 +1,9 @@
 ---
-name: optimize-tanstack-performance
-description: Diagnose and improve loading, navigation, and runtime performance in TanStack Start and TanStack Router applications. Use for production Lighthouse or Core Web Vitals regressions, slow SSR or prerendering, costly hydration or bundles, and slow interactions or route transitions.
+name: optimize-tanstack-lighthouse-score
+description: Diagnose Lighthouse and Core Web Vitals regressions in TanStack Start and TanStack Router apps. Improve rendering, hydration, assets, runtime work, and route transitions using production traces.
 ---
 
-# Optimize TanStack performance
+# Optimize TanStack Lighthouse score
 
 ## Workflow
 
