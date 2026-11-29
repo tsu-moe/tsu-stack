@@ -1,4 +1,4 @@
-import { environmentManager, queryOptions } from "@tanstack/react-query";
+import { type QueryClient, environmentManager, queryOptions } from "@tanstack/react-query";
 
 import { $getUser } from "#@/react/tanstack-start/functions";
 
@@ -19,6 +19,14 @@ export function getAuthUserQueryOptions() {
     retry: 3, // Retry logic for transient failures under high load
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 3000)
   });
+}
+
+/** Wait for the new session before navigating to a guard that reuses cached auth data. */
+export async function refreshAuthUser(queryClient: QueryClient) {
+  const options = getAuthUserQueryOptions();
+  // A lookup started before the auth response can still resolve to a guest.
+  await queryClient.cancelQueries({ queryKey: options.queryKey, exact: true });
+  await queryClient.query({ ...options, staleTime: 0 });
 }
 
 export type AuthQueryResult = Awaited<ReturnType<typeof $getUser>>;
