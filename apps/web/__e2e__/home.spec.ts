@@ -12,7 +12,7 @@ test("reaches sign-in and account creation from the public site", async ({ page 
   const response = await page.goto("./");
   expect(response?.ok()).toBe(true);
 
-  await page.getByRole("banner").getByRole("link", { name: "Sign in", exact: true }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Get Started", exact: true }).click();
   await expect(page).toHaveURL(/\/sign-in\/?(?:\?|$)/);
   await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Create one", exact: true }).click();
@@ -108,7 +108,7 @@ test("keeps the public navbar usable while the mobile menu is open", async ({ pa
   toggle = header.getByRole("button", { name: "Menü öffnen oder schließen" });
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await toggle.click();
-  await menu.getByRole("link", { name: "Anmelden", exact: true }).click();
+  await menu.getByRole("link", { name: "Loslegen", exact: true }).click();
   await expect(page).toHaveURL(/\/de\/sign-in\/?(?:\?|$)/);
   await expect(page.getByLabel("E-Mail", { exact: true })).toBeVisible();
 });
@@ -126,11 +126,25 @@ test("keeps the setup terminal in sync with the selected step", async ({ page })
   await expect(setup.locator('[data-slot="setup-display"] [data-slot="card-title"]')).toHaveText(title);
 });
 
+test("opens desktop navigation on the first keypress after resizing", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 850 });
+  await page.goto("./");
+
+  const header = page.getByRole("banner");
+  await header.getByRole("button", { name: "Toggle menu" }).click();
+  await expect(header.getByRole("link", { name: "Get Started", exact: true })).toBeVisible();
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const stack = header.getByRole("button", { name: "Stack", exact: true });
+  await stack.press("Enter");
+  await expect(stack).toHaveAttribute("aria-expanded", "true");
+});
+
 test("keeps legal navigation and content in the selected locale", async ({ page }) => {
   await page.route(/\.js(?:\?|$)/, (route) => route.abort());
   await page.goto("de");
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
-  await expect(page.getByRole("banner").getByRole("link", { name: "Anmelden", exact: true })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Loslegen", exact: true })).toBeVisible();
   const footer = page.getByRole("contentinfo");
   await footer.getByRole("link", { name: "Datenschutzrichtlinie" }).click();
   await expect(page).toHaveURL(/\/de\/privacy-policy\/?$/);
