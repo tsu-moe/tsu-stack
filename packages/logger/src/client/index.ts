@@ -83,7 +83,7 @@ export function initLog(config: ClientLoggerConfig = {}) {
         if (encoder.encode(JSON.stringify(entry)).byteLength <= BROWSER_LOG_MAX_EVENT_BYTES) {
           queue(entry);
         } else {
-          transport?.pipeline?.onDropped?.([entry]);
+          transport?.pipeline?.onDropped?.([entry], undefined, "rejected");
         }
       }),
     enabled: config.enabled,

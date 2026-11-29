@@ -5,7 +5,7 @@ import { cn } from "@tsu-stack/ui/lib/utils";
 type SkeletonProps = {
   rounded?: "none" | "sm" | "md" | "lg" | "full";
   animate?: boolean;
-} & HTMLAttributes<HTMLDivElement>;
+} & HTMLAttributes<HTMLOutputElement>;
 
 function Skeleton({ className, rounded = "lg", animate = true, ...props }: SkeletonProps) {
   const roundedClass = {
@@ -17,11 +17,10 @@ function Skeleton({ className, rounded = "lg", animate = true, ...props }: Skele
   }[rounded];
 
   return (
-    <div
+    <output
       aria-label="Loading"
       className={cn("relative overflow-hidden bg-muted", roundedClass, className)}
       data-slot="skeleton"
-      role="status"
       {...props}
     >
       {animate && (
@@ -36,7 +35,7 @@ function Skeleton({ className, rounded = "lg", animate = true, ...props }: Skele
         />
       )}
       <style>{`@keyframes shimmer { to { transform: translateX(200%); } } @media (prefers-reduced-motion: reduce) { [data-slot=skeleton] > span { display: none !important; } }`}</style>
-    </div>
+    </output>
   );
 }
 
