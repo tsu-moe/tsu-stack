@@ -27,7 +27,9 @@ function isBrowserRuntime() {
 }
 
 /**
- * Initialize browser logging with evlog's HTTP drain transport.
+ * Initializes logging once in the browser. Call during client startup to
+ * configure console output and optionally batch events to a Hono ingestion endpoint.
+ * An HTTP drain applies the browser batch and event-size limits.
  *
  * @example
  * ```ts
@@ -109,7 +111,9 @@ export function initLog(config: ClientLoggerConfig = {}) {
 export { LOG_SERVICES };
 
 /**
- * Simple browser logging API. Object payloads automatically include the current identity context.
+ * Records browser diagnostics from event handlers or effects. Use a stable event
+ * name with an optional HTTP status or error name. The current opaque user ID is
+ * attached when available. Keep raw error messages, stacks, and user data out of payloads.
  *
  * @example
  * ```ts
@@ -128,7 +132,8 @@ export const log = {
 };
 
 /**
- * Attach an opaque user ID to future browser log events.
+ * Attaches an opaque user ID to future browser log events.
+ * Use when the current session resolves in a client provider. The ID is telemetry context.
  *
  * @example
  * ```ts
@@ -146,7 +151,8 @@ export function setIdentity(id: string) {
 }
 
 /**
- * Clear browser identity context, usually on sign-out or provider cleanup.
+ * Clears the user ID attached to future browser events.
+ * Use after sign-out, session expiry, or identity provider cleanup.
  *
  * @example
  * ```ts

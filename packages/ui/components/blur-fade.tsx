@@ -22,11 +22,11 @@ type BlurFadeProps = ComponentPropsWithRef<"div"> & {
  * `initialOpacity` to a value from 0 to 1, and `easing` to a CSS timing function.
  * The same easing controls the opacity, blur, and transform.
  *
- * Add `inView` for a scroll reveal. Attach the ref returned by
- * `useBlurFadeViewport()` to an ancestor that contains the reveals when it mounts.
- * The hook arms offscreen groups once and starts them 60px inside the viewport.
- * Already visible content stays in place. Without the observer, the server-rendered
- * content remains visible. Focusing a group finishes its entrance immediately.
+ * Add `inView` for a scroll reveal driven by the owning slice. Observe elements
+ * marked `data-blur-fade="viewport"` and leave already visible groups steady.
+ * Set `data-blur-fade-state` to `pending` while an observed group is offscreen,
+ * `entering` when it enters view, and `settled` when the animation ends or focus
+ * moves inside. Server-rendered content starts visible.
  *
  * The default paint mode starts from CSS as soon as the page is styled, before
  * React hydrates. Use it for a short hero sequence. On a server-rendered route,

@@ -21,10 +21,22 @@ export function getAuthUserQueryOptions() {
   });
 }
 
-/** Wait for the new session before navigating to a guard that reuses cached auth data. */
-export async function refreshAuthUser(queryClient: QueryClient) {
+/**
+ * Cancels any in-flight auth user query and waits for a fresh server lookup to
+ * update the shared cache, even if the query has no active subscribers.
+ * Use it when the next step needs current user data after a session or profile
+ * change. If the lookup fails, the error propagates to the caller.
+ *
+ * @example
+ * ```ts
+ * const result = await authClient.updateUser({ name: "Ada Lovelace" });
+ * if (!result.error) {
+ *   await refetchAndWaitForAuthUser(queryClient);
+ * }
+ * ```
+ */
+export async function refetchAndWaitForAuthUser(queryClient: QueryClient) {
   const options = getAuthUserQueryOptions();
-  // A lookup started before the auth response can still resolve to a guest.
   await queryClient.cancelQueries({ queryKey: options.queryKey, exact: true });
   await queryClient.query({ ...options, staleTime: 0 });
 }

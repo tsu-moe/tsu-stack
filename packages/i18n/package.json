@@ -13,6 +13,10 @@
     "./tanstack-start/*": "./src/tanstack-start/*.ts",
     "./tanstack-start/components/locale-provider": "./src/tanstack-start/components/locale-provider.tsx",
     "./tanstack-start/components/link": "./src/tanstack-start/components/link.tsx",
+    "./tanstack-start/hooks/use-location": "./src/tanstack-start/hooks/use-location.hook.ts",
+    "./tanstack-start/hooks/use-match": "./src/tanstack-start/hooks/use-match.hook.ts",
+    "./tanstack-start/hooks/use-matches": "./src/tanstack-start/hooks/use-matches.hook.ts",
+    "./tanstack-start/hooks/use-navigate": "./src/tanstack-start/hooks/use-navigate.hook.ts",
     "./tanstack-start/types": "./src/tanstack-start/types/index.ts"
   },
   "scripts": {
