@@ -20,6 +20,7 @@ import { desktopNavMediaQuery } from "@/widgets/site-layout/config/nav-links.con
 import { appConfig } from "@/config/app.config";
 
 import { DesktopNav } from "./desktop-nav";
+import { HomeNavigationLink } from "./home-navigation-link";
 import { MobileNav } from "./mobile-nav";
 
 const AccountMenu = lazy(async () => {
@@ -70,13 +71,13 @@ export function Navbar() {
         )}
       >
         <div className="home-container flex h-14 items-center justify-between gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr]">
-          <Link
-            to="/"
+          <HomeNavigationLink
+            href="/"
             className="inline-flex shrink-0 justify-self-start rounded-sm transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-ring"
             aria-label={m.navbar__home({ siteName: appConfig.site.shortName })}
           >
             <Logo className="h-5 text-base" />
-          </Link>
+          </HomeNavigationLink>
           <div className="hidden lg:block">
             <Hydrate when={desktopHydration} split={false}>
               <DesktopNav />
@@ -95,7 +96,7 @@ export function Navbar() {
                 size="sm"
                 radius="full"
                 nativeLink
-                render={<Link to="/sign-in" />}
+                render={<Link to="/sign-in" preload="intent" />}
               >
                 {m.navbar__get_started()}
               </Button>
