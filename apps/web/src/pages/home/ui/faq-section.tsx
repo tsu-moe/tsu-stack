@@ -1,6 +1,3 @@
-import { Hydrate } from "@tanstack/react-start";
-import { visible } from "@tanstack/react-start/hydration";
-
 import { m } from "@tsu-stack/i18n/messages";
 import { Link } from "@tsu-stack/i18n/tanstack-start/components/link";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@tsu-stack/ui/components/accordion";
@@ -12,13 +9,8 @@ import { repositoryUrl } from "@/shared/config/project-links";
 
 import { questions } from "@/pages/home/config/faq.config";
 import { homeScrollReveal } from "@/pages/home/config/home-motion.config";
-import { useDeferredAccordionIntent } from "@/pages/home/hooks/use-deferred-accordion-intent.hook";
-import { useHomeWidgetHydration } from "@/pages/home/hooks/use-home-widget-hydration.hook";
 
 export function FaqSection() {
-  const { ref, when, hydrate } = useHomeWidgetHydration();
-  const { interactionProps, onHydrated } = useDeferredAccordionIntent(ref, hydrate);
-
   return (
     <section
       id="faq"
@@ -42,33 +34,20 @@ export function FaqSection() {
           {m.home_page__faq_contact()}
         </Button>
       </BlurFade>
-      <BlurFade {...homeScrollReveal} {...interactionProps} ref={ref} className="min-w-0">
-        <Hydrate
-          when={when}
-          onHydrated={onHydrated}
-          prefetch={visible({ rootMargin: "400px" })}
-          fallback={<div aria-hidden="true" className="h-107 sm:h-103" />}
-        >
-          <FaqAccordion />
-        </Hydrate>
+      <BlurFade {...homeScrollReveal} className="min-w-0">
+        <Accordion variant="isolated-filled" defaultValue={["about"]}>
+          {questions.map(({ id, question, answer }) => (
+            <AccordionItem key={id} value={id}>
+              <AccordionTrigger className="rounded-md px-5 py-4 text-[15px] font-medium tracking-tight focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:text-base">
+                {question()}
+              </AccordionTrigger>
+              <AccordionContent className="max-w-2xl px-5 pb-5 text-sm leading-6 text-muted-foreground">
+                <p>{answer()}</p>
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
       </BlurFade>
     </section>
-  );
-}
-
-function FaqAccordion() {
-  return (
-    <Accordion variant="isolated-filled" className="min-w-0" defaultValue={["about"]}>
-      {questions.map(({ id, question, answer }) => (
-        <AccordionItem key={id} value={id}>
-          <AccordionTrigger className="rounded-md px-5 py-4 text-[15px] font-medium tracking-tight focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:text-base">
-            {question()}
-          </AccordionTrigger>
-          <AccordionContent className="max-w-2xl px-5 pb-5 text-sm leading-6 text-muted-foreground opacity-100 transition-opacity duration-200 ease-out motion-reduce:transition-none">
-            <p>{answer()}</p>
-          </AccordionContent>
-        </AccordionItem>
-      ))}
-    </Accordion>
   );
 }
