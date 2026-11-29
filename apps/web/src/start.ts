@@ -1,5 +1,6 @@
 import { createCsrfMiddleware, createStart } from "@tanstack/react-start";
 
+import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web/env.isomorphic";
 import { LOG_SERVICES, REQUEST_LOG_SAMPLING, initLogger } from "@tsu-stack/logger/server";
 import { tanstackStartRequestLoggerMiddleware } from "@tsu-stack/logger/server/tanstack-start/middleware";
 
@@ -20,7 +21,8 @@ export const startInstance = createStart(() => {
   return {
     requestMiddleware: [
       createCsrfMiddleware({
-        filter: (ctx) => ctx.handlerType === "serverFn"
+        filter: (ctx) => ctx.handlerType === "serverFn",
+        origin: new URL(ENV_WEB_ISOMORPHIC.VITE_WEB_URL).origin
       }),
       tanstackStartRequestLoggerMiddleware({
         context: {

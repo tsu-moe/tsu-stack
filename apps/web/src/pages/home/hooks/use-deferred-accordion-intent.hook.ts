@@ -1,15 +1,15 @@
 import { type FocusEvent, type MouseEvent, type RefObject, useRef } from "react";
 
-const triggerSelector = 'button[data-slot="accordion-trigger"]';
+const triggerSelector = 'summary[data-slot="accordion-trigger"]';
 
 export function useDeferredAccordionIntent(ref: RefObject<HTMLDivElement | null>, hydrate: () => void) {
   const hydrated = useRef(false);
-  const pendingFocus = useRef<{ index: number; trigger: HTMLButtonElement } | null>(null);
+  const pendingFocus = useRef<{ index: number; trigger: HTMLElement } | null>(null);
   const pendingClick = useRef<number | null>(null);
 
   function findTrigger(event: FocusEvent<HTMLDivElement> | MouseEvent<HTMLDivElement>) {
     if (hydrated.current || !(event.target instanceof Element)) return;
-    const trigger = event.target.closest<HTMLButtonElement>(triggerSelector);
+    const trigger = event.target.closest<HTMLElement>(triggerSelector);
     if (!trigger) return;
     const index = Array.from(event.currentTarget.querySelectorAll(triggerSelector)).indexOf(trigger);
     if (index >= 0) return { index, trigger };
@@ -34,7 +34,7 @@ export function useDeferredAccordionIntent(ref: RefObject<HTMLDivElement | null>
     },
     onHydrated(this: void) {
       hydrated.current = true;
-      const triggers = ref.current?.querySelectorAll<HTMLButtonElement>(triggerSelector);
+      const triggers = ref.current?.querySelectorAll<HTMLElement>(triggerSelector);
       const focus = pendingFocus.current;
       const click = pendingClick.current;
       pendingFocus.current = null;

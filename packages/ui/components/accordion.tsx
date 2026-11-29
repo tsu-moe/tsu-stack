@@ -1,6 +1,5 @@
 "use client";
 
-import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
 import { cn } from "cn";
 import { ChevronDownIcon } from "lucide-react";
 import * as React from "react";
@@ -15,183 +14,253 @@ export type AccordionVariant =
   | "isolated-filled"
   | "isolated-filled-bordered";
 
-export type AccordionProps = BaseAccordion.Root.Props & {
+export type AccordionProps = Omit<React.ComponentProps<"div">, "defaultValue"> & {
   variant?: AccordionVariant;
+  multiple?: boolean;
+  disabled?: boolean;
+  value?: readonly string[];
+  defaultValue?: readonly string[];
+  onValueChange?: (value: string[]) => void;
 };
 
-const AccordionVariantContext = React.createContext<AccordionVariant>("default");
+const accordionStyles = `
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    details[data-slot="accordion-item"]::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      interpolate-size: allow-keywords;
+      transition:
+        block-size var(--accordion-duration, 250ms) var(--accordion-easing, cubic-bezier(0.16, 1, 0.3, 1)),
+        opacity var(--accordion-duration, 250ms) var(--accordion-easing, cubic-bezier(0.16, 1, 0.3, 1)),
+        content-visibility var(--accordion-duration, 250ms) allow-discrete;
+    }
 
-function Accordion({ className, multiple = false, variant = "default", ...props }: AccordionProps) {
-  const isInset = variant === "inset" || variant === "nested";
+    details[data-slot="accordion-item"][open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+}
+`;
+
+const AccordionContext = React.createContext<{
+  variant: AccordionVariant;
+  name?: string;
+  disabled: boolean;
+  openValues: readonly string[];
+  controlled: boolean;
+  onValueChange?: AccordionProps["onValueChange"];
+}>({ variant: "default", disabled: false, openValues: [], controlled: false });
+
+const AccordionItemContext = React.createContext({ value: "", disabled: false });
+
+function Accordion({
+  className,
+  multiple = false,
+  variant = "default",
+  disabled = false,
+  value,
+  defaultValue,
+  onValueChange,
+  ...props
+}: AccordionProps) {
+  const id = React.useId();
+  const [initialValue] = React.useState(defaultValue ?? []);
 
   return (
-    <AccordionVariantContext.Provider value={variant}>
-      <BaseAccordion.Root
+    <AccordionContext.Provider
+      value={{
+        variant,
+        name: multiple ? undefined : id,
+        disabled,
+        openValues: value ?? initialValue,
+        controlled: value !== undefined,
+        onValueChange
+      }}
+    >
+      <style href="tsu-stack-accordion" precedence="components">
+        {accordionStyles}
+      </style>
+      <div
         data-slot="accordion"
         data-variant={variant}
-        multiple={multiple}
         className={cn(
           "group/accordion flex w-full flex-col",
           variant === "split" && "space-y-2",
           variant === "outline" && "overflow-hidden rounded-lg border border-border bg-muted/55",
-          isInset && "rounded-xl border border-border bg-muted/55 p-1 dark:bg-muted/55",
+          (variant === "inset" || variant === "nested") &&
+            "rounded-xl border border-border bg-muted/55 p-1 dark:bg-muted/55",
           className
         )}
         {...props}
       />
-    </AccordionVariantContext.Provider>
+    </AccordionContext.Provider>
   );
 }
 
-export type AccordionItemProps = BaseAccordion.Item.Props;
+export type AccordionItemProps = Omit<React.ComponentProps<"details">, "name" | "open"> & {
+  value?: string;
+  disabled?: boolean;
+};
 
-function AccordionItem({ className, ...props }: AccordionItemProps) {
-  const variant = React.useContext(AccordionVariantContext);
+function AccordionItem({ className, value, disabled = false, ...props }: AccordionItemProps) {
+  const id = React.useId();
+  const itemValue = value ?? id;
+  const accordion = React.useContext(AccordionContext);
+  const { variant, name, openValues } = accordion;
+  const open = name ? openValues[0] === itemValue : openValues.includes(itemValue);
+
   return (
-    <BaseAccordion.Item
-      data-slot="accordion-item"
-      className={cn(
-        "transition-[margin,border-radius,border] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)]",
-        variant === "default" && "border-b border-border last:border-b-0",
-        variant === "split" && "overflow-hidden rounded-lg border border-border bg-card",
-        variant === "outline" && "border-b border-border last:border-b-0",
-        (variant === "inset" || variant === "nested") && "mt-0.5 first:mt-0",
-        variant === "isolated-bordered" &&
-          "relative overflow-hidden border border-border bg-card not-first:not-data-open:not-[[data-open]+&]:-mt-px first:rounded-t-lg last:rounded-b-lg data-open:mt-2 data-open:mb-2 data-open:rounded-lg data-open:first:mt-0 data-open:last:mb-0 [&:has(+_[data-open])]:rounded-b-lg [[data-open]+&]:rounded-t-lg",
-        variant === "isolated-filled" &&
-          "overflow-hidden bg-muted/55 first:rounded-t-lg last:rounded-b-lg data-open:my-2 data-open:rounded-lg data-open:first:mt-0 data-open:last:mb-0 [&:has(+_[data-open])]:rounded-b-lg [[data-open]+&]:rounded-t-lg",
-        variant === "isolated-filled-bordered" &&
-          "overflow-hidden bg-muted/55 not-last:border-b not-last:border-border first:rounded-t-lg last:rounded-b-lg data-open:my-2 data-open:rounded-lg data-open:border-transparent data-open:first:mt-0 data-open:last:mb-0 [&:has(+_[data-open])]:rounded-b-lg [&:has(+_[data-open])]:border-transparent [[data-open]+&]:rounded-t-lg",
-        className
-      )}
-      {...props}
-    />
+    <AccordionItemContext.Provider value={{ value: itemValue, disabled: disabled || accordion.disabled }}>
+      <details
+        data-slot="accordion-item"
+        data-value={itemValue}
+        name={name}
+        open={open}
+        // The browser may update `open` before React hydrates.
+        suppressHydrationWarning
+        className={cn(
+          "motion-safe:transition-[margin,border-radius,border] motion-safe:duration-250 motion-safe:ease-[cubic-bezier(0.16,1,0.3,1)]",
+          variant === "default" && "border-b border-border last:border-b-0",
+          variant === "split" && "overflow-hidden rounded-lg border border-border bg-card",
+          variant === "outline" && "border-b border-border last:border-b-0",
+          (variant === "inset" || variant === "nested") && "mt-0.5 first:mt-0",
+          variant === "isolated-bordered" &&
+            "relative overflow-hidden border border-border bg-card not-first:not-open:not-[[open]+&]:-mt-px first:rounded-t-lg last:rounded-b-lg open:mt-2 open:mb-2 open:rounded-lg open:first:mt-0 open:last:mb-0 [&:has(+_[open])]:rounded-b-lg [[open]+&]:rounded-t-lg",
+          variant === "isolated-filled" &&
+            "overflow-hidden bg-muted/55 first:rounded-t-lg last:rounded-b-lg open:my-2 open:rounded-lg open:first:mt-0 open:last:mb-0 [&:has(+_[open])]:rounded-b-lg [[open]+&]:rounded-t-lg",
+          variant === "isolated-filled-bordered" &&
+            "overflow-hidden bg-muted/55 not-last:border-b not-last:border-border first:rounded-t-lg last:rounded-b-lg open:my-2 open:rounded-lg open:border-transparent open:first:mt-0 open:last:mb-0 [&:has(+_[open])]:rounded-b-lg [&:has(+_[open])]:border-transparent [[open]+&]:rounded-t-lg",
+          className
+        )}
+        {...props}
+      />
+    </AccordionItemContext.Provider>
   );
 }
 
-export type AccordionHeaderProps = BaseAccordion.Header.Props;
+export type AccordionHeaderProps = React.ComponentProps<"span">;
 
 function AccordionHeader({ className, ...props }: AccordionHeaderProps) {
-  return <BaseAccordion.Header data-slot="accordion-header" className={cn("not-prose", className)} {...props} />;
+  return <span data-slot="accordion-header" className={cn("contents", className)} {...props} />;
 }
 
-export type AccordionTriggerProps = {
+export type AccordionTriggerProps = React.ComponentProps<"summary"> & {
+  disabled?: boolean;
   showIndicator?: boolean;
   indicatorType?: "chevron" | "plus";
   indicatorPosition?: "start" | "end";
   icon?: React.ReactNode;
   subtitle?: React.ReactNode;
-} & BaseAccordion.Trigger.Props;
+};
 
 function AccordionTrigger({
   children,
   className,
+  disabled = false,
   showIndicator = true,
   indicatorType = "plus",
   indicatorPosition = "end",
   icon,
   subtitle,
+  onClick,
   ...props
 }: AccordionTriggerProps) {
-  const variant = React.useContext(AccordionVariantContext);
+  const { variant, name, openValues, controlled, onValueChange } = React.useContext(AccordionContext);
+  const item = React.useContext(AccordionItemContext);
+  const isDisabled = disabled || item.disabled;
   const hasStartIndicator = showIndicator && indicatorPosition === "start";
-  const hasEndIndicator = showIndicator && indicatorPosition === "end";
+  const Indicator = indicatorType === "chevron" ? ChevronDownIcon : PlusIcon;
+  const indicator = showIndicator && (
+    <span className="shrink-0 text-muted-foreground" aria-hidden="true">
+      <Indicator
+        data-slot="accordion-indicator"
+        className="size-4 shrink-0 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.16,1,0.3,1)]"
+      />
+    </span>
+  );
 
-  const renderIndicator = () => {
-    if (!showIndicator) return null;
-
-    if (indicatorType === "chevron") {
-      return (
-        <span className="shrink-0 text-muted-foreground" aria-hidden="true">
-          <ChevronDownIcon
-            data-slot="accordion-indicator"
-            className="size-4 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
-          />
-        </span>
-      );
+  function handleClick(event: React.MouseEvent<HTMLElement>) {
+    if (isDisabled) {
+      event.preventDefault();
+      return;
     }
+    onClick?.(event);
+    if (event.defaultPrevented) return;
+    if (controlled) event.preventDefault();
+    if (!onValueChange) return;
 
-    return (
-      <span className="shrink-0 text-muted-foreground" aria-hidden="true">
-        <PlusIcon
-          data-slot="accordion-indicator"
-          className="size-4 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
-        />
-      </span>
-    );
-  };
+    const expanded = controlled
+      ? openValues
+      : Array.from(
+          event.currentTarget.closest('[data-slot="accordion"]')?.querySelectorAll(":scope > details[open]") ?? [],
+          (element) => element.getAttribute("data-value") ?? ""
+        );
+    if (expanded.includes(item.value)) {
+      onValueChange(expanded.filter((value) => value !== item.value));
+    } else {
+      onValueChange(name ? [item.value] : [...expanded, item.value]);
+    }
+  }
 
   return (
-    <AccordionHeader>
-      <BaseAccordion.Trigger
-        data-slot="accordion-trigger"
-        data-has-icon={hasStartIndicator ? "true" : undefined}
-        className={cn(
-          "group/trigger flex w-full cursor-pointer items-center justify-between gap-3 p-3.5 text-left text-sm font-medium outline-none disabled:pointer-events-none disabled:opacity-60",
-          variant === "default" && "px-0",
-          variant === "split" && "rounded-t-lg",
-          (variant === "nested" || variant === "inset") &&
-            "rounded-lg px-3.5 py-2.5 hover:bg-card/55 dark:hover:bg-muted/35",
-          // Indicator animations
-          indicatorType === "chevron" && "[&[data-panel-open]_[data-slot=accordion-indicator]]:rotate-180",
-          indicatorType === "plus" && "[&[data-panel-open]_[data-slot=accordion-indicator]]:rotate-90",
-          className
-        )}
-        {...props}
-      >
-        {hasStartIndicator && renderIndicator()}
-
+    <summary
+      data-slot="accordion-trigger"
+      data-has-icon={hasStartIndicator ? "true" : undefined}
+      className={cn(
+        "not-prose group/trigger flex w-full cursor-pointer list-none items-center justify-between gap-3 p-3.5 text-left text-sm font-medium outline-none aria-disabled:pointer-events-none aria-disabled:opacity-60 [&::-webkit-details-marker]:hidden",
+        variant === "default" && "px-0",
+        variant === "split" && "rounded-t-lg",
+        (variant === "nested" || variant === "inset") &&
+          "rounded-lg px-3.5 py-2.5 hover:bg-card/55 dark:hover:bg-muted/35",
+        indicatorType === "chevron" && "[details[open]>&_[data-slot=accordion-indicator]]:rotate-180",
+        indicatorType === "plus" && "[details[open]>&_[data-slot=accordion-indicator]]:rotate-90",
+        className
+      )}
+      {...props}
+      aria-disabled={isDisabled ? true : undefined}
+      tabIndex={isDisabled ? -1 : props.tabIndex}
+      onClick={controlled || onValueChange || isDisabled || onClick ? handleClick : undefined}
+    >
+      <AccordionHeader>
+        {hasStartIndicator && indicator}
         {icon && !hasStartIndicator && (
           <span className="shrink-0 text-muted-foreground" aria-hidden="true">
             {icon}
           </span>
         )}
-
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span>{children}</span>
           {subtitle && <span className="text-sm font-normal text-muted-foreground no-underline">{subtitle}</span>}
-        </div>
-
-        {hasEndIndicator && renderIndicator()}
-      </BaseAccordion.Trigger>
-    </AccordionHeader>
+        </span>
+        {!hasStartIndicator && indicator}
+      </AccordionHeader>
+    </summary>
   );
 }
 
-export type AccordionContentProps = BaseAccordion.Panel.Props;
+export type AccordionContentProps = React.ComponentProps<"div">;
 
 function AccordionContent({ children, className, ...props }: AccordionContentProps) {
-  const variant = React.useContext(AccordionVariantContext);
+  const { variant } = React.useContext(AccordionContext);
   return (
-    <BaseAccordion.Panel
-      data-slot="accordion-content"
-      className={cn(
-        "h-(--accordion-panel-height) overflow-hidden text-sm transition-[height,opacity] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] data-ending-style:h-0 data-ending-style:opacity-0 data-starting-style:h-0 data-starting-style:opacity-0"
-      )}
-      {...props}
-    >
+    <div data-slot="accordion-content" className="overflow-hidden text-sm" {...props}>
       <div
         className={cn(
           "p-3.5 text-muted-foreground",
           variant === "default" && "px-0",
-          (variant === "default" ||
-            variant === "split" ||
-            variant === "outline" ||
-            variant === "isolated-bordered" ||
-            variant === "isolated-filled" ||
-            variant === "isolated-filled-bordered") &&
-            "pt-0",
+          variant !== "nested" && variant !== "inset" && "pt-0",
           (variant === "nested" || variant === "inset") &&
             "mx-px my-1 rounded-lg bg-card p-4 shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_1px_1px_-0.5px_rgb(0_0_0/0.06),0_3px_3px_-1.5px_rgb(0_0_0/0.05)] dark:bg-muted/55 dark:shadow-[0_0_0_1px_rgb(0_0_0/0.12),0_1px_1px_-0.5px_rgb(0_0_0/0.18),0_3px_3px_-1.5px_rgb(0_0_0/0.16),inset_0_1px_0_0_rgb(255_255_255/0.02),inset_0_0_0_1px_rgb(255_255_255/0.02)] [[data-slot=accordion-item]:last-child_&]:mb-0",
-          // Icon alignment - add left padding when parent item contains a trigger with icon
           "[[data-slot=accordion-item]:has([data-has-icon])_&]:pl-[calc(1rem+0.75rem)]",
-          variant === "default" && "[[data-slot=accordion-item]:has([data-has-icon])_&]:pl-[calc(1rem+0.75rem)]",
           className
         )}
       >
         {children}
       </div>
-    </BaseAccordion.Panel>
+    </div>
   );
 }
 
@@ -203,7 +272,7 @@ function PlusIcon(props: React.ComponentProps<"svg">) {
         clipRule="evenodd"
         d="M2.75 12C2.75 11.3096 3.30964 10.75 4 10.75H20C20.6904 10.75 21.25 11.3096 21.25 12C21.25 12.6904 20.6904 13.25 20 13.25H4C3.30964 13.25 2.75 12.6904 2.75 12Z"
         fill="currentColor"
-        className="transition-opacity duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] in-data-panel-open:opacity-0"
+        className="motion-safe:transition-opacity motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.16,1,0.3,1)] [details[open]>summary_&]:opacity-0"
       />
       <path
         fillRule="evenodd"
