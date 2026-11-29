@@ -2,14 +2,12 @@ import { useBlurFadeViewport } from "@tsu-stack/ui/hooks/use-blur-fade-viewport"
 
 import { SiteLayout } from "@/widgets/site-layout";
 
-import { FaqSection } from "./faq";
-import { HeroSection } from "./hero";
-import { SetupSection } from "./setup";
-import { StackLogosSection } from "./stack-logos";
-import { StartSection } from "./start";
-import { TestimonialsSection } from "./testimonials";
-
-import "./home-motion.css";
+import { FaqSection } from "./faq-section";
+import { HeroSection } from "./hero-section";
+import { SetupSection } from "./setup-section";
+import { StackLogosSection } from "./stack-logos-section";
+import { StartSection } from "./start-section";
+import { TestimonialsSection } from "./testimonials-section";
 
 export function HomePage() {
   const pageRef = useBlurFadeViewport();

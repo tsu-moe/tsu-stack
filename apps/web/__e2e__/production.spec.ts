@@ -80,6 +80,12 @@ test("authorizes the private API only while signed in", async ({ context, page, 
   await account.getByRole("menuitem", { name: "Sign out", exact: true }).click();
   await expect(page).toHaveURL(/\/sign-in\/?(?:\?|$)/);
   expect((await context.request.get(privateUrl)).status()).toBe(401);
+
+  await form.locator('[name="email"]').fill(email);
+  await form.locator('[name="password"]').fill(password);
+  await form.locator('[type="submit"]').click();
+  await expect(page).toHaveURL(new URL("dashboard", web).href);
+  await expect(await context.request.get(privateUrl)).toBeOK();
 });
 
 test("includes migration files in the merged Node build", async () => {
