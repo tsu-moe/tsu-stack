@@ -6,6 +6,7 @@
     "#@/*": "./src/*.ts"
   },
   "exports": {
+    "./react/tanstack-start/hooks": "./src/react/tanstack-start/use-auth.hook.ts",
     "./*": "./src/*.ts"
   },
   "scripts": {
