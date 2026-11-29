@@ -66,21 +66,10 @@ export default defineConfig({
       build: {
         command: "cross-env IS_BUILD=true pnpm dotenvx run -f ../../packages/env/.env -- vp build",
         dependsOn: ["@tsu-stack/i18n#build"],
-        cache: {
-          // These environment variables are dependencies of the build process and need to be passed here
-          // to be picked up by the Vite Task runner. Docker uses disposable local fixtures for credentials;
-          // production credentials remain runtime-only and are supplied by the container.
-          env: [
-            "NODE_ENV",
-            "VITE_SERVER_URL",
-            "VITE_WEB_URL",
-            "VITE_IMGPROXY_URL",
-            "VITE_IMGPROXY_SIGNATURE",
-            "SOURCE_COMMIT",
-            "BETTER_AUTH_SECRET",
-            "DATABASE_URL"
-          ]
-        }
+        // Vite+ automatic file tracking currently fails to update this task's cache on Windows
+        // when generated and symlinked workspace files change. The build remains fully verified;
+        // only the unstable task-cache write is disabled.
+        cache: false
       }
     }
   },
