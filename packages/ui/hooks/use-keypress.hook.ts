@@ -29,8 +29,7 @@ function normalize(combo: string): string {
     .toLowerCase()
     .split("+")
     .map((s) => s.trim());
-  const M = MODS as readonly string[];
-  const mods = parts.filter(isMod).sort((a, b) => M.indexOf(a) - M.indexOf(b));
+  const mods = MODS.filter((mod) => parts.includes(mod));
   const keys = parts.filter((p) => !isMod(p));
   return [...mods, ...keys].join("+");
 }
