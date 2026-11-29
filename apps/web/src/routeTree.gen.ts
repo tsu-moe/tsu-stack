@@ -21,7 +21,6 @@ import { Route as Char123LocaleChar125rootLayoutauthRouteRouteImport } from './r
 import { Route as Char123LocaleChar125rootLayoutlegalLayoutRouteRouteImport } from './routes/{-$locale}/(root-layout)/(legal-layout)/route'
 import { Route as Char123LocaleChar125centeredLayoutguestCreateAnAccountIndexRouteImport } from './routes/{-$locale}/(centered-layout)/(guest)/create-an-account/index'
 import { Route as Char123LocaleChar125centeredLayoutguestSignInIndexRouteImport } from './routes/{-$locale}/(centered-layout)/(guest)/sign-in/index'
-import { Route as Char123LocaleChar125centeredLayoutguestSignInPasswordRouteImport } from './routes/{-$locale}/(centered-layout)/(guest)/sign-in/password'
 import { Route as Char123LocaleChar125rootLayoutauthDashboardIndexRouteImport } from './routes/{-$locale}/(root-layout)/(auth)/dashboard/index'
 import { Route as Char123LocaleChar125rootLayoutlegalLayoutPrivacyPolicyIndexRouteImport } from './routes/{-$locale}/(root-layout)/(legal-layout)/privacy-policy/index'
 import { Route as Char123LocaleChar125rootLayoutlegalLayoutTermsOfServiceIndexRouteImport } from './routes/{-$locale}/(root-layout)/(legal-layout)/terms-of-service/index'
@@ -92,12 +91,6 @@ const Char123LocaleChar125centeredLayoutguestSignInIndexRoute =
     path: '/sign-in/',
     getParentRoute: () => Char123LocaleChar125centeredLayoutguestRouteRoute,
   } as any)
-const Char123LocaleChar125centeredLayoutguestSignInPasswordRoute =
-  Char123LocaleChar125centeredLayoutguestSignInPasswordRouteImport.update({
-    id: '/sign-in/password',
-    path: '/sign-in/password',
-    getParentRoute: () => Char123LocaleChar125centeredLayoutguestRouteRoute,
-  } as any)
 const Char123LocaleChar125rootLayoutauthDashboardIndexRoute =
   Char123LocaleChar125rootLayoutauthDashboardIndexRouteImport.update({
     id: '/dashboard/',
@@ -127,7 +120,6 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_api/health/live': typeof ApiHealthLiveRoute
   '/{-$locale}/': typeof Char123LocaleChar125rootLayoutIndexRoute
-  '/{-$locale}/sign-in/password': typeof Char123LocaleChar125centeredLayoutguestSignInPasswordRoute
   '/{-$locale}/create-an-account/': typeof Char123LocaleChar125centeredLayoutguestCreateAnAccountIndexRoute
   '/{-$locale}/sign-in/': typeof Char123LocaleChar125centeredLayoutguestSignInIndexRoute
   '/{-$locale}/dashboard/': typeof Char123LocaleChar125rootLayoutauthDashboardIndexRoute
@@ -139,7 +131,6 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_api/health/live': typeof ApiHealthLiveRoute
-  '/{-$locale}/sign-in/password': typeof Char123LocaleChar125centeredLayoutguestSignInPasswordRoute
   '/{-$locale}/create-an-account': typeof Char123LocaleChar125centeredLayoutguestCreateAnAccountIndexRoute
   '/{-$locale}/sign-in': typeof Char123LocaleChar125centeredLayoutguestSignInIndexRoute
   '/{-$locale}/dashboard': typeof Char123LocaleChar125rootLayoutauthDashboardIndexRoute
@@ -158,7 +149,6 @@ export interface FileRoutesById {
   '/{-$locale}/(root-layout)/(legal-layout)': typeof Char123LocaleChar125rootLayoutlegalLayoutRouteRouteWithChildren
   '/_api/health/live': typeof ApiHealthLiveRoute
   '/{-$locale}/(root-layout)/': typeof Char123LocaleChar125rootLayoutIndexRoute
-  '/{-$locale}/(centered-layout)/(guest)/sign-in/password': typeof Char123LocaleChar125centeredLayoutguestSignInPasswordRoute
   '/{-$locale}/(centered-layout)/(guest)/create-an-account/': typeof Char123LocaleChar125centeredLayoutguestCreateAnAccountIndexRoute
   '/{-$locale}/(centered-layout)/(guest)/sign-in/': typeof Char123LocaleChar125centeredLayoutguestSignInIndexRoute
   '/{-$locale}/(root-layout)/(auth)/dashboard/': typeof Char123LocaleChar125rootLayoutauthDashboardIndexRoute
@@ -173,7 +163,6 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/_api/health/live'
     | '/{-$locale}/'
-    | '/{-$locale}/sign-in/password'
     | '/{-$locale}/create-an-account/'
     | '/{-$locale}/sign-in/'
     | '/{-$locale}/dashboard/'
@@ -185,7 +174,6 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/_api/health/live'
-    | '/{-$locale}/sign-in/password'
     | '/{-$locale}/create-an-account'
     | '/{-$locale}/sign-in'
     | '/{-$locale}/dashboard'
@@ -203,7 +191,6 @@ export interface FileRouteTypes {
     | '/{-$locale}/(root-layout)/(legal-layout)'
     | '/_api/health/live'
     | '/{-$locale}/(root-layout)/'
-    | '/{-$locale}/(centered-layout)/(guest)/sign-in/password'
     | '/{-$locale}/(centered-layout)/(guest)/create-an-account/'
     | '/{-$locale}/(centered-layout)/(guest)/sign-in/'
     | '/{-$locale}/(root-layout)/(auth)/dashboard/'
@@ -304,13 +291,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125centeredLayoutguestSignInIndexRouteImport
       parentRoute: typeof Char123LocaleChar125centeredLayoutguestRouteRoute
     }
-    '/{-$locale}/(centered-layout)/(guest)/sign-in/password': {
-      id: '/{-$locale}/(centered-layout)/(guest)/sign-in/password'
-      path: '/sign-in/password'
-      fullPath: '/{-$locale}/sign-in/password'
-      preLoaderRoute: typeof Char123LocaleChar125centeredLayoutguestSignInPasswordRouteImport
-      parentRoute: typeof Char123LocaleChar125centeredLayoutguestRouteRoute
-    }
     '/{-$locale}/(root-layout)/(auth)/dashboard/': {
       id: '/{-$locale}/(root-layout)/(auth)/dashboard/'
       path: '/dashboard'
@@ -336,15 +316,12 @@ declare module '@tanstack/react-router' {
 }
 
 interface Char123LocaleChar125centeredLayoutguestRouteRouteChildren {
-  Char123LocaleChar125centeredLayoutguestSignInPasswordRoute: typeof Char123LocaleChar125centeredLayoutguestSignInPasswordRoute
   Char123LocaleChar125centeredLayoutguestCreateAnAccountIndexRoute: typeof Char123LocaleChar125centeredLayoutguestCreateAnAccountIndexRoute
   Char123LocaleChar125centeredLayoutguestSignInIndexRoute: typeof Char123LocaleChar125centeredLayoutguestSignInIndexRoute
 }
 
 const Char123LocaleChar125centeredLayoutguestRouteRouteChildren: Char123LocaleChar125centeredLayoutguestRouteRouteChildren =
   {
-    Char123LocaleChar125centeredLayoutguestSignInPasswordRoute:
-      Char123LocaleChar125centeredLayoutguestSignInPasswordRoute,
     Char123LocaleChar125centeredLayoutguestCreateAnAccountIndexRoute:
       Char123LocaleChar125centeredLayoutguestCreateAnAccountIndexRoute,
     Char123LocaleChar125centeredLayoutguestSignInIndexRoute:
