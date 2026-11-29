@@ -1,6 +1,6 @@
 "use client";
 
-import { useAuth } from "@tsu-stack/auth/react/tanstack-start/hooks";
+import { useAuth } from "@tsu-stack/auth/react/tanstack-start/use-auth.hook";
 import { m } from "@tsu-stack/i18n/messages";
 import { Separator } from "@tsu-stack/ui/components/separator";
 import { SidebarTrigger } from "@tsu-stack/ui/components/sidebar";
