@@ -26,6 +26,31 @@ test("redirects guests from protected pages", async ({ page }) => {
   expect(new URL(page.url()).searchParams.get("redirect")).toBe("/dashboard");
 });
 
+test("validates the public origin for session requests behind a proxy", async ({ page, baseURL }) => {
+  const sessionResponse = page.waitForResponse((response) => new URL(response.url()).pathname.includes("/_serverFn/"));
+  await page.goto("./");
+  const response = await sessionResponse;
+  expect(response.status()).toBe(200);
+
+  const publicUrl = new URL(baseURL!);
+  const proxyUrl = new URL(publicUrl);
+  proxyUrl.hostname = "internal-proxy.localhost";
+  const headers = {
+    Host: proxyUrl.host,
+    "x-tsr-serverFn": "true"
+  };
+  for (const [metadata, status] of [
+    [{ Referer: publicUrl.href }, 200],
+    [{ Origin: publicUrl.origin }, 200],
+    [{ Origin: proxyUrl.origin }, 403],
+    [{ "Sec-Fetch-Site": "cross-site", Origin: publicUrl.origin }, 403],
+    [{}, 403]
+  ] as const) {
+    const result = await page.request.get(response.url(), { headers: { ...headers, ...metadata } });
+    expect(result.status(), JSON.stringify(metadata)).toBe(status);
+  }
+});
+
 test("keeps auth return destinations on allowed app routes", async ({ page, baseURL }) => {
   for (const [requested, expected] of [
     ["/privacy-policy", "/privacy-policy"],
