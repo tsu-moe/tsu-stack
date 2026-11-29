@@ -18,5 +18,10 @@ export const Route = createFileRoute("/{-$locale}/(root-layout)/(legal-layout)/p
       description: m.privacy_policy_page__seo_description({ siteName: appConfig.site.shortName }),
       title: m.privacy_policy_page__seo_title()
     }),
-  component: PrivacyPolicyPage
+  component: PrivacyPolicyRoute
 });
+
+function PrivacyPolicyRoute() {
+  const { locale } = Route.useParams();
+  return <PrivacyPolicyPage locale={locale} />;
+}

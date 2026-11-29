@@ -18,5 +18,10 @@ export const Route = createFileRoute("/{-$locale}/(root-layout)/(legal-layout)/t
       description: m.terms_of_service_page__seo_description({ siteName: appConfig.site.shortName }),
       title: m.terms_of_service_page__seo_title()
     }),
-  component: TermsOfServicePage
+  component: TermsOfServiceRoute
 });
+
+function TermsOfServiceRoute() {
+  const { locale } = Route.useParams();
+  return <TermsOfServicePage locale={locale} />;
+}

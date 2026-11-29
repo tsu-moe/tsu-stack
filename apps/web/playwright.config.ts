@@ -12,7 +12,7 @@ function fixtureUrl(name: string) {
   return url;
 }
 
-function productionServers(variant: string) {
+function productionServers(variant: string, entryURL: string) {
   if (!["separate", "merged", "cloudflare", "cloudflare-d1"].includes(variant)) {
     throw new Error(`Unknown production smoke variant: ${variant}.`);
   }
@@ -42,12 +42,16 @@ function productionServers(variant: string) {
         : "node .output/server/index.mjs",
       env: { HOST: web.hostname, NODE_ENV: "production", PORT: web.port },
       name: "Production web",
-      url: web.href
+      url: entryURL
     }
   ];
 }
 
 const baseURL = productionVariant ? `${fixtureUrl("VITE_WEB_URL").href.replace(/\/$/, "")}/` : E2E_BASE_URL;
+const entryURL = new URL(process.env.PLAYWRIGHT_ENTRY_PATH ?? "./", baseURL);
+if (entryURL.origin !== new URL(baseURL).origin) {
+  throw new Error("Set PLAYWRIGHT_ENTRY_PATH to a path on the web app's origin.");
+}
 
 export default defineConfig({
   outputDir: "./.cache/playwright",
@@ -65,7 +69,7 @@ export default defineConfig({
     trace: "retain-on-failure"
   },
   webServer: productionVariant
-    ? productionServers(productionVariant)
+    ? productionServers(productionVariant, entryURL.href)
     : {
         command: "vp run --no-cache build && vp preview --host 127.0.0.1 --port 3100",
         env: {
@@ -77,6 +81,6 @@ export default defineConfig({
         },
         reuseExistingServer: false,
         timeout: 120_000,
-        url: E2E_BASE_URL
+        url: entryURL.href
       }
 });
