@@ -1,10 +1,15 @@
-import { useLocale } from "@tsu-stack/i18n/tanstack-start/components/locale-provider";
+import { type ComponentType } from "react";
 
-import PrivacyDe from "@/pages/privacy-policy/content/privacy-policy.de.mdx";
-import PrivacyEn from "@/pages/privacy-policy/content/privacy-policy.mdx";
+import { baseLocale } from "@tsu-stack/i18n/runtime";
 
-export function PrivacyPolicyPage() {
-  const { locale } = useLocale();
-  const Content = locale === "de" ? PrivacyDe : PrivacyEn;
+import PrivacyPolicy from "@/pages/privacy-policy/content/privacy-policy.mdx";
+
+const translations = import.meta.glob<ComponentType>("../content/privacy-policy.*.mdx", {
+  eager: true,
+  import: "default"
+});
+
+export function PrivacyPolicyPage({ locale = baseLocale }: { locale?: string }) {
+  const Content = translations[`../content/privacy-policy.${locale}.mdx`] ?? PrivacyPolicy;
   return <Content />;
 }

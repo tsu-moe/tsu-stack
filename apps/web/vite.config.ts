@@ -27,6 +27,7 @@ const ROUTES_TO_PRERENDER: FileRouteTypes["fullPaths"][] = [
   "/{-$locale}/",
   "/{-$locale}/create-an-account/",
   "/{-$locale}/sign-in/",
+  "/{-$locale}/terms-of-service/",
   "/{-$locale}/privacy-policy/",
   "/sitemap.xml",
   "/robots.txt"
