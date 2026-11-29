@@ -114,9 +114,11 @@ export function requestLogger(logger: AuditableLogger) {
     logSafely(() => logger.audit(normalizeAudit(input)));
   };
   return {
+    /** Adds structured context to the current event, such as a verified order ID. */
     set(fields: LogFields) {
       logSafely(() => logger.set(logFields(fields)));
     },
+    /** Records a failure on the current event. The request boundary owns emission. */
     error(error: unknown, fields?: LogFields) {
       const diagnostic = error instanceof Error || typeof error === "string" ? error : "A non-Error value was thrown";
       logSafely(() => {
@@ -124,10 +126,13 @@ export function requestLogger(logger: AuditableLogger) {
         else logger.error(diagnostic);
       });
     },
+    /** Records a named terminal outcome to retain during request sampling. */
     outcome(event: LogName, fields?: LogFields) {
       logSafely(() => logger.set({ ...(fields && logFields(fields)), event: LogNameSchema.parse(event) }));
     },
+    /** Attaches one audit record for an accountable action to the current event. */
     audit: Object.assign(audit, {
+      /** Records a denied audit outcome with a stable reason such as permission-required. */
       deny(reason: string, input: AuditSubject) {
         audit({ ...input, reason, outcome: "denied" });
       }
@@ -135,6 +140,20 @@ export function requestLogger(logger: AuditableLogger) {
   };
 }
 
+/**
+ * Request-scoped logger supplied by Hono and TanStack Start middleware.
+ * Use `set` for context, `outcome` for a completed result, `error` for a
+ * failure owned by this boundary, and `audit` for a single audit record.
+ * Finish enrichment before the request returns.
+ *
+ * @example
+ * ```ts
+ * function recordOrderFulfilled(logger: RequestLogger, orderId: string) {
+ *   logger.set({ operation: "order.fulfill" });
+ *   logger.outcome("order.fulfilled", { order: { id: orderId } });
+ * }
+ * ```
+ */
 export type RequestLogger = ReturnType<typeof requestLogger>;
 
 export function standaloneLogger(logger: AuditableLogger, fields?: LogFields) {

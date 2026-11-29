@@ -21,7 +21,8 @@ Imports flow from `routes → pages → widgets → features → entities → sh
 
 Create segments as needed. Use `ui/` for components, `api/` for remote requests and cache updates, `hooks/` for React behavior, `lib/` for logic and integrations, `utils/` for pure helpers, and `config/` for declarative settings. Use `types/` for schemas and types used across segments, `stores/` for Zustand state, `assets/` for media, and `content/` for authored material such as MDX.
 
-- Use `*.query.ts` and `*.mutation.ts` for Query modules, and expose query options through the barrel when routes need them. Use `use-*.hook.ts`, `*.store.ts`, and `*.config.ts` for hooks, stores, and config.
+- Use `*.query.ts` and `*.mutation.ts` for Query modules, and expose query options through the barrel when routes need them. Use `*.store.ts` and `*.config.ts` for stores and config.
+- Name dedicated React hook modules `use-*.hook.ts` across apps and packages. Keep query and mutation hooks in their respective modules. The shared scroll hook uses `packages/ui/hooks/use-scroll.ts`.
 - Keep single-use types with their consumer. Use `types/index.ts` for shared types or split by subject with `*.type.ts` filenames. Keep auth Zod schemas in `types/`. Name a single module `<slice>.types.ts` or split by subject with `<subject>.type.ts`.
 - Keep business state with its owner. When a store must coordinate across domains, keep typed Zustand `*.slice.ts` creators with those domains and compose them in `shared/stores/`.
 - Keep media in the owner’s `assets/` directory and move it to the closest common owner as reuse grows. Use `public/img/<purpose>/` for broadly used images that need a public URL. Preserve established manifest, favicon, and Open Graph paths.

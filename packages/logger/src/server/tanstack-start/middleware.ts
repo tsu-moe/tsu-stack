@@ -47,12 +47,14 @@ function requestErrorStatus(error: unknown) {
 }
 
 /**
- * Add one evlog request logger to every TanStack Start request, including server functions.
- *
- * The logger is passed through middleware context as `logger`.
+ * Installs a logger in TanStack Start request middleware, including server
+ * functions. Use when route handlers and SSR calls should share one event.
+ * The middleware supplies `context.logger`, emits the request event, and echoes
+ * the validated request ID. `excludePaths` skips emission for matching paths.
  *
  * @example
  * ```ts
+ * import { createStart } from "@tanstack/react-start";
  * import { tanstackStartRequestLoggerMiddleware } from "@tsu-stack/logger/server/tanstack-start/middleware";
  *
  * export const startInstance = createStart(() => ({
@@ -112,6 +114,19 @@ export function tanstackStartRequestLoggerMiddleware(options: LoggerMiddlewareOp
     });
 }
 
+/**
+ * Returns the current logger from TanStack Start request context.
+ * Use in a server function or server-only helper that needs to enrich the
+ * current event. Register `tanstackStartRequestLoggerMiddleware` first.
+ *
+ * @throws If called outside a request with the logging middleware installed.
+ *
+ * @example
+ * ```ts
+ * const logger = getTanstackStartRequestLogger();
+ * logger.set({ operation: "report.read" });
+ * ```
+ */
 export function getTanstackStartRequestLogger() {
   const context = getGlobalStartContext() as { logger?: RequestLogger } | undefined;
   if (!context?.logger) {
