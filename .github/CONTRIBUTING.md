@@ -1,7 +1,6 @@
 # **Contributing**
 
-When contributing to this repository, please first discuss the change you wish to make via issue,
-email, Discord, or any other method with the owners of this repository before making a change.
+Open an issue to discuss major changes before starting work. For routine fixes, open a pull request directly.
 
 ## Commit Conventions
 
@@ -37,8 +36,7 @@ The starter smoke checks that the entry page serves HTML. If your app starts on 
 
 ## Pull Request Process
 
-1. Your Pull Request will be merged to the preview environment by the maintainers once it's approved after review.
-2. Your changes won't reflect on the main website until enough testers have confirmed the preview environment to be stable and usable and when the maintainers create a new release in the private repository.
+Open a pull request with a summary of the change and how you verified it. Link any related issue so reviewers can follow the discussion.
 
 ## Issue Report Process
 
