@@ -221,7 +221,6 @@ const Marquee = React.forwardRef<HTMLDivElement, MarqueeProps>(function Marquee(
     const observer = new ResizeObserver(measure);
     observer.observe(viewport);
     observer.observe(firstGroup);
-    measure();
 
     return () => observer.disconnect();
   }, [gapValue, measure]);

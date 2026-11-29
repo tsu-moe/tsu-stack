@@ -12,17 +12,21 @@ import { appConfig } from "@/config/app.config";
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <main className="min-h-dvh lg:grid lg:grid-cols-2">
-      <div className="grid min-h-dvh grid-rows-[auto_1fr_auto] gap-6 p-6 sm:p-8 lg:p-10">
-        <Link
-          aria-label={m.navbar__home({ siteName: appConfig.site.shortName })}
-          className="inline-flex justify-self-start rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
-          to="/"
-        >
-          <Logo className="h-5 text-base" />
-        </Link>
-        <div className="mx-auto flex w-full max-w-xs flex-col justify-center">{children}</div>
-        <footer className="mx-auto max-w-sm">
-          <p className="text-center text-xs text-muted-foreground">
+      <div className="grid min-h-dvh grid-rows-[auto_1fr_auto] pb-6 sm:pb-8 lg:gap-6 lg:p-10">
+        <div className="home-container flex h-14 items-center lg:contents">
+          <Link
+            aria-label={m.navbar__home({ siteName: appConfig.site.shortName })}
+            className="inline-flex justify-self-start rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
+            to="/"
+          >
+            <Logo className="h-5 text-base" />
+          </Link>
+        </div>
+        <div className="mt-3 mb-6 flex flex-col justify-center px-6 sm:mt-5 sm:px-8 lg:my-0 lg:px-0">
+          <div className="mx-auto w-full max-w-xs">{children}</div>
+        </div>
+        <footer className="px-6 sm:px-8 lg:px-0">
+          <p className="mx-auto w-fit max-w-sm text-center text-xs text-muted-foreground">
             {m.auth__terms_agreement()}{" "}
             <Link className="underline underline-offset-4 hover:text-primary" to="/terms-of-service">
               {m.auth__terms_of_service()}

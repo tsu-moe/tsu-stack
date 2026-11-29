@@ -25,7 +25,7 @@ export function DesktopNav() {
   const { application, foundations, guides, project, setup, releases, directLinks } = getHomeNavigation();
 
   return (
-    <NavigationMenu align="center" positionMethod="fixed" className="hidden lg:flex">
+    <NavigationMenu align="center" positionMethod="fixed">
       <NavigationMenuList className="gap-1">
         <NavigationMenuItem>
           <NavigationMenuTrigger className={topLinkClass} render={<Button radius="full" variant="ghost" />}>
