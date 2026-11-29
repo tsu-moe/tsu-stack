@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@tsu-stack/ui/components/av
 import { BlurFade } from "@tsu-stack/ui/components/blur-fade";
 import { Marquee } from "@tsu-stack/ui/components/marquee";
 
-import { homeScrollReveal } from "@/pages/home/config/home-motion.config";
+import { homeMarqueeClassName, homeScrollReveal } from "@/pages/home/config/home-motion.config";
 import { sampleRows } from "@/pages/home/config/testimonials.config";
 import { useHomeWidgetHydration } from "@/pages/home/hooks/use-home-widget-hydration.hook";
 
@@ -38,7 +38,7 @@ function TestimonialRows() {
       {sampleRows.map(({ direction, testimonials }) => (
         <Marquee
           key={direction}
-          data-home-marquee=""
+          className={homeMarqueeClassName}
           direction={direction}
           gap={24}
           onlyOnOverflow={false}
