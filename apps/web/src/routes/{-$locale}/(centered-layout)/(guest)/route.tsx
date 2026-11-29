@@ -5,7 +5,7 @@ import { getAuthUserQueryOptions } from "@tsu-stack/auth/react/tanstack-start/qu
 import { redirect } from "@tsu-stack/i18n/tanstack-start/lib/redirect";
 import { validateNavigateTo } from "@tsu-stack/i18n/tanstack-start/lib/validate-navigate-to";
 
-import { AuthLayout } from "@/widgets/auth-layout";
+import { AuthLayout } from "@/pages/auth";
 
 import { routeTree } from "@/routeTree.gen";
 

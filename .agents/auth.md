@@ -5,7 +5,7 @@ TanStack Start forwards the API route to Hono, where Better Auth owns `/auth/*`.
 ## Sessions and guards
 
 - The Start `$getUser` function reads request headers and forwards refresh cookies. Reuse `getAuthUserQueryOptions()` in loaders and React. It is fresh for five minutes, uses ten-minute GC in browsers and infinite GC on the server, and refetches on focus.
-- Root `beforeLoad` warms with a handled background query. Protected and guest layouts intentionally do a static read then revalidate normally. Protected routes redirect to sign-in with a validated return URL and recheck on session expiry. Guest routes validate the redirect against the route tree.
+- The public navbar owns the public session query. It checks on mount and revalidates on focus or reconnect. Protected and guest layouts intentionally do a static read then revalidate normally. Protected routes redirect to sign-in with a validated return URL and recheck on session expiry. Guest routes validate the redirect against the route tree.
 - Use `authMiddleware` or `protectedProcedure` for normal protected work that tolerates the five-minute cookie cache. Use `freshAuthMiddleware` or `freshProtectedProcedure` for custom sensitive or destructive work that must observe revocation immediately, such as credentials, billing, roles, or account deletion. Fresh lookups bypass the cookie cache. Keep resource authorization, CSRF protection, and recent-auth requirements at the server boundary.
 - Use Better Auth cookie defaults for reusable projects. Cross-domain auth needs deliberate cookie, domain, origin, and CORS settings.
 

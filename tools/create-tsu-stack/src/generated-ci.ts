@@ -20,7 +20,7 @@ export const GENERATED_CI_WORKFLOW =
     "      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0",
     "      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6",
     "        with:",
-    "          node-version: 24",
+    "          node-version-file: .node-version",
     "          cache: pnpm",
     "      - run: pnpm install --frozen-lockfile",
     "      - name: Prepare environment",

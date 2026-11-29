@@ -4,7 +4,6 @@
 </h1>
 
 <p align="center">
-   <img src="https://img.shields.io/badge/NodeJS-26.8.2-green" alt="NodeJS version badge">
    <img src="https://img.shields.io/github/license/tsu-moe/tsu-stack" alt="License badge">
    <img src="https://img.shields.io/github/last-commit/tsu-moe/tsu-stack" alt="Last commit badge">
    <img src="https://img.shields.io/github/stars/tsu-moe/tsu-stack?style=flat" alt="GitHub stars badge">
@@ -57,14 +56,12 @@
 
 ### Prerequisites
 
-- **Node.js** ≥ 26
-  - install via [Node.js official website](https://nodejs.org/) or [nvm](https://github.com/nvm-sh/nvm)
+- **Node.js** — use the version pinned in [`.node-version`](../.node-version). Vite+ resolves the same version in the Docker build, and CI reads the same file.
 - **Vite Plus (vp)**
   - install via `curl -fsSL https://vite.plus | bash` (macOS/Linux) or `irm https://vite.plus/ps1 | iex` (Windows)
 - **pnpm** ≥ 12
   - install via `vp install -g pnpm`
-- **Docker**
-  - install it via their [official website](https://www.docker.com/)
+- **Docker** for guided local PostgreSQL setup and Compose deployments.
 
 ### Setup
 
@@ -92,32 +89,25 @@ vp run docker:up:build # OR: force a rebuild when you make changes to the code
 
 ### Database Migrations
 
-```bash
-# for PostgreSQL-based variants
-vp run db:migrate        # uses the database specified in packages/db/drizzle.config.ts
-
-# for Cloudflare-based variants
-vp run db:migrate:local  # for the local miniflare D1 database
-vp run db:migrate:remote # for the remote/prod D1 database
-```
+Run `vp run db:migrate` against PostgreSQL. The migration uses the effective `DATABASE_URL` read by `packages/db/drizzle.config.ts`. Verify the database target before applying migrations.
 
 ## Tech Stack
 
 Here is a non-exhaustive list of the main technologies used in this project, along with their purposes and possible alternatives they replace:
 
-| Technology                                        | Purpose                                                                                                                                                                       | Replaces/Similar Alternatives                                                      |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| [**pnpm**](https://pnpm.io/)                      | Fast, disk-efficient package manager for Node.js with package catalogs for monorepo dependecy deduplication.                                                                  | npm, yarn                                                                          |
-| [**Vite Plus (Vite+)**](https://viteplus.dev/)    | Unified toolchain for development, testing, and building the monorepo.                                                                                                        | Turborepo, Nx, Vitest, Prettier, ESLint, husky, lint-staged, lefthook, tsdown, tsc |
-| [**TanStack Start**](https://tanstack.com/router) | Modern full-stack React framework with support for SPA, SSR, ISR, and integrated with TanStack Query. It uses Vite's Nitro adapter for cross-platform deployment portability. | Next.js, Remix, React Router                                                       |
-| [**Paraglide.js**](https://paraglide.dev/)        | Compiled internationalization (i18n) library for managing translations.                                                                                                       | i18next, next-intl                                                                 |
-| [**Hono**](https://hono.dev/)                     | Lightweight web server framework built on web standards and is WinterCG-compliant for cross-platform portability.                                                             | Express.js, Fastify, Elysia.js                                                     |
-| [**oRPC**](https://orpc.dev/)                     | RPC framework to define API routes and generate OpenAPI specs and documentation with [Scalar](https://scalar.com/).                                                           | tRPC                                                                               |
-| [**Drizzle ORM**](https://orm.drizzle.team/)      | Type-safe and lightweight ORM for database interactions.                                                                                                                      | Prisma, TypeORM                                                                    |
-| [**PostgreSQL**](https://www.postgresql.org/)     | Stable open-source relational database.                                                                                                                                       | MySQL, MariaDB                                                                     |
-| [**Better Auth**](https://better-auth.com/)       | Self-hosted authentication framework with support for all major OAuth providers.                                                                                              | Auth.js                                                                            |
-| [**Docker**](https://www.docker.com/)             | Containerization for local development and deployment.                                                                                                                        | Podman                                                                             |
-| [**shadcn/ui**](https://ui.shadcn.com/)           | Accessible and customizable React component library.                                                                                                                          | Chakra UI, Material UI, Mantine UI                                                 |
+| Technology                                        | Purpose                                                                                                                                              | Replaces/Similar Alternatives                                                      |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| [**pnpm**](https://pnpm.io/)                      | Fast, disk-efficient package manager for Node.js with package catalogs for monorepo dependecy deduplication.                                         | npm, yarn                                                                          |
+| [**Vite Plus (Vite+)**](https://viteplus.dev/)    | Unified toolchain for development, testing, and building the monorepo.                                                                               | Turborepo, Nx, Vitest, Prettier, ESLint, husky, lint-staged, lefthook, tsdown, tsc |
+| [**TanStack Start**](https://tanstack.com/router) | Modern full-stack React framework with support for SPA, SSR, ISR, and integrated with TanStack Query. This template uses Nitro for Node deployments. | Next.js, Remix, React Router                                                       |
+| [**Paraglide.js**](https://paraglide.dev/)        | Compiled internationalization (i18n) library for managing translations.                                                                              | i18next, next-intl                                                                 |
+| [**Hono**](https://hono.dev/)                     | Lightweight web server framework built on web standards and is WinterCG-compliant for cross-platform portability.                                    | Express.js, Fastify, Elysia.js                                                     |
+| [**oRPC**](https://orpc.dev/)                     | RPC framework to define API routes and generate OpenAPI specs and documentation with [Scalar](https://scalar.com/).                                  | tRPC                                                                               |
+| [**Drizzle ORM**](https://orm.drizzle.team/)      | Type-safe and lightweight ORM for database interactions.                                                                                             | Prisma, TypeORM                                                                    |
+| [**PostgreSQL**](https://www.postgresql.org/)     | Stable open-source relational database.                                                                                                              | MySQL, MariaDB                                                                     |
+| [**Better Auth**](https://better-auth.com/)       | Self-hosted authentication framework with support for all major OAuth providers.                                                                     | Auth.js                                                                            |
+| [**Docker**](https://www.docker.com/)             | Containerization for local development and deployment.                                                                                               | Podman                                                                             |
+| [**shadcn/ui**](https://ui.shadcn.com/)           | Accessible and customizable React component library.                                                                                                 | Chakra UI, Material UI, Mantine UI                                                 |
 
 ## Deployment
 
@@ -138,7 +128,7 @@ For Dockerfile builds, configure the public URLs at build time and runtime. Set 
 
 ### Cloudflare Workers
 
-This Node-oriented template is not configured for Workers. A Workers deployment requires changing the runtime adapter, database access, environment bindings, and client-IP handling together. Start from a Cloudflare-specific template instead of changing only the Nitro preset.
+For a Worker deployment, start with the [PostgreSQL Worker](https://github.com/tsu-moe/tsu-stack/tree/variant/merged-cloudflare) or [D1 Worker](https://github.com/tsu-moe/tsu-stack/tree/variant/merged-cloudflare-d1) template. Each includes the appropriate adapter, database access, environment bindings, and client-IP handling.
 
 ### Dokploy
 
@@ -202,7 +192,7 @@ Last verified on November 10, 2026.
 
 See the [project organization guide](../.agents/organization.md) for where to put new web code and when to extract shared pieces.
 
-Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change. If there are any bugs, please open an issue.
+Pull requests and bug reports are welcome. See the [contributing guide](CONTRIBUTING.md) for when to discuss a change first.
 
 To get started, fork the repo, make your changes, add, commit, and push your changes to your fork. Then, open a pull request. If you're new to GitHub, [this tutorial](https://www.freecodecamp.org/news/how-to-make-your-first-pull-request-on-github-3) might help.
 
