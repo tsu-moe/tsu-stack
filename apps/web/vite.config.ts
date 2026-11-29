@@ -25,6 +25,8 @@ const WEB_BASE_PATH = new URL(ENV_WEB_ISOMORPHIC.VITE_WEB_URL).pathname;
  */
 const ROUTES_TO_PRERENDER: FileRouteTypes["fullPaths"][] = [
   "/{-$locale}/",
+  "/{-$locale}/create-an-account/",
+  "/{-$locale}/sign-in/",
   "/{-$locale}/privacy-policy/",
   "/sitemap.xml",
   "/robots.txt"
