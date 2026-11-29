@@ -65,18 +65,10 @@ export default defineConfig({
       build: {
         command: "cross-env IS_BUILD=true pnpm dotenvx run -f ../../packages/env/.env -- vp build",
         dependsOn: ["@tsu-stack/i18n#build"],
-        cache: {
-          // Vite Task forwards these inputs to the build command.
-          env: [
-            "NODE_ENV",
-            "VITE_SERVER_URL",
-            "VITE_WEB_URL",
-            "VITE_IMGPROXY_URL",
-            "VITE_IMGPROXY_SIGNATURE",
-            "SOURCE_COMMIT",
-            "BETTER_AUTH_SECRET"
-          ]
-        }
+        // Vite+ automatic file tracking currently fails to update this task's cache on Windows
+        // when generated and symlinked workspace files change. The build remains fully verified;
+        // only the unstable task-cache write is disabled.
+        cache: false
       }
     }
   },
