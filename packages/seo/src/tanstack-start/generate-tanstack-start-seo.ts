@@ -12,6 +12,40 @@ import {
   resolveRelativePathToAbsoluteUrl
 } from "#@/tanstack-start/utils/index";
 
+/**
+ * Builds a TanStack Start route `head()` result with title, description, social
+ * cards, optional robots directives, and caller-supplied JSON-LD scripts.
+ * Pass `alternates` to emit canonical and localized alternate links. Set
+ * `site.baseUrl` to the public origin and `site.basePath` to the deployment mount.
+ * Keep `canonicalPath` relative to that mount with its locale prefix omitted.
+ * Use `includeDocumentMeta` on the root route for charset and viewport tags.
+ *
+ * @example
+ * ```ts
+ * import { createFileRoute } from "@tanstack/react-router";
+ * import { generateTanStackStartSeo } from "@tsu-stack/seo";
+ *
+ * export const Route = createFileRoute("/guides")({
+ *   head: () =>
+ *     generateTanStackStartSeo({
+ *       site: {
+ *         baseUrl: "https://example.com",
+ *         basePath: "/web",
+ *         defaultTitle: "Example",
+ *         titleTemplate: "%s | Example"
+ *       },
+ *       title: "Guides",
+ *       description: "Find setup and troubleshooting guides.",
+ *       alternates: {
+ *         canonicalPath: "/guides",
+ *         baseLocale: "en",
+ *         locale: "en",
+ *         locales: ["en", "de"]
+ *       }
+ *     })
+ * });
+ * ```
+ */
 export function generateTanStackStartSeo({
   alternates,
   description,
