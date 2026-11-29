@@ -3,8 +3,8 @@ import { Outlet, createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { getAuthUserQueryOptions } from "@tsu-stack/auth/react/tanstack-start/queries";
-import { useLocation } from "@tsu-stack/i18n/tanstack-start/hooks/use-location";
-import { useNavigate } from "@tsu-stack/i18n/tanstack-start/hooks/use-navigate";
+import { useLocation } from "@tsu-stack/i18n/tanstack-start/hooks/use-location.hook";
+import { useNavigate } from "@tsu-stack/i18n/tanstack-start/hooks/use-navigate.hook";
 import { getRouteTreePathsLocalized } from "@tsu-stack/i18n/tanstack-start/lib/get-route-tree-paths-localized";
 import { redirect } from "@tsu-stack/i18n/tanstack-start/lib/redirect";
 import { stripLocalePrefix } from "@tsu-stack/i18n/tanstack-start/lib/strip-locale-prefix";

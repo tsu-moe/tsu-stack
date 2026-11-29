@@ -5,6 +5,8 @@
   "exports": {
     "./*": "./*.ts",
     "./styles/globals.css": "./styles/globals.css",
+    "./hooks/use-keypress": "./hooks/use-keypress.hook.ts",
+    "./hooks/use-mobile": "./hooks/use-mobile.hook.ts",
     "./components/*": "./components/*.tsx"
   },
   "scripts": {
