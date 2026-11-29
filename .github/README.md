@@ -4,7 +4,6 @@
 </h1>
 
 <p align="center">
-   <img src="https://img.shields.io/badge/NodeJS-26.8.2-green" alt="NodeJS version badge">
    <img src="https://img.shields.io/github/license/tsu-moe/tsu-stack" alt="License badge">
    <img src="https://img.shields.io/github/last-commit/tsu-moe/tsu-stack" alt="Last commit badge">
    <img src="https://img.shields.io/github/stars/tsu-moe/tsu-stack?style=flat" alt="GitHub stars badge">
@@ -53,7 +52,6 @@
   - [Server](#server)
   - [Web](#web)
 - [Merging Server to Web App](#merging-server-to-web-app)
-  - [Resource Usage](#resource-usage)
 - [Issue Watchlist](#issue-watchlist)
   - [Pitfalls](#pitfalls)
 - [Contributing](#contributing)
@@ -64,14 +62,12 @@
 
 ### Prerequisites
 
-- **Node.js** ≥ 26
-  - install via [Node.js official website](https://nodejs.org/) or [nvm](https://github.com/nvm-sh/nvm)
+- **Node.js** — use the version pinned in [`.node-version`](../.node-version). Vite+ resolves the same version in the Docker build, and CI reads the same file.
 - **Vite Plus (vp)**
   - install via `curl -fsSL https://vite.plus | bash` (macOS/Linux) or `irm https://vite.plus/ps1 | iex` (Windows)
 - **pnpm** ≥ 12
   - install via `vp install -g pnpm`
-- **Docker**
-  - install it via their [official website](https://www.docker.com/)
+- **Docker** for guided PostgreSQL setup and Compose deployments. Local D1 setup runs through Wrangler.
 
 ### Setup
 
@@ -99,36 +95,35 @@ vp run docker:up:build # OR: force a rebuild when you make changes to the code
 
 ### Database Migrations
 
-```bash
-# for PostgreSQL-based variants
-vp run db:migrate        # uses the database specified in packages/db/drizzle.config.ts
+| Variant                            | Database   | Migration command          |
+| ---------------------------------- | ---------- | -------------------------- |
+| `separate`, `merged`, `cloudflare` | PostgreSQL | `vp run db:migrate`        |
+| `cloudflare-d1`                    | Local D1   | `vp run db:migrate:local`  |
+| `cloudflare-d1`                    | Remote D1  | `vp run db:migrate:remote` |
 
-# for Cloudflare-based variants
-vp run db:migrate:local  # for the local miniflare D1 database
-vp run db:migrate:remote # for the remote/prod D1 database
-```
+For PostgreSQL, the migration targets the effective `DATABASE_URL` read by `packages/db/drizzle.config.ts`. For D1, the migration targets the `DB` binding in `apps/web/wrangler.jsonc`. Verify the database target before applying migrations.
 
 ## Tech Stack
 
 Here is a non-exhaustive list of the main technologies used in this project, along with their purposes and possible alternatives they replace:
 
-| Technology                                        | Purpose                                                                                                                                                                       | Replaces/Similar Alternatives                                                      |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| [**pnpm**](https://pnpm.io/)                      | Fast, disk-efficient package manager for Node.js with package catalogs for monorepo dependecy deduplication.                                                                  | npm, yarn                                                                          |
-| [**Vite Plus (Vite+)**](https://viteplus.dev/)    | Unified toolchain for development, testing, and building the monorepo.                                                                                                        | Turborepo, Nx, Vitest, Prettier, ESLint, husky, lint-staged, lefthook, tsdown, tsc |
-| [**TanStack Start**](https://tanstack.com/router) | Modern full-stack React framework with support for SPA, SSR, ISR, and integrated with TanStack Query. It uses Vite's Nitro adapter for cross-platform deployment portability. | Next.js, Remix, React Router                                                       |
-| [**Paraglide.js**](https://paraglide.dev/)        | Compiled internationalization (i18n) library for managing translations.                                                                                                       | i18next, next-intl                                                                 |
-| [**Hono**](https://hono.dev/)                     | Lightweight web server framework built on web standards and is WinterCG-compliant for cross-platform portability.                                                             | Express.js, Fastify, Elysia.js                                                     |
-| [**oRPC**](https://orpc.dev/)                     | RPC framework to define API routes and generate OpenAPI specs and documentation with [Scalar](https://scalar.com/).                                                           | tRPC                                                                               |
-| [**Drizzle ORM**](https://orm.drizzle.team/)      | Type-safe and lightweight ORM for database interactions.                                                                                                                      | Prisma, TypeORM                                                                    |
-| [**PostgreSQL**](https://www.postgresql.org/)     | Stable open-source relational database.                                                                                                                                       | MySQL, MariaDB                                                                     |
-| [**Better Auth**](https://better-auth.com/)       | Self-hosted authentication framework with support for all major OAuth providers.                                                                                              | Auth.js                                                                            |
-| [**Docker**](https://www.docker.com/)             | Containerization for local development and deployment.                                                                                                                        | Podman                                                                             |
-| [**shadcn/ui**](https://ui.shadcn.com/)           | Accessible and customizable React component library.                                                                                                                          | Chakra UI, Material UI, Mantine UI                                                 |
+| Technology                                        | Purpose                                                                                                                                                                                    | Replaces/Similar Alternatives                                                      |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| [**pnpm**](https://pnpm.io/)                      | Fast, disk-efficient package manager for Node.js with package catalogs for monorepo dependecy deduplication.                                                                               | npm, yarn                                                                          |
+| [**Vite Plus (Vite+)**](https://viteplus.dev/)    | Unified toolchain for development, testing, and building the monorepo.                                                                                                                     | Turborepo, Nx, Vitest, Prettier, ESLint, husky, lint-staged, lefthook, tsdown, tsc |
+| [**TanStack Start**](https://tanstack.com/router) | Modern full-stack React framework with support for SPA, SSR, ISR, and integrated with TanStack Query. The Node variants use Nitro, and the Worker variants use the Cloudflare Vite plugin. | Next.js, Remix, React Router                                                       |
+| [**Paraglide.js**](https://paraglide.dev/)        | Compiled internationalization (i18n) library for managing translations.                                                                                                                    | i18next, next-intl                                                                 |
+| [**Hono**](https://hono.dev/)                     | Lightweight web server framework built on web standards and is WinterCG-compliant for cross-platform portability.                                                                          | Express.js, Fastify, Elysia.js                                                     |
+| [**oRPC**](https://orpc.dev/)                     | RPC framework to define API routes and generate OpenAPI specs and documentation with [Scalar](https://scalar.com/).                                                                        | tRPC                                                                               |
+| [**Drizzle ORM**](https://orm.drizzle.team/)      | Type-safe and lightweight ORM for database interactions.                                                                                                                                   | Prisma, TypeORM                                                                    |
+| [**PostgreSQL**](https://www.postgresql.org/)     | Stable open-source relational database.                                                                                                                                                    | MySQL, MariaDB                                                                     |
+| [**Better Auth**](https://better-auth.com/)       | Self-hosted authentication framework with support for all major OAuth providers.                                                                                                           | Auth.js                                                                            |
+| [**Docker**](https://www.docker.com/)             | Containerization for local development and deployment.                                                                                                                                     | Podman                                                                             |
+| [**shadcn/ui**](https://ui.shadcn.com/)           | Accessible and customizable React component library.                                                                                                                                       | Chakra UI, Material UI, Mantine UI                                                 |
 
 ## Deployment
 
-This project is designed to be deployed as separate applications for the server and web frontend. Below are the recommended deployment strategies and configurations.
+The default `separate` variant deploys the web and API apps independently. The merged variants serve both from a single Node app or Worker.
 
 ### Coolify
 
@@ -176,40 +171,23 @@ Finally, set any required [environment variables](#environment-variables) in the
 
 ### Cloudflare Workers
 
-> [!TIP]
-> You can clone the [`variant/merged-cloudflare` branch](https://github.com/tsu-moe/tsu-stack/tree/variant/merged-cloudflare) for a Cloudflare Workers-compatible setup.
+Choose `cloudflare` or `cloudflare-d1` in the scaffolding CLI. For example, run `vpx create-tsu-stack@latest my-app --variant cloudflare`. Both configure the Cloudflare Vite plugin and mount Hono in the Worker.
 
-You will need to use the `@cloudflare/vite-plugin` adapter instead of `nitro`. See [this commit](https://github.com/tsu-moe/tsu-stack/commit/644ceb10a47836d8a3eb6f23c0b664e20207a9e0) for example changes.
+- [`cloudflare`](https://github.com/tsu-moe/tsu-stack/tree/variant/merged-cloudflare) uses PostgreSQL. Set the runtime `DATABASE_URL` and apply PostgreSQL migrations before deploying. The Worker creates its database client through `createDb()` in the request path.
+- [`cloudflare-d1`](https://github.com/tsu-moe/tsu-stack/tree/variant/merged-cloudflare-d1) uses the `DB` binding. You can provision it during scaffolding with `--setup cloudflare` or configure the binding in `apps/web/wrangler.jsonc` before deploying. The deploy task applies remote D1 migrations before publishing the Worker.
 
-Then, you will need to switch to using a singleton `db` instance instead of a connection pool in the server app since Cloudflare Workers do not support long-lived connections. See [this commit](https://github.com/tsu-moe/tsu-stack/commit/8d6cf54b52e430ac6b3f840bbf5eecec040238b3) for example changes.
+Use the same public origin for both URLs. For a web app mounted at `https://example.com/web`, set `VITE_WEB_URL` to that URL and `VITE_SERVER_URL` to `https://example.com/web/server`. Configure the public URLs for the build and runtime. Set credentials such as `BETTER_AUTH_SECRET` as Worker runtime secrets.
 
-You'll need to set the secrets manually in the Cloudflare dashboard before running the deployment commands or via `pnpm wrangler secret put <VARIABLE_NAME>` one-by-one.
-
-Finally, you can deploy by running the following commands:
+For a manual deployment, run `vp exec wrangler login` from `apps/web`. Then build and deploy from the project root:
 
 ```bash
-pnpm wrangler login # authenticate with your Cloudflare account # copy the shared env variables to the web app's env file for wrangler to read them
-vp run deploy       # run the deploy task which uses wrangler to deploy the web app to Cloudflare Workers
+vp run build
+vp run deploy
 ```
-
-> [!CAUTION]
-> I do not recommend this way of deploying because it is prone to human error.
 
 #### Git-based CI/CD
 
-You can take advantage of Cloudflare's Git-based CI/CD by connecting your GitHub repository to your Cloudflare account and configuring the deployment settings to automatically deploy on pushes to your `main` branch.
-
-You will need to set up the _build environment variables_ and _variables and secrets_ manually in the Cloudflare dashboard in order for builds to succeed.
-
-| **Build Settings**                                  | **Secrets & Variables (Runtime)**                          |
-| --------------------------------------------------- | ---------------------------------------------------------- |
-| ![Build Settings](./assets/img/build-variables.png) | ![Secrets & Variables](./assets/img/runtime-variables.png) |
-
-> [!CAUTION]
-> There isn't an automatic way to do this with my current setup. So you'll need to link the repository first and trigger a failed build, _then_ set the variables and trigger another deployment for the changes to take effect.
-
-> [!TIP]
-> You don't need `DATABASE_URL` if you opt-in to the `cloudflare-d1` variant and enable automatic Cloudflare D1 provisioning.
+Connect the project to [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) and select the branch containing the Worker variant. Set the build and deploy commands and configure the build variables and Worker runtime secrets in Cloudflare. Verify the account, Worker, and database before enabling deploys that apply migrations.
 
 ### Dokploy
 
@@ -267,99 +245,11 @@ For the web app, use the following environment variables:
 
 ## Merging Server to Web App
 
-> [!TIP]
-> An example can be found in the [`variant/merged`](https://github.com/tsu-moe/tsu-stack/compare/variant/merged) branch. You can check [this commit](https://github.com/tsu-moe/tsu-stack/commit/cf576db302cc1380bf0f5f27017cf0951ea1c6c5) to see the changes needed.
+For a single Node deployment, select the [`merged` variant](https://github.com/tsu-moe/tsu-stack/tree/variant/merged). Its [Start server route](https://github.com/tsu-moe/tsu-stack/blob/variant/merged/apps/web/src/routes/server/%24.ts) forwards `GET`, `OPTIONS`, and `POST` to the Hono app. The route normalizes Nitro's request wrapper so Hono can handle streamed request bodies. The merged app packages PostgreSQL migrations and omits the standalone Hono listener.
 
-Since Hono is built on web standards, you can mount the Hono App into the TanStack Start web server.
+Keep both public URLs on the same origin and include the web mount in the API URL. Supply production database and auth credentials at runtime. The Docker build uses the example environment for validation and prerendering.
 
-```json5
-// apps/web/package.json
-"dependencies": {
-  // ...
-  "@tsu-stack/i18n": "workspace:*",
-  "@tsu-stack/server": "workspace:*", // add this to import the server app into the web app
-  "@tsu-stack/ui": "workspace:*",
-  // ...
-}
-```
-
-Then we can import our app from the server package.
-
-```ts
-// apps/web/src/routes/server/$.ts
-import { createFileRoute } from "@tanstack/react-router";
-
-import { app } from "@tsu-stack/server";
-
-export const Route = createFileRoute("/server/$")({
-  server: {
-    handlers: {
-      GET: ({ request }) => {
-        return app.fetch(request);
-      },
-
-      POST: ({ request }) => {
-        return app.fetch(request);
-      }
-    }
-  }
-});
-```
-
-Then merge your web environment variables with the server ones and make sure `VITE_SERVER_URL` points to the web domain's subpath.
-
-```diff
--VITE_SERVER_URL=http://localhost:5000/server
-+VITE_SERVER_URL=http://localhost:3000/web/server
-VITE_WEB_URL=http://localhost:3000/web
-```
-
-You will also need to adjust the `getConnInfo` import to match your runtime environment.
-
-```diff
--import { getConnInfo } from '@hono/node-server/conninfo'
-+import { getConnInfo } from 'hono/vercel'
-```
-
-> [!WARNING]
-> `hono/vercel` works in any environment, but it may not have all the information needed for the logger middleware.
-
-Then lastly, remove the `serve()` call in `apps/server/src/index.ts` since the Hono app is now being served by the TanStack Start server.
-
-```diff
--import { serve } from "@hono/node-server";
-
-void (async () => {
-  await migrateDatabase()
-
--  serve(
--    {
--      fetch: app.fetch,
--      port: 5000,
--    },
--    (info) => {
--      logger.info(`Server is running on http://localhost:${info.port}${new URL(apiEnvServer.VITE_SERVER_URL).pathname}`)
--    },
--  )
-})()
-```
-
-> [!WARNING]
-> You may want to refactor the logging middlewares since the TanStack Start server also logs incoming/outgoing requests, similar to the Hono app's middleware.
-
-> [!WARNING]
-> You may also need to adjust your Docker Compose file and the `apps/web/Dockerfile` to include build args needed in the server app such as `DATABASE_URL` and handle other environment variables.
-
-### Resource Usage
-
-When mounting the Hono app into the TanStack Start web server, you will save the resources of running a separate Node.js server.
-
-But keep in mind that all API requests will now consume resources from the web server container, leading to the web server being less responsive under heavy API load.
-
-However, the benefit is singular deployments and lower memory usage for websites that don't receive much traffic (around 70MB with a single app vs 130MB when separated on idle).
-
-> [!NOTE]
-> I personally keep them separated so that when it's time to scale, I can scale the web server independently or deploy it to another platform like Cloudflare Workers for serverless edge performance.
+Use the `separate` variant if you need to deploy or scale the web and API apps independently.
 
 ## Issue Watchlist
 
@@ -383,7 +273,7 @@ Last verified on November 10, 2026.
 
 See the [project organization guide](../.agents/organization.md) for where to put new web code and when to extract shared pieces.
 
-Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change. If there are any bugs, please open an issue.
+Pull requests and bug reports are welcome. See the [contributing guide](CONTRIBUTING.md) for when to discuss a change first.
 
 To get started, fork the repo, make your changes, add, commit, and push your changes to your fork. Then, open a pull request. If you're new to GitHub, [this tutorial](https://www.freecodecamp.org/news/how-to-make-your-first-pull-request-on-github-3) might help.
 
