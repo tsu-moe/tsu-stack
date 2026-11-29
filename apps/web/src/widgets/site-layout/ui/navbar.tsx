@@ -6,7 +6,7 @@ import { Suspense, lazy } from "react";
 import { m } from "@tsu-stack/i18n/messages";
 import { Link } from "@tsu-stack/i18n/tanstack-start/components/link";
 import { Button } from "@tsu-stack/ui/components/button";
-import { useScroll } from "@tsu-stack/ui/hooks/use-scroll.hook";
+import { useScroll } from "@tsu-stack/ui/hooks/use-scroll";
 import { cn } from "@tsu-stack/ui/lib/utils";
 
 import { LocaleSwitcher } from "@/shared/ui/locale-switcher";

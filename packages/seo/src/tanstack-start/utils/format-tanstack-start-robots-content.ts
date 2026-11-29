@@ -1,6 +1,17 @@
 import { type TanStackStartSeoRobots } from "#@/tanstack-start/types";
 import { isDefined } from "#@/tanstack-start/utils/is-defined";
 
+/**
+ * Serializes route crawler directives for robots and googlebot meta tags.
+ * Indexing and link following are enabled by default. Use explicit restrictions
+ * for routes such as account pages or internal search results.
+ *
+ * @example
+ * ```ts
+ * formatTanStackStartRobotsContent({ index: false, follow: false });
+ * // "noindex, nofollow"
+ * ```
+ */
 export function formatTanStackStartRobotsContent({
   follow = true,
   index = true,

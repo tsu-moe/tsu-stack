@@ -1,6 +1,6 @@
-import { useBlurFadeViewport } from "@tsu-stack/ui/hooks/use-blur-fade-viewport";
-
 import { SiteLayout } from "@/widgets/site-layout";
+
+import { useBlurFadeViewport } from "@/pages/home/hooks/use-blur-fade-viewport.hook";
 
 import { FaqSection } from "./faq-section";
 import { HeroSection } from "./hero-section";

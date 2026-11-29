@@ -10,7 +10,7 @@ import { Separator } from "@tsu-stack/ui/components/separator";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@tsu-stack/ui/components/sheet";
 import { Skeleton } from "@tsu-stack/ui/components/skeleton";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "@tsu-stack/ui/components/tooltip";
-import { useIsMobile } from "@tsu-stack/ui/hooks/use-mobile";
+import { useIsMobile } from "@tsu-stack/ui/hooks/use-mobile.hook";
 import { cn } from "@tsu-stack/ui/lib/utils";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";

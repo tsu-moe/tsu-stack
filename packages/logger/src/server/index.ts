@@ -18,6 +18,17 @@ import { logSafely, normalizeAudit, standaloneLogger, type AuditInput, type LogF
 
 type ServerLoggerConfig = EvlogLoggerConfig;
 
+/**
+ * Shared request sampling for Hono and TanStack Start. Keeps responses with
+ * status 400 or above and requests that take at least one second, while
+ * sampling out routine info-level events. The request adapters retain named
+ * outcomes, and audit records are retained independently.
+ *
+ * @example
+ * ```ts
+ * initLogger({ sampling: REQUEST_LOG_SAMPLING });
+ * ```
+ */
 export const REQUEST_LOG_SAMPLING = {
   keep: [{ status: 400 }, { duration: 1000 }],
   rates: {
@@ -58,9 +69,9 @@ const DEFAULT_SERVER_LOGGER_CONFIG = {
 let isInitialized = false;
 
 /**
- * Initialize server-side evlog once for the current package.
- *
- * If `env.service` is omitted, logs use `LOG_SERVICES.DEFAULT`.
+ * Initializes server-side evlog once. Call from the server entry point before
+ * handling requests or starting jobs. Default settings supply redaction and a
+ * fallback service name. Use a stable service name and a build version to identify events.
  *
  * @example
  * ```ts
@@ -103,12 +114,31 @@ export { LOG_SERVICES };
 export { type AuditFields } from "evlog";
 export type { RequestLogger } from "#@/server/runtime";
 
+/**
+ * Writes a standalone audit event. Use it for committed business or security
+ * actions in hooks, background jobs, or independent batch items. Supply an
+ * actor from verified identity and a stable target ID. Use `correlationId` to
+ * relate the audit to its original request. Returns `null` if no record is emitted.
+ *
+ * @example
+ * ```ts
+ * audit({
+ *   action: "user.create",
+ *   actor: { type: "system", id: "account-provisioner" },
+ *   target: { type: "user", id: userId },
+ *   outcome: "success",
+ *   correlationId: requestId
+ * });
+ * ```
+ */
 export function audit(input: AuditInput) {
   return logSafely(() => recordAudit(normalizeAudit(input))) ?? null;
 }
 
 /**
- * Create a standalone wide-event logger for jobs, scripts, or non-request work.
+ * Creates a wide-event logger for jobs, scripts, or work that outlives a
+ * request. Add context during the operation, record its terminal outcome, and
+ * call `emit()` once when the result is known.
  *
  * @example
  * ```ts
@@ -124,7 +154,9 @@ export function createLogger(fields?: LogFields) {
 }
 
 /**
- * Create a request-scoped wide-event logger when framework middleware is not in play.
+ * Creates a wide-event logger for a request boundary without framework
+ * logging middleware. Supply request fields and call `emit()` when the
+ * operation completes. Use the middleware-provided logger in ordinary routes.
  *
  * @example
  * ```ts
@@ -140,19 +172,23 @@ export function createRequestLogger(options?: Parameters<typeof createEvlogReque
 }
 
 /**
- * Simple server-side logging API for one-off structured events.
+ * Emits a standalone server event immediately. Use for a one-off process
+ * diagnostic, such as a provider degrading outside a request. Use request
+ * context for diagnostics that belong to an existing wide event.
  *
  * @example
  * ```ts
  * import { log } from "@tsu-stack/logger/server";
  *
- * log.error({ event: "rpc.request.failed", error });
+ * log.warn({ event: "storage.provider.degraded", retryable: true });
  * ```
  */
 export const log = evlog;
 
 /**
- * Create a structured error for request handlers and jobs.
+ * Creates a structured error with a message, HTTP status, and optional context.
+ * Use for intentional failures that an error boundary can map to a response.
+ * Supply client-facing fields suitable for disclosure.
  *
  * @example
  * ```ts
@@ -169,20 +205,31 @@ export const log = evlog;
 export const createError = createEvlogError;
 
 /**
- * Whether an error was created with `createError` and is safe to expose to clients.
+ * Narrows an unknown value to an evlog error. Use at an HTTP error boundary
+ * to select a response for an intentional failure. Expose only the public
+ * fields that the handler has approved.
+ *
+ * @example
+ * ```ts
+ * if (isEvlogError(error)) {
+ *   const { message, status } = parseError(error);
+ *   return Response.json({ message }, { status });
+ * }
+ * ```
  */
 export const isEvlogError = (error: unknown): error is EvlogError => EvlogError.isEvlogError(error);
 
 /**
- * Convert unknown thrown values into structured error fields. Unexpected error messages may
- * contain sensitive internal details and must not be returned directly to clients.
+ * Normalizes an unknown thrown value into structured error fields. Use it to
+ * classify a failure for logs or to serialize selected fields from a known
+ * public error. Use a generic response message for unexpected failures.
  *
  * @example
  * ```ts
  * import { parseError } from "@tsu-stack/logger/server";
  *
- * const parsed = parseError(error);
- * return c.json({ message: parsed.message }, parsed.status);
+ * const { code, status } = parseError(error);
+ * logger.set({ failure: { code, status } });
  * ```
  */
 export const parseError = parseEvlogError;

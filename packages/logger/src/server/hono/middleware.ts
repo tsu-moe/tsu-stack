@@ -36,16 +36,18 @@ type HonoLogIngestionOptions = {
 };
 
 /**
- * Add evlog request logging to a Hono app and expose the request logger as `c.get("log")`.
+ * Installs request logging on a Hono app. Use `c.get("log")` to enrich the
+ * current request and `c.get("requestId")` to correlate downstream calls.
+ * The middleware owns emission and echoes the validated ID in the response.
  *
  * @example
  * ```ts
  * import { honoLoggerMiddleware } from "@tsu-stack/logger/server/hono/middleware";
  *
- * app.use("/*", honoLoggerMiddleware());
- * app.get("/health", (c) => {
- *   c.get("log").set({ health: { live: true } });
- *   return c.json({ status: "healthy" });
+ * app.use("/*", honoLoggerMiddleware({ exclude: ["/health/live", "/_logs/ingest"] }));
+ * app.get("/orders", (c) => {
+ *   c.get("log").set({ operation: "order.list" });
+ *   return c.json({ orders: [] });
  * });
  * ```
  */
@@ -90,7 +92,9 @@ export function honoLoggerMiddleware(options: HonoLoggerMiddlewareOptions = {}):
 }
 
 /**
- * Accept browser log events posted by `@tsu-stack/logger/client`.
+ * Accepts bounded JSON batches from the browser log transport. Mount it at
+ * the endpoint configured by `initLog` and apply the app's rate limit there.
+ * Incoming browser severity and fields stay under client provenance.
  *
  * @example
  * ```ts
