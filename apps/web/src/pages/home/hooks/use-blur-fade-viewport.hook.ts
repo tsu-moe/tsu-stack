@@ -13,22 +13,31 @@ export function useBlurFadeViewport() {
       return;
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const { isIntersecting, target } of entries) {
-          if (!isIntersecting || !(target instanceof HTMLElement)) continue;
-          if (target.dataset.blurFadeState === "pending") target.dataset.blurFadeState = "entering";
-          observer.unobserve(target);
-        }
-      },
-      { rootMargin: "0px 0px -60px 0px" }
-    );
-    const viewportHeight = document.documentElement.clientHeight;
+    const observer = new IntersectionObserver((entries) => {
+      for (const { boundingClientRect, isIntersecting, rootBounds, target } of entries) {
+        if (!(target instanceof HTMLElement)) continue;
+        const state = target.dataset.blurFadeState;
 
-    // Arm the initial keyframe offscreen. Content that has already been seen stays in place.
+        // Use the observer's layout snapshot to arm only groups below the viewport.
+        if (
+          !state &&
+          !isIntersecting &&
+          rootBounds &&
+          boundingClientRect.top >= rootBounds.bottom &&
+          !target.contains(document.activeElement)
+        ) {
+          target.dataset.blurFadeState = "pending";
+          continue;
+        }
+        if (state === "pending") {
+          if (!isIntersecting) continue;
+          target.dataset.blurFadeState = "entering";
+        }
+        observer.unobserve(target);
+      }
+    });
+
     for (const group of root.querySelectorAll<HTMLElement>('[data-blur-fade="viewport"]')) {
-      if (group.getBoundingClientRect().top < viewportHeight || group.contains(document.activeElement)) continue;
-      group.dataset.blurFadeState = "pending";
       observer.observe(group);
     }
 

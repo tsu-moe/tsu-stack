@@ -21,6 +21,12 @@
 
 Lighthouse navigation provides controlled lab metrics, including LCP and CLS for its measurement window. TBT is a startup diagnostic for responsiveness. Measure field INP through eligible real-user data such as RUM or CrUX, and use lab interaction traces to investigate causes. Report Core Web Vitals (LCP, INP and CLS) at the field p75 by device and route segment where enough data exists. Separate a single lab measurement from a population result. Record Lighthouse version and applicable audit score weights when comparing scores. Prioritize demonstrated user impact, effort, and regression risk.
 
+### Trace forced reflow to the geometry read
+
+Open the Forced reflow insight in a mobile production trace. Use its source locations and the `Layout` or `UpdateLayoutTree` stacks to find the actual DOM read and its caller. A shared React or component-library chunk may appear at the top even when an application effect triggers the work. Resolve the line and column against the matching emitted asset or source map. Separate synchronous reflows from normal browser layout and compare the attributed work across runs. [Chrome Forced reflow insight](https://developer.chrome.com/docs/performance/insights/forced-reflow)
+
+Prefer geometry already supplied by `IntersectionObserver` and `ResizeObserver` over synchronous reads during hydration. A resize observer delivers an initial notification for a rendered element, so check whether an eager measurement is redundant. If synchronous reads are essential, group them before DOM writes. Check components hidden by responsive CSS too. Their hydration and focus initialization can still query layout. Where supported, match a media-based hydration boundary to the CSS breakpoint and verify initial HTML, first use, and resizing across the breakpoint.
+
 ## Validate and report
 
 Repeat the same measurements and route checks on a fresh production build. Record any environment, fixture, adapter, or route differences. Use the [optimization checklist](optimization-checklist.md) for relevant behaviors. Inspect work shifted to scroll, first interaction, or later in the session. Preserve functionality across users and measurement runs.
