@@ -33,8 +33,12 @@ function Breadcrumb({
   variant = "default",
   ...props
 }: BreadcrumbProps) {
+  const contextValue = React.useMemo(() => {
+    return { size, variant };
+  }, [size, variant]);
+
   return (
-    <BreadcrumbContext.Provider value={{ size, variant }}>
+    <BreadcrumbContext.Provider value={contextValue}>
       <nav
         aria-label={ariaLabel}
         className={cn("group", className)}

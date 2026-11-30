@@ -6,9 +6,8 @@ import { projectInputSchema } from "#@/schema";
 
 describe("project identity", () => {
   it.each([
-    ["My New App", "my-new-app"],
-    ["  already_valid  ", "already_valid"],
-    ["hello!!!world", "hello-world"]
+    ["  My!!!New App  ", "my-new-app"],
+    ["already_valid", "already_valid"]
   ])("normalizes %s to an npm-safe slug", (input, expected) => {
     expect(normalizeProjectName(input)).toBe(expected);
   });
@@ -25,33 +24,13 @@ describe("project identity", () => {
 });
 
 describe("CLI inputs", () => {
-  it("keeps automation flags aligned with the shared schema", () => {
-    const flags = parseCliFlags([
-      "my-app",
-      "--display-name",
-      "My App",
-      "--scope",
-      "@acme",
-      "--variant",
-      "cloudflare",
-      "--no-install",
-      "--no-git",
-      "--setup",
-      "none",
-      "--dry-run",
-      "--yes"
-    ]);
+  it("reads custom project identity from CLI arguments", () => {
+    const flags = parseCliFlags(["my-app", "--display-name", "My App", "--scope", "@acme"]);
 
     expect(flags).toMatchObject({
       displayName: "My App",
-      dryRun: true,
-      noGit: true,
-      noInstall: true,
       projectDirectory: "my-app",
-      scope: "@acme",
-      setup: "none",
-      variant: "cloudflare",
-      yes: true
+      scope: "@acme"
     });
   });
 

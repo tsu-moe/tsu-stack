@@ -10,7 +10,6 @@ import { Link } from "@tsu-stack/i18n/tanstack-start/components/link";
 import { Button } from "@tsu-stack/ui/components/button";
 import { cn } from "@tsu-stack/ui/lib/utils";
 
-import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
 import { Logo } from "@/shared/ui/logo";
 import { ThemeSwitcher } from "@/shared/ui/theme-switcher";
 
@@ -21,6 +20,7 @@ import { appConfig } from "@/config/app.config";
 
 import { DesktopNav } from "./desktop-nav";
 import { HomeNavigationLink } from "./home-navigation-link";
+import { LocaleSwitcher } from "./locale-switcher";
 import { MobileNav } from "./mobile-nav";
 
 const AccountMenu = lazy(async () => {
@@ -44,7 +44,6 @@ export function Navbar() {
   const { data: user } = useNavbarUserQuery();
   const pathname = useLocation({ select: (location) => location.pathname });
   const isDesktop = useSyncExternalStore(subscribeDesktopNav, matchesDesktopNav, () => false);
-  // Consult the live breakpoint during hydration and update when it changes.
   const desktopHydration = condition(isDesktop || matchesDesktopNav());
 
   useEffect(() => {

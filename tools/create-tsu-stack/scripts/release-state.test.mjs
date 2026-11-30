@@ -3,18 +3,15 @@ import test from "node:test";
 
 import { parsePorcelainV1Z } from "./release-state.mjs";
 
-test("preserves paths for unstaged changes with a leading status space", () => {
-  assert.deepEqual(parsePorcelainV1Z(" M tools/create-tsu-stack/package.json\0"), [
-    "tools/create-tsu-stack/package.json"
+test("preserves every path in a mixed worktree status, including both sides of a rename", () => {
+  const status = " M unstaged.json\0M  staged.json\0R  renamed.json\0original.json\0?? untracked.json\0";
+  assert.deepEqual(parsePorcelainV1Z(status), [
+    "unstaged.json",
+    "staged.json",
+    "renamed.json",
+    "original.json",
+    "untracked.json"
   ]);
-});
-
-test("parses staged and untracked paths", () => {
-  assert.deepEqual(parsePorcelainV1Z("M  staged.json\0?? untracked.json\0"), ["staged.json", "untracked.json"]);
-});
-
-test("includes both paths from rename entries", () => {
-  assert.deepEqual(parsePorcelainV1Z("R  renamed.json\0original.json\0"), ["renamed.json", "original.json"]);
 });
 
 test("parses a clean worktree", () => {

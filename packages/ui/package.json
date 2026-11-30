@@ -19,8 +19,6 @@
     "class-variance-authority": "catalog:",
     "cn": "catalog:",
     "lucide-react": "catalog:",
-    "motion": "catalog:",
-    "radix-ui": "catalog:",
     "std-env": "catalog:",
     "tailwind-variants": "catalog:",
     "tw-animate-css": "catalog:"

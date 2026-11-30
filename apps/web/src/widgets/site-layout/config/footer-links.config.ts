@@ -1,6 +1,6 @@
 import { m } from "@tsu-stack/i18n/messages";
 
-import { apiDocsUrl, repositoryUrl } from "@/shared/config/project-links";
+import { apiDocsUrl, repositoryUrl } from "@/shared/config/project-links.config";
 
 export const authorProfileUrl = "https://github.com/tsu-moe";
 

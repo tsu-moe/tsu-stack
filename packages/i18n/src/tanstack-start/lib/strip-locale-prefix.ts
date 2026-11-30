@@ -18,13 +18,10 @@ export function stripLocalePrefix(path: string): string {
 
   let cleanPath = path;
 
-  // Handle route pattern: /{-$locale}/...
   while (cleanPath.startsWith("/{-$locale}")) {
     cleanPath = cleanPath.replace("/{-$locale}", "") || "/";
   }
 
-  // Handle actual locale values: /de/..., /en/..., etc.
-  // Keep stripping until no more locale prefixes are found
   let changed = true;
   while (changed) {
     changed = false;

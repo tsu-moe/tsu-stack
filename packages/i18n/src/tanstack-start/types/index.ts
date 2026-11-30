@@ -28,7 +28,6 @@ type LocalizedNavigateOptions = Omit<NavigateOptions, "to" | "from"> & {
   from?: NavigateTo;
 };
 
-// Helpers
 type RemoveAll<TString extends string, TSub extends string> = TString extends `${infer H}${TSub}${infer T}`
   ? RemoveAll<`${H}${T}`, TSub>
   : TString;
@@ -37,12 +36,10 @@ type RemoveLocaleFromString<TString extends string> = CollapseDoubleSlashes<
   RemoveAll<TString, typeof LOCALE_ROUTE_PREFIX>
 >;
 
-// Internal link props (TanStack Router)
 type InternalLinkProps = LocalizedLinkProps & {
   href?: never;
 };
 
-// External link props (native anchor)
 type ExternalLinkProps = Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "children"> & {
   href: string;
   to?: never;

@@ -2,7 +2,7 @@ import { type ErrorRouteComponent } from "@tanstack/react-router";
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 
-import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web/env.isomorphic";
+import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
 import { m } from "@tsu-stack/i18n/messages";
 import { LOG_SERVICES, initLog } from "@tsu-stack/logger/client";
 import { Spinner } from "@tsu-stack/ui/components/spinner";
@@ -52,15 +52,12 @@ export function getRouter() {
     defaultPendingComponent: () => (
       <Spinner className="fixed inset-0 m-auto flex items-center justify-center" label={m.ui__loading()} />
     ),
-    // Prefetch <Link> on hover and touch
     defaultPreload: "intent",
     // IMPORTANT: Let TanStack Query handle data fetching & caching instead of TanStack Router, default options are found in createQueryClient()
     // https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#passing-all-loader-events-to-an-external-cache
     // This enables Route.loader logic to rerun on every navigation, so let queryClient.query() decide whether cached data is fresh enough to reuse
     defaultPreloadStaleTime: 0,
-    // https://tanstack.com/router/latest/docs/guide/render-optimizations
     defaultStructuralSharing: true,
-    // Global initial context defined in __root's RouterAppContext type goes here
     context: { queryClient },
     routeTree,
     scrollRestoration: true,

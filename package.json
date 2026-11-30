@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "vp run i18n:ensure && vp check",
-    "fix": "vp run i18n:ensure && vp check --fix",
+    "check": "vp run i18n:ensure && vp run fallow && vp check",
+    "fix": "vp run i18n:ensure && vp run fallow && vp check --fix",
     "test:e2e:run": "pnpm dotenvx run -f ./packages/env/.env -- vp run -r test:e2e",
     "test:unit:run": "pnpm dotenvx run -f ./packages/env/.env -- vp run -r test:unit",
     "dev": "vp run i18n:ensure && pnpm -r --parallel dev",
@@ -12,8 +12,8 @@
     "i18n:ensure": "node -e \"const { existsSync } = require('node:fs'); if (['messages/_index.js', 'messages.js', 'registry.js', 'runtime.js', 'server.js'].some((file) => !existsSync('packages/i18n/src/paraglide/' + file))) require('node:child_process').execSync('vp run --filter @tsu-stack/i18n build', { stdio: 'inherit' })\"",
     "prepare": "vp config",
     "release": "node tools/create-tsu-stack/scripts/release.mjs",
-    "deps": "vpx taze@latest -Ilwr --maturity-period 3",
-    "deps:major": "vpx taze@latest major -Ilwr --maturity-period 3",
+    "deps": "vpx taze@21.3.0 -Ilwr --maturity-period 3",
+    "deps:major": "vpx taze@21.3.0 major -Ilwr --maturity-period 3",
     "fallow": "vpx fallow@3.48.0 --skip health",
     "tanstack": "vpx @tanstack/cli@latest",
     "db": "vp run --filter @tsu-stack/db db",
@@ -28,7 +28,7 @@
     "docker:down": "pnpm dotenvx run -f .env.docker docker -- compose down",
     "ui": "vp run --filter @tsu-stack/ui ui",
     "ui:web": "vp run --filter @tsu-stack/web ui",
-    "auth:secret": "vpx auth@latest secret",
+    "auth:secret": "vpx auth@1.7.29 secret",
     "auth:generate": "vp run --filter @tsu-stack/db auth:generate"
   },
   "devDependencies": {
@@ -41,6 +41,7 @@
     "@typescript/native-preview": "catalog:",
     "eslint-plugin-fsd-lint": "catalog:",
     "eslint-plugin-react-hooks": "catalog:",
+    "oxlint-plugin-react-doctor": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"

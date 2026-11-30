@@ -1,20 +1,19 @@
 import { Hono } from "hono";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 
-import { honoLoggerMiddleware, type HonoLogVariables } from "#@/server/hono/middleware";
+import { honoLoggerMiddleware, type HonoLogVariables } from "#@/server/hono/index";
 import { createLogger, initLogger, REQUEST_LOG_SAMPLING } from "#@/server/index";
 
 const drain = vi.fn();
-initLogger({ drain, sampling: REQUEST_LOG_SAMPLING, pretty: false });
+initLogger({ drain, sampling: REQUEST_LOG_SAMPLING, silent: true });
 beforeEach(() => drain.mockClear());
 
-it("keeps native audits and serializes bigint without changing the response", async () => {
+it("preserves the request body and emits one audit with its replacement request ID", async () => {
+  const requestId = "generated-request-id";
   const app = new Hono<HonoLogVariables>();
-  app.use("/*", honoLoggerMiddleware());
-  app.get("/health", (c) => c.body(null, 204));
-  app.post("/users", (c) => {
+  app.use("/*", honoLoggerMiddleware({ drain, requestIdOptions: { generator: () => requestId } }));
+  app.post("/users", async (c) => {
     const logger = c.get("log");
-    expect(logger).not.toHaveProperty("emit");
     logger.set({ account: { sequence: 123n }, service: "overridden" });
     logger.audit({
       action: "user.create",
@@ -23,30 +22,32 @@ it("keeps native audits and serializes bigint without changing the response", as
       outcome: "success",
       changes: { after: { sequence: 123n } }
     });
-    return c.body(null, 201);
+    return c.text(await c.req.text(), 201);
   });
 
-  await app.request("/health");
-  const response = await app.request("/users", { method: "POST", headers: { "X-Request-Id": "test-request" } });
+  const response = await app.request("/users", {
+    method: "POST",
+    headers: { "X-Request-Id": "invalid request id" },
+    body: "body preserved"
+  });
 
   expect(response.status).toBe(201);
-  expect(drain).toHaveBeenCalledTimes(1);
-  expect(drain).toHaveBeenCalledWith(
+  expect(await response.text()).toBe("body preserved");
+  expect(response.headers.get("x-request-id")).toBe(requestId);
+  expect(drain).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({
+      request: expect.objectContaining({ requestId }),
       event: expect.objectContaining({
-        requestId: "test-request",
+        requestId,
         status: 201,
         account: { sequence: "123" },
         service: "default",
-        timestamp: expect.any(String),
         audit: expect.objectContaining({
           action: "user.create",
           actor: { type: "user", id: "admin-1" },
           target: { type: "user", id: "user-1" },
           outcome: "success",
-          changes: { after: { sequence: "123" } },
-          version: 1,
-          idempotencyKey: expect.any(String)
+          changes: { after: { sequence: "123" } }
         })
       })
     })

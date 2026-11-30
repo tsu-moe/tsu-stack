@@ -40,7 +40,11 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
     [locale, pathname, router]
   );
 
-  return <LocaleContext.Provider value={{ locale, switchLocale }}>{children}</LocaleContext.Provider>;
+  const contextValue = React.useMemo(() => {
+    return { locale, switchLocale };
+  }, [locale, switchLocale]);
+
+  return <LocaleContext.Provider value={contextValue}>{children}</LocaleContext.Provider>;
 }
 
 export function useLocale() {

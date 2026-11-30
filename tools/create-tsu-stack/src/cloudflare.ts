@@ -13,7 +13,6 @@ import {
 import { type CommandRunner, type ProjectInput } from "./types";
 
 export {
-  parseD1DatabaseList,
   parseWranglerIdentity,
   type CloudflareAccount,
   type D1Database,

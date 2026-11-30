@@ -95,7 +95,7 @@ function SetupDemo() {
 
     let animation: Animation | undefined;
     const timer = window.setInterval(() => {
-      animation ??= progressRef.current?.getAnimations()[0];
+      animation = animation ?? progressRef.current?.getAnimations()[0];
       const elapsed = animation?.currentTime;
       if (typeof elapsed !== "number") {
         window.clearInterval(timer);

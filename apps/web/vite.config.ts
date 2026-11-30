@@ -9,8 +9,8 @@ import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite-plus";
 
-import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web/env.isomorphic";
-import { ENV_WEB_SERVER } from "@tsu-stack/env/web/env.server";
+import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
+import { ENV_WEB_SERVER } from "@tsu-stack/env/web/server";
 import { locales } from "@tsu-stack/i18n/runtime";
 import { paraglideVitePlugin } from "@tsu-stack/i18n/vite/plugin";
 
@@ -34,7 +34,6 @@ const ROUTES_TO_PRERENDER: FileRouteTypes["fullPaths"][] = [
 ];
 
 const PAGES_PRERENDER_CONFIG = [
-  // Also prerender the default locale without the locale prefix
   ...ROUTES_TO_PRERENDER.map((path) => {
     return {
       path: path.replace("{-$locale}/", ""),
@@ -53,10 +52,14 @@ const PAGES_PRERENDER_CONFIG = [
 ];
 
 export default defineConfig({
-  build: {
-    rolldownOptions: {
-      output: {
-        banner: '"use client";'
+  environments: {
+    client: {
+      build: {
+        rolldownOptions: {
+          output: {
+            banner: '"use client";'
+          }
+        }
       }
     }
   },
@@ -81,7 +84,6 @@ export default defineConfig({
     host: "127.0.0.1"
   },
   base: WEB_BASE_PATH,
-  // Restart the dev server when env files in this directory change
   envDir: resolve(import.meta.dirname, "../../packages/env"),
   resolve: {
     alias: {
@@ -121,10 +123,24 @@ export default defineConfig({
     paraglideVitePlugin({
       basePath: WEB_BASE_PATH
     }),
-    /** @see {@link https://tanstack.com/start/latest/docs/framework/react/guide/hosting} */
     nitro({
       baseURL: WEB_BASE_PATH,
-      rolldownConfig: process.env.CI === "true" ? { checks: { moduleLevelDirective: false } } : undefined,
+      rolldownConfig: {
+        onLog(level, log, forward) {
+          // Nitro bundles ordinary SSR here. These dependencies' RSC markers have no effect in that bundle.
+          if (
+            level === "warn" &&
+            log.code === "MODULE_LEVEL_DIRECTIVE" &&
+            log.message.includes('"use client"') &&
+            /(?:^|\/)node_modules\/(?:@tanstack\/react-(?:form|hotkeys|query|router)|next-themes)\//.test(
+              log.id?.replaceAll("\\", "/") ?? ""
+            )
+          ) {
+            return;
+          }
+          forward(level, log);
+        }
+      },
       routeRules: {
         "/**": {
           headers: {

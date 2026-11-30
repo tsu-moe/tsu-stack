@@ -1,8 +1,6 @@
 {
-  // use LF line endings
   "files.eol": "\n",
 
-  // Terminal Suggestions
   "terminal.integrated.suggest.enabled": true,
   "terminal.integrated.shellIntegration.enabled": true,
   "terminal.integrated.shellIntegration.environmentReporting": true,
@@ -19,22 +17,16 @@
     "strings": "off"
   },
 
-  // Use tsgo for faster TypeScript and JavaScript language features
   "js/ts.experimental.useTsgo": true,
 
-  // Use non-relative (absolute) imports by default
   "js/ts.preferences.importModuleSpecifier": "non-relative",
 
-  // When auto-importing, prefer to include the file extension for JavaScript and TypeScript files
   "js/ts.preferences.importModuleSpecifierEnding": "minimal",
 
-  // When a file is moved, update the imports to reflect the new location
   "js/ts.updateImportsOnFileMove.enabled": "always",
 
-  // When "Go to Definition" is triggered on a symbol, prefer going to the source file instead of the declaration file (if available).
   "js/ts.preferGoToSourceDefinition": true,
 
-  // TanStack Start-specific settings
   "files.watcherExclude": {
     "**/routeTree.gen.ts": true
   },
@@ -46,7 +38,6 @@
     "**/routeTree.gen.ts": true
   },
 
-  // Vite Plus Defaults
   "prettier.enable": false,
   "editor.defaultFormatter": "oxc.oxc-vscode",
   "oxc.fmt.configPath": "./vite.config.ts",
@@ -121,7 +112,6 @@
     "editor.defaultFormatter": "oxc.oxc-vscode"
   },
 
-  // Nest config files together in the explorer
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.patterns": {
     "tsconfig.json": "tsconfig.*.json, env.d.ts",
@@ -131,7 +121,6 @@
     "docker-compose.yaml": ".dockerignore, Dockerfile*, docker-compose.*.yaml, .env.docker*"
   },
 
-  // Allow loading these json schemas
   "json.schemas": [
     {
       "fileMatch": ["components.json"],

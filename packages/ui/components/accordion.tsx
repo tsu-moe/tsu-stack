@@ -68,18 +68,19 @@ function Accordion({
 }: AccordionProps) {
   const id = React.useId();
   const [initialValue] = React.useState(defaultValue ?? []);
+  const contextValue = React.useMemo(() => {
+    return {
+      variant,
+      name: multiple ? undefined : id,
+      disabled,
+      openValues: value ?? initialValue,
+      controlled: value !== undefined,
+      onValueChange
+    };
+  }, [variant, multiple, id, disabled, value, initialValue, onValueChange]);
 
   return (
-    <AccordionContext.Provider
-      value={{
-        variant,
-        name: multiple ? undefined : id,
-        disabled,
-        openValues: value ?? initialValue,
-        controlled: value !== undefined,
-        onValueChange
-      }}
-    >
+    <AccordionContext.Provider value={contextValue}>
       <style href="tsu-stack-accordion" precedence="components">
         {accordionStyles}
       </style>
@@ -109,11 +110,14 @@ function AccordionItem({ className, value, disabled = false, ...props }: Accordi
   const id = React.useId();
   const itemValue = value ?? id;
   const accordion = React.useContext(AccordionContext);
-  const { variant, name, openValues } = accordion;
+  const { variant, name, openValues, disabled: accordionDisabled } = accordion;
   const open = name ? openValues[0] === itemValue : openValues.includes(itemValue);
+  const contextValue = React.useMemo(() => {
+    return { value: itemValue, disabled: disabled || accordionDisabled };
+  }, [itemValue, disabled, accordionDisabled]);
 
   return (
-    <AccordionItemContext.Provider value={{ value: itemValue, disabled: disabled || accordion.disabled }}>
+    <AccordionItemContext.Provider value={contextValue}>
       <details
         data-slot="accordion-item"
         data-value={itemValue}
@@ -156,6 +160,56 @@ export type AccordionTriggerProps = React.ComponentProps<"summary"> & {
   subtitle?: React.ReactNode;
 };
 
+const triggerVariantClasses: Partial<Record<AccordionVariant, string>> = {
+  default: "px-0",
+  split: "rounded-t-lg",
+  nested: "rounded-lg px-3.5 py-2.5 hover:bg-card/55 dark:hover:bg-muted/35",
+  inset: "rounded-lg px-3.5 py-2.5 hover:bg-card/55 dark:hover:bg-muted/35"
+};
+
+const triggerIndicators = {
+  chevron: {
+    Icon: ChevronDownIcon,
+    rotationClass: "[details[open]>&_[data-slot=accordion-indicator]]:rotate-180"
+  },
+  plus: {
+    Icon: PlusIcon,
+    rotationClass: "[details[open]>&_[data-slot=accordion-indicator]]:rotate-90"
+  }
+};
+
+function getToggledValues(expanded: readonly string[], itemValue: string, single: boolean): string[] {
+  if (expanded.includes(itemValue)) return expanded.filter((value) => value !== itemValue);
+  return single ? [itemValue] : [...expanded, itemValue];
+}
+
+function AccordionTriggerContent({
+  children,
+  hasStartIndicator,
+  icon,
+  indicator,
+  subtitle
+}: Pick<AccordionTriggerProps, "children" | "icon" | "subtitle"> & {
+  hasStartIndicator: boolean;
+  indicator: React.ReactNode;
+}) {
+  return (
+    <AccordionHeader>
+      {hasStartIndicator && indicator}
+      {icon && !hasStartIndicator && (
+        <span className="shrink-0 text-muted-foreground" aria-hidden="true">
+          {icon}
+        </span>
+      )}
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span>{children}</span>
+        {subtitle && <span className="text-sm font-normal text-muted-foreground no-underline">{subtitle}</span>}
+      </span>
+      {!hasStartIndicator && indicator}
+    </AccordionHeader>
+  );
+}
+
 function AccordionTrigger({
   children,
   className,
@@ -172,10 +226,10 @@ function AccordionTrigger({
   const item = React.useContext(AccordionItemContext);
   const isDisabled = disabled || item.disabled;
   const hasStartIndicator = showIndicator && indicatorPosition === "start";
-  const Indicator = indicatorType === "chevron" ? ChevronDownIcon : PlusIcon;
+  const { Icon, rotationClass } = triggerIndicators[indicatorType];
   const indicator = showIndicator && (
     <span className="shrink-0 text-muted-foreground" aria-hidden="true">
-      <Indicator
+      <Icon
         data-slot="accordion-indicator"
         className="size-4 shrink-0 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.16,1,0.3,1)]"
       />
@@ -198,11 +252,7 @@ function AccordionTrigger({
           event.currentTarget.closest('[data-slot="accordion"]')?.querySelectorAll(":scope > details[open]") ?? [],
           (element) => element.getAttribute("data-value") ?? ""
         );
-    if (expanded.includes(item.value)) {
-      onValueChange(expanded.filter((value) => value !== item.value));
-    } else {
-      onValueChange(name ? [item.value] : [...expanded, item.value]);
-    }
+    onValueChange(getToggledValues(expanded, item.value, Boolean(name)));
   }
 
   return (
@@ -211,12 +261,8 @@ function AccordionTrigger({
       data-has-icon={hasStartIndicator ? "true" : undefined}
       className={cn(
         "not-prose group/trigger flex w-full cursor-pointer list-none items-center justify-between gap-3 p-3.5 text-left text-sm font-medium outline-none aria-disabled:pointer-events-none aria-disabled:opacity-60 [&::-webkit-details-marker]:hidden",
-        variant === "default" && "px-0",
-        variant === "split" && "rounded-t-lg",
-        (variant === "nested" || variant === "inset") &&
-          "rounded-lg px-3.5 py-2.5 hover:bg-card/55 dark:hover:bg-muted/35",
-        indicatorType === "chevron" && "[details[open]>&_[data-slot=accordion-indicator]]:rotate-180",
-        indicatorType === "plus" && "[details[open]>&_[data-slot=accordion-indicator]]:rotate-90",
+        triggerVariantClasses[variant],
+        rotationClass,
         className
       )}
       {...props}
@@ -224,19 +270,14 @@ function AccordionTrigger({
       tabIndex={isDisabled ? -1 : props.tabIndex}
       onClick={controlled || onValueChange || isDisabled || onClick ? handleClick : undefined}
     >
-      <AccordionHeader>
-        {hasStartIndicator && indicator}
-        {icon && !hasStartIndicator && (
-          <span className="shrink-0 text-muted-foreground" aria-hidden="true">
-            {icon}
-          </span>
-        )}
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span>{children}</span>
-          {subtitle && <span className="text-sm font-normal text-muted-foreground no-underline">{subtitle}</span>}
-        </span>
-        {!hasStartIndicator && indicator}
-      </AccordionHeader>
+      <AccordionTriggerContent
+        hasStartIndicator={hasStartIndicator}
+        icon={icon}
+        indicator={indicator}
+        subtitle={subtitle}
+      >
+        {children}
+      </AccordionTriggerContent>
     </summary>
   );
 }

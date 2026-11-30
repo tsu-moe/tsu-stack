@@ -25,12 +25,10 @@ export function paraglideVitePlugin(options) {
   // Keep Vite's base-specific runtime separate from the CLI output and other app mounts.
   const generatedPath = resolve(outdir ?? resolve(I18N_ROOT, ".cache/paraglide", basePathKey)).replaceAll("\\", "/");
 
-  // Read locales from project.inlang settings
   const settingsPath = resolve(I18N_ROOT, "project.inlang/settings.json");
   const settings = JSON.parse(readFileSync(settingsPath, "utf-8"));
   const { baseLocale, locales } = settings;
 
-  // Generate localized patterns dynamically
   // IMPORTANT: Non-base locales (more specific) must come BEFORE base locale (less specific)
   const localized = locales
     .filter((locale) => locale !== baseLocale)

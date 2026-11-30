@@ -71,13 +71,20 @@
 
 ### Setup
 
-Use the dedicated [CLI Tool](https://github.com/tsu-moe/tsu-stack/tree/main/tools/create-tsu-stack) and answer the setup wizard questions:
+Create your project with the [scaffolding CLI](https://github.com/tsu-moe/tsu-stack/tree/main/tools/create-tsu-stack).
 
 ```bash
 npm create tsu-stack@latest my-app
+```
+
+If you complete guided local setup, start the app from your project directory.
+
+```bash
 cd my-app
 vp run dev
 ```
+
+If you skip guided local setup, follow the commands the CLI prints to prepare your environment and database before you start the app.
 
 ### Keeping Template Changes
 

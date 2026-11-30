@@ -154,6 +154,7 @@ export async function transformTemplate(
   await remove(join(root, ".github", "scripts", "scaffold"));
   await remove(join(root, "apps", "web", "__e2e__", "mobile-nav.spec.ts"));
   await remove(join(root, "packages", "api", "src", "routers", "private", "__tests__", "index.test.ts"));
+  await remove(join(root, "packages", "api", "src", "server", "routers", "private", "__tests__", "index.test.ts"));
   await remove(join(root, "pnpm-lock.yaml"));
   await mkdir(join(root, ".github", "workflows"), { recursive: true });
   await writeFile(join(root, ".github", "workflows", "ci.yml"), GENERATED_CI_WORKFLOW, "utf8");

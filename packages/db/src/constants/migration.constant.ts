@@ -1,0 +1,2 @@
+export const MIGRATION_MAX_ATTEMPTS = 3;
+export const MIGRATION_RETRY_DELAY_MS = 3_000;
