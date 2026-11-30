@@ -75,10 +75,7 @@ export default defineConfig({
       { name: "enforce-folder-suffixes", specifier: "./tools/enforce-folder-suffixes/src/index.ts" },
       { name: "react-hooks-js", specifier: "eslint-plugin-react-hooks" },
       { name: "react-doctor", specifier: "oxlint-plugin-react-doctor" },
-      /**
-       * FIXME: Plugins with "/" in name have to be aliased for now
-       * @see {@link https://github.com/oxc-project/oxc/issues/14557}
-       */
+      // Oxlint needs aliases for these scoped plugins. https://github.com/oxc-project/oxc/issues/14557
       {
         name: "eslint-tanstack-router",
         specifier: "@tanstack/eslint-plugin-router"

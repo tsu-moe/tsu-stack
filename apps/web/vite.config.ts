@@ -76,10 +76,7 @@ export default defineConfig({
     }
   },
 
-  /**
-   * FIXME: This is needed for prerendering to work in Docker Compose builds
-   * @see {@link https://github.com/TanStack/router/issues/6275}
-   */
+  // Bind the prerender preview to IPv4 loopback in Docker. https://github.com/TanStack/router/issues/6275
   preview: {
     host: "127.0.0.1"
   },
@@ -154,15 +151,7 @@ export default defineConfig({
         }
       },
       // CSP and Permissions-Policy need policies tailored to the deployed integrations.
-      // FIXME: Remove this when Nitro/Rolldown preserves initialization order across server chunks, see https://github.com/rolldown/rolldown/issues/10747
-      inlineDynamicImports: true,
-      /**
-       * We need to add this or else we will get `Error: Cannot find module 'react'` during prod.
-       * FIXME: I haven't found a fix or related issue yet, but this is where I got the idea to trace the deps:
-       * @see {@link https://github.com/nuxt/nuxt/issues/20773}
-       * Recent Discord discussion on the matter
-       * @see {@link https://discord.com/channels/719702312431386674/1490005967067414608}
-       */
+      // Trace React for standalone Nitro builds. https://github.com/nitrojs/nitro/issues/4171
       traceDeps: ["react", "react-dom"]
     }),
     tailwindcss(),

@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  Vite Plus (Vite+) TanStack Start monorepo with shadcn/ui, Paraglide.js (i18n), Hono, oRPC, drizzle-orm, and Better Auth. 🐋 Dockerized and opinionated. Compatible with the ⛅ Cloudflare Workers workerd runtime with a few tweaks.
+  Vite Plus (Vite+) TanStack Start monorepo with shadcn/ui, Paraglide.js (i18n), Hono, oRPC, drizzle-orm, and Better Auth. 🐋 Dockerized and opinionated. Compatible with the ⛅ Cloudflare Workers workerd runtime.
 </p>
 
 <p align="center">
@@ -52,8 +52,6 @@
   - [Server](#server)
   - [Web](#web)
 - [Merging server to web app](#merging-server-to-web-app)
-- [Issue watchlist](#issue-watchlist)
-  - [Pitfalls](#pitfalls)
 - [Contributing](#contributing)
 - [Acknowledgements](#acknowledgements)
 - [License](#license)
@@ -128,16 +126,24 @@ Verify the target before applying migrations. For PostgreSQL, check the effectiv
 
 Deploy the web app and API independently with the default `separate` variant. The merged variants run both in one Node.js app or Cloudflare Worker.
 
+Prefer one public origin so the web app receives the auth cookie during server rendering. Set both public URLs with their base paths and preserve those paths in the proxy. For separate origins, configure Better Auth cookies, trusted origins, CORS, and `OPTIONS` forwarding. Test sign-in and OAuth in Safari. See [WebKit's tracking prevention guide](https://webkit.org/tracking-prevention/).
+
+For apps under a subpath, serve `/robots.txt` at the domain root. To advertise one sitemap index for multiple apps, publish it at the root and reference it in `__root.tsx`. See [Google's robots.txt guide](https://developers.google.com/search/docs/crawling-indexing/robots/intro).
+
+If you add a nonce-based content security policy (CSP), verify hydration with the policy sent as a response header. See the TanStack issues on [duplicate hydration scripts](https://github.com/TanStack/router/issues/8550) and [nonce timing](https://github.com/TanStack/router/issues/8789).
+
 ### Coolify
 
-For Dockerfile builds, set the public URLs at build time and runtime. Set the build-time scope for `DATABASE_URL` and `BETTER_AUTH_SECRET` to **Not available during build**. Keep both values available at runtime. The Compose file already passes both credentials at runtime. See [Coolify environment variable scopes](https://coolify.io/docs/applications/configuration/environment-variables#build-and-runtime-scope).
+For Dockerfile builds, set the public URLs at build time and runtime. The Compose file passes database and auth credentials at runtime.
 
-Choose separate Dockerfiles or Docker Compose.
+> [!CAUTION]
+> For Dockerfile builds, set the build-time scope for `DATABASE_URL` and `BETTER_AUTH_SECRET` to **Not available during build**. Keep both values available at runtime. See [Coolify environment variable scopes](https://coolify.io/docs/applications/configuration/environment-variables#build-and-runtime-scope).
+
+If either app uses a base path, leave **Strip Prefixes** unchecked in **Advanced**. This applies to both deployment options.
 
 #### Option 1: separate Dockerfiles
 
-> [!WARNING]
-> Separate Dockerfiles support rolling updates in Coolify with little downtime. Scaling the apps takes more work than with Docker Compose.
+Separate Dockerfiles support rolling updates in Coolify with little downtime. Scaling the apps takes more work than with Docker Compose.
 
 ##### Server deployment
 
@@ -153,9 +159,6 @@ Choose separate Dockerfiles or Docker Compose.
 3. Set **Domain** to a URL such as `https://example.com/web`.
 4. Expose port `3000`.
 
-> [!CAUTION]
-> In **Advanced**, leave **Strip Prefixes** unchecked so requests keep their base paths.
-
 For each app, set the required values on the **Environment Variables** tab, then select **Deploy**. See [Environment variables](#environment-variables).
 
 #### Option 2: Docker Compose
@@ -166,17 +169,19 @@ For each app, set the required values on the **Environment Variables** tab, then
 4. Set the required values on the **Environment Variables** tab. See [Environment variables](#environment-variables).
 5. Select **Deploy**.
 
-> [!CAUTION]
-> In **Advanced**, leave **Strip Prefixes** unchecked so requests keep their base paths.
-
 ### Cloudflare Workers
 
 Choose `cloudflare` or `cloudflare-d1` when you create the project. For example, run `vpx create-tsu-stack@latest my-app --variant cloudflare`. Both variants use the Cloudflare Vite plugin and run the Hono API in the Worker.
 
 - The `cloudflare` variant uses PostgreSQL. Set the runtime `DATABASE_URL` and apply PostgreSQL migrations before deployment. The Worker calls `createDb()` in the request path. See the [PostgreSQL Worker branch](https://github.com/tsu-moe/tsu-stack/tree/variant/merged-cloudflare).
-- The `cloudflare-d1` variant uses a D1 database with a `DB` binding. Create the database with `--setup cloudflare` when you generate the project, or configure the binding in `apps/web/wrangler.jsonc` before deployment. The deploy task applies remote D1 migrations before publishing the Worker. See the [D1 Worker branch](https://github.com/tsu-moe/tsu-stack/tree/variant/merged-cloudflare-d1).
+- The `cloudflare-d1` variant uses a D1 database with a `DB` binding. Create the database with `--setup cloudflare` when you generate the project, or configure the binding in `apps/web/wrangler.jsonc` before deployment. See the [D1 Worker branch](https://github.com/tsu-moe/tsu-stack/tree/variant/merged-cloudflare-d1).
 
 Use the same public origin for the web app and API. If the web app is at `https://example.com/web`, set `VITE_WEB_URL` to that URL and `VITE_SERVER_URL` to `https://example.com/web/server`. Set both URLs at build time and runtime. Store credentials such as `BETTER_AUTH_SECRET` as Worker runtime secrets.
+
+Exclude `dist/<worker>/.dev.vars` if you publish build artifacts outside Wrangler. See [Cloudflare's Vite plugin secrets guide](https://developers.cloudflare.com/workers/vite-plugin/reference/secrets/).
+
+> [!WARNING]
+> For `cloudflare-d1`, `vp run deploy` applies remote D1 migrations before publishing the Worker. Verify the Cloudflare account, Worker, and `DB` binding before deploying manually or enabling automated deployments.
 
 For a manual deployment, run `vp exec wrangler login` from `apps/web`. Build and deploy from the project root.
 
@@ -187,7 +192,7 @@ vp run deploy
 
 #### Git-based CI/CD
 
-Connect your repository to Workers Builds and select the branch with the Worker variant. Set the build and deploy commands, build variables, and Worker runtime secrets in Cloudflare. Verify the account, Worker, and database before enabling deploys that apply migrations. See the [Workers Builds configuration guide](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/).
+Connect your repository to Workers Builds and select the branch with the Worker variant. Set the build and deploy commands, build variables, and Worker runtime secrets in Cloudflare. See the [Workers Builds configuration guide](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/).
 
 ### Dokploy
 
@@ -212,21 +217,20 @@ The Docker build reads `packages/env/.env.example` for validation and prerenderi
 
 The TanStack Start web app uses [Nitro](https://nitro.build). To deploy to a platform such as Cloudflare Workers, Vercel, AWS Lambda, or Deno Deploy, set its Nitro preset in `apps/web/vite.config.ts`. See the [Nitro deployment targets](https://nitro.build/deploy).
 
-> [!CAUTION]
-> Run the standalone API in `apps/server` in an environment with Node.js, such as a virtual server, a container, or a Node.js serverless platform. The separate API is designed for low-cost self-hosting of database-heavy workloads. For Cloudflare Workers, use a Worker variant.
+Run the standalone API in `apps/server` on Node.js, such as in a container, on a virtual server, or on a Node.js serverless platform. For Cloudflare Workers, use a Worker variant.
 
 ## Environment variables
 
 ### Server
 
-| Variable                      | Required           | Default | Description                                                                                  |
-| ----------------------------- | ------------------ | ------- | -------------------------------------------------------------------------------------------- |
-| `VITE_SERVER_URL`             | Yes                | -       | API base URL, including any subpath, such as `https://example.com/server`.                   |
-| `VITE_WEB_URL`                | Yes                | -       | Web app base URL, including any subpath, such as `https://example.com/web`.                  |
-| `BETTER_AUTH_SECRET`          | Yes                | -       | Better Auth secret. Generate it with `vp run auth:secret`.                                   |
-| `BETTER_AUTH_TRUSTED_PROXIES` | No                 | -       | Comma-separated IP addresses or CIDR ranges of proxies that can append to `X-Forwarded-For`. |
-| `DATABASE_URL`                | Yes for PostgreSQL | -       | PostgreSQL connection string.                                                                |
-| `ENABLE_OPEN_API_DOCS`        | No                 | `false` | Enables the OpenAPI `/docs` endpoint.                                                        |
+| Variable                      | Required           | Default | Description                                                                                                                  |
+| ----------------------------- | ------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_SERVER_URL`             | Yes                | -       | API base URL, including any subpath, such as `https://example.com/server`.                                                   |
+| `VITE_WEB_URL`                | Yes                | -       | Web app base URL, including any subpath, such as `https://example.com/web`.                                                  |
+| `BETTER_AUTH_SECRET`          | Yes                | -       | Shared production secret for the web app and API. Generate it with `vp run auth:secret`.                                     |
+| `BETTER_AUTH_TRUSTED_PROXIES` | No                 | -       | Exact IPs or narrow CIDRs of proxies that append `X-Forwarded-For`, separated by commas. Leave empty for direct connections. |
+| `DATABASE_URL`                | Yes for PostgreSQL | -       | PostgreSQL connection string.                                                                                                |
+| `ENABLE_OPEN_API_DOCS`        | No                 | `false` | Enables the OpenAPI `/docs` endpoint.                                                                                        |
 
 ### Web
 
@@ -234,7 +238,7 @@ The TanStack Start web app uses [Nitro](https://nitro.build). To deploy to a pla
 | ------------------------- | ------------------ | ------- | ------------------------------------------------------------------------------------------------------ |
 | `VITE_SERVER_URL`         | Yes                | -       | API base URL, including any subpath, such as `https://example.com/server`.                             |
 | `VITE_WEB_URL`            | Yes                | -       | Web app base URL, including any subpath, such as `https://example.com/web`.                            |
-| `BETTER_AUTH_SECRET`      | Yes                | -       | Better Auth secret. Generate it with `vp run auth:secret`.                                             |
+| `BETTER_AUTH_SECRET`      | Yes                | -       | Use the same Better Auth secret as the API.                                                            |
 | `DATABASE_URL`            | Yes for PostgreSQL | -       | PostgreSQL connection string.                                                                          |
 | `VITE_IMGPROXY_URL`       | No                 | -       | URL of your [imgproxy](https://hub.docker.com/r/darthsim/imgproxy/) container for image optimization.  |
 | `VITE_IMGPROXY_SIGNATURE` | No                 | `_`     | imgproxy signature path segment. If your setup requires it, use `insecure` or a precomputed signature. |
@@ -246,24 +250,6 @@ Use the [`merged` variant](https://github.com/tsu-moe/tsu-stack/tree/variant/mer
 Keep both public URLs on the same origin and include the web app's base path in the API URL. Set production database and auth credentials at runtime. The Docker build reads the example environment for validation and prerendering.
 
 Use the `separate` variant if you need to deploy or scale the web and API apps independently.
-
-## Issue watchlist
-
-Last verified on November 10, 2026.
-
-- Keep the Router and Start versions pinned. Some `router-core` releases leave the server-rendered query stream open until serialization times out. See [TanStack Router #7529](https://github.com/TanStack/router/issues/7529).
-- Keep the Vite preview host on `127.0.0.1` so prerendering in Docker can reach the preview server. See [TanStack Router #6275](https://github.com/TanStack/router/issues/6275).
-- The browser hides a Content Security Policy (CSP) nonce delivered in a response header from `getAttribute()`. Hydration can then duplicate inline module scripts. See [TanStack Router #8550](https://github.com/TanStack/router/issues/8550).
-- When the router creates its server-rendering state before the app assigns the CSP nonce, hydration scripts can miss the nonce. See [TanStack Router #8789](https://github.com/TanStack/router/issues/8789).
-
-### Pitfalls
-
-- Prefer one public origin for the web app and API, such as `https://example.com` and `https://example.com/server`. Host-only auth cookies then reach authenticated server renders. If you need separate origins, configure Better Auth cookies, trusted origins, CORS, and proxy routing. Test authenticated server rendering and OAuth in Safari. Safari blocks third-party cookies, which can break auth across sites. Safari treats sibling subdomains as the same site. Each host keeps its own host-only cookies. See [WebKit's tracking prevention guide](https://webkit.org/tracking-prevention/).
-- The template leaves CSP to the deployment because the nonce issues above can break hydration. Sanitize user-authored HTML before rendering it. Before adding high-risk script integrations, revisit a strict nonce- or hash-based CSP. Keep `unsafe-inline` out of the permanent policy.
-- If you change the API's `/server` path or use different origins for the web app and API, update `VITE_SERVER_URL`, proxy routing, CORS origins, and `OPTIONS` forwarding.
-- For per-client rate limits behind a proxy, list only the proxies that append `X-Forwarded-For` in `BETTER_AUTH_TRUSTED_PROXIES`. Use their IP addresses or CIDR ranges. Leave the setting empty for direct connections. A range that includes clients can let them bypass the limit. Omitting the actual proxy groups requests under the proxy address.
-- In production, generate a `BETTER_AUTH_SECRET` and share it between the web app and API. If you publish Cloudflare build artifacts outside Wrangler, exclude `dist/<worker>/.dev.vars`. It can contain build secrets.
-- If the web app runs under a subpath such as `/web`, use a redirect or root route to make `robots.txt` available at the domain root. If you want to advertise one sitemap index for multiple subpath apps, create the index at the root and point `__root.tsx` to it. See [Google's robots.txt guide](https://developers.google.com/search/docs/crawling-indexing/robots/intro).
 
 ## Contributing
 
