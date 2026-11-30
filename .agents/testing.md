@@ -3,7 +3,7 @@
 Keep starter coverage focused on trust boundaries, input validation, and critical workflows. Add a regression when failure could expose data, bypass protection, corrupt results, or break a supported starter path. Verify routine copy, defaults, and plumbing during implementation. Inspect nearby tests and cover each risk at the smallest meaningful layer.
 
 - Unit tests cover deterministic logic, contracts, and isolated UI. Put `<source>.test.ts` directly in the nearest `src/**/__tests__/`.
-- Use [direct oRPC calls](orpc-testing.md) for procedure behavior. Use an integration test for real module interactions that a direct call cannot prove. Keep it in the owning package’s unit lane unless it needs a browser.
+- Use [direct oRPC calls](orpc.md#testing) for procedure behavior. Use an integration test for real module interactions that a direct call cannot prove. Keep it in the owning package’s unit lane unless it needs a browser.
 - Keep browser specs in `__e2e__/**/*.spec.ts`. The [entry-page smoke](../apps/web/__e2e__/home.spec.ts) checks for a successful same-origin HTML response against an isolated preview. Set `PLAYWRIGHT_ENTRY_PATH` relative to `baseURL` to test a different entry route.
 - Use role-based locators for browser tests that exercise user workflows. Focus those tests on stable behavior and leave incidental copy, section order, styling, and animation timing out of starter smoke coverage.
 

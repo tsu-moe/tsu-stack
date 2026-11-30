@@ -12,4 +12,12 @@ Define expected errors with `.errors({ ... })` and throw `errors.MY_ERROR()`. Us
 
 At the client, narrow with `isDefinedError` from `@orpc/client`, switch on `error.code`, and read `error.data` only where defined. Map errors to safe user-facing copy and use a generic fallback for unexpected failures. See [API fetching](api-fetching-patterns.md) for wrappers.
 
-Use `context.logger` and let middleware emit. Attach useful outcome context with the [logging conventions](logging.md), including audit records for accountability-relevant actions. Test through [direct procedure calls](orpc-testing.md) unless transport is what matters.
+Use `context.logger` and let middleware emit. Attach useful outcome context with the [logging conventions](logging.md), including audit records for accountability-relevant actions.
+
+## Testing
+
+Use `call(procedure, input, { context })` from `@orpc/server` to test validation, middleware, auth, handler results, and typed errors. Import the smallest procedure or router that owns the behavior. Build a typed `OrpcContext` with a real `createRequestLogger` and test-local session fixtures. Keep procedures and middleware real and stub only I/O or nondeterminism at their boundaries.
+
+- Pair anonymous `UNAUTHORIZED` with a valid session reaching the handler. Cover role, ownership, or expiry when the procedure owns that behavior.
+- Assert public error codes and defined data in direct calls. Use transport tests for HTTP status, headers, cookies, serialization, CORS, and mounting.
+- Test client wrappers when they own key construction, cache updates, or error mapping. Use browser coverage for user workflows. See [Testing](testing.md) for isolation and test placement.
