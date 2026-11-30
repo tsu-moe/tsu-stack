@@ -53,10 +53,14 @@ const PAGES_PRERENDER_CONFIG = [
 ];
 
 export default defineConfig({
-  build: {
-    rolldownOptions: {
-      output: {
-        banner: '"use client";'
+  environments: {
+    client: {
+      build: {
+        rolldownOptions: {
+          output: {
+            banner: '"use client";'
+          }
+        }
       }
     }
   },
@@ -124,7 +128,22 @@ export default defineConfig({
     /** @see {@link https://tanstack.com/start/latest/docs/framework/react/guide/hosting} */
     nitro({
       baseURL: WEB_BASE_PATH,
-      rolldownConfig: process.env.CI === "true" ? { checks: { moduleLevelDirective: false } } : undefined,
+      rolldownConfig: {
+        onLog(level, log, forward) {
+          // Nitro bundles ordinary SSR here. These dependencies' RSC markers have no effect in that bundle.
+          if (
+            level === "warn" &&
+            log.code === "MODULE_LEVEL_DIRECTIVE" &&
+            log.message.includes('"use client"') &&
+            /(?:^|\/)node_modules\/(?:@tanstack\/react-(?:form|hotkeys|query|router)|next-themes)\//.test(
+              log.id?.replaceAll("\\", "/") ?? ""
+            )
+          ) {
+            return;
+          }
+          forward(level, log);
+        }
+      },
       routeRules: {
         "/**": {
           headers: {
