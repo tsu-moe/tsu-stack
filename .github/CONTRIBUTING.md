@@ -15,7 +15,7 @@ Changes to `tools/create-tsu-stack` must preserve prompt/flag parity, immutable 
 ```bash
 cd tools/create-tsu-stack
 vp check --fix
-vp test
+vp run test:unit
 vp run pack:check
 ```
 
