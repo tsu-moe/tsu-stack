@@ -45,7 +45,6 @@ catalog:
   "@tanstack/react-router-devtools": 1.167.4
   "@tanstack/react-router-ssr-query": 1.167.3
   "@tanstack/react-start": 1.169.7
-  "@tanstack/zod-adapter": 1.167.0
   "@types/mdx": 2.0.14
   "@types/node": 26.6.11
   "@types/react": 19.3.3
@@ -70,7 +69,6 @@ catalog:
   postgres: 4.1.1
   react: 19.3.1
   react-dom: 19.3.1
-  react-icons: 5.7.0
   sharp: 0.35.5
   std-env: 4.3.0
   tailwindcss: 4.3.5
@@ -80,8 +78,6 @@ catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
   vite-plus: 1.8.0
   zod: 4.6.7
-  motion: ^14.14.0
-  react-use-measure: ^2.1.7
   tailwind-variants: ^4.0.2
   ogl: 1.0.11
 
