@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { fixedWindowRateLimit } from "#@/http/libs/rate-limit.lib";
 import { type ClientIpVariables } from "#@/http/types/client-ip.type";
@@ -16,7 +16,10 @@ function createApp() {
 }
 
 describe("fixedWindowRateLimit", () => {
+  afterEach(() => vi.useRealTimers());
+
   it("limits each client independently", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
     const app = createApp();
     const headers = { "x-test-client-ip": "192.0.2.1" };
 
@@ -27,7 +30,7 @@ describe("fixedWindowRateLimit", () => {
 
     const limited = await app.request("/", { headers });
     expect(limited.status).toBe(429);
-    expect(limited.headers.get("retry-after")).toBeTruthy();
+    expect(limited.headers.get("retry-after")).toBe("60");
 
     expect((await app.request("/", { headers: { "x-test-client-ip": "192.0.2.2" } })).status).toBe(200);
   });

@@ -10,12 +10,8 @@ describe("resolveClientIp", () => {
     expect(resolveClientIp("198.51.100.10", "203.0.113.5", isTrustedProxy)).toBe("203.0.113.5");
   });
 
-  it("uses the first untrusted address behind a trusted proxy chain", () => {
-    expect(resolveClientIp("198.51.100.10, 10.0.0.3", "10.0.0.2", isTrustedProxy)).toBe("198.51.100.10");
-  });
-
-  it("ignores forged addresses prepended before the actual client", () => {
-    expect(resolveClientIp("192.0.2.9, 198.51.100.10", "10.0.0.2", isTrustedProxy)).toBe("198.51.100.10");
+  it("skips trusted hops and ignores forged addresses before the actual client", () => {
+    expect(resolveClientIp("192.0.2.9, 198.51.100.10, 10.0.0.3", "10.0.0.2", isTrustedProxy)).toBe("198.51.100.10");
   });
 
   it("normalizes IPv4-mapped connection addresses", () => {

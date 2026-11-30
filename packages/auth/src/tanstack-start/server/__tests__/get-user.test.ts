@@ -47,7 +47,11 @@ it("preserves existing response cookies while forwarding every refreshed auth co
 
   expect(await response.json()).toEqual(user);
   expect(response.headers.getSetCookie()).toEqual(
-    expect.arrayContaining(["locale=de; Path=/", ...headers.getSetCookie()])
+    expect.arrayContaining([
+      "locale=de; Path=/",
+      "session=refreshed; Path=/; HttpOnly",
+      "session-cache=refreshed; Path=/; HttpOnly"
+    ])
   );
   expect(response.headers.getSetCookie()).toHaveLength(3);
   expect(getSession).toHaveBeenCalledWith({

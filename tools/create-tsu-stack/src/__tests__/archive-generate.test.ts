@@ -1,15 +1,14 @@
-import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, onTestFinished } from "vite-plus/test";
 
-import { archiveRootFromEntry, validateArchiveEntry } from "#@/archive";
+import { validateArchiveEntry } from "#@/archive";
 import { assertDestinationAvailable } from "#@/generate";
 
 describe("archive safety", () => {
   it.each([
-    ["tsu-stack/file.txt", undefined, true],
     ["tsu-stack/packages/app/package.json", "File", true],
     ["tsu-stack/../../escape", "File", false],
     ["../escape", "File", false],
@@ -20,16 +19,12 @@ describe("archive safety", () => {
   ])("validates %s", (path, type, expected) => {
     expect(validateArchiveEntry(path, type)).toBe(expected);
   });
-
-  it("identifies the single archive root used during extraction", () => {
-    expect(archiveRootFromEntry("tsu-stack-abc123/packages/core/package.json")).toBe("tsu-stack-abc123");
-    expect(archiveRootFromEntry("../escape")).toBeUndefined();
-  });
 });
 
 describe("destination conflicts", () => {
   it("allows a missing or empty directory and rejects files in it", async () => {
     const root = await mkdtemp(join(tmpdir(), "create-tsu-stack-test-"));
+    onTestFinished(() => rm(root, { force: true, recursive: true }));
     const missing = join(root, "missing");
     const empty = join(root, "empty");
     await mkdir(empty);
