@@ -55,13 +55,17 @@ it("preserves the request body and emits one audit with its replacement request 
 });
 
 it("redacts exception text and causes in standalone and Hono events", async () => {
-  const privateText = "synthetic private diagnostic";
+  const privateText = "synthetic private diagnostic\nprivate parameter";
   const error = new TypeError(privateText, { cause: new Error(privateText) });
   const logger = createLogger({ operation: "user.sync" });
   logger.error(error);
   const event = logger.emit();
-  expect(event).toMatchObject({ level: "error", operation: "user.sync", error: { name: "TypeError" } });
-  expect(JSON.stringify(event)).not.toContain(privateText);
+  expect(event).toMatchObject({
+    level: "error",
+    operation: "user.sync",
+    error: { name: "TypeError", stack: expect.stringContaining("audit.test.ts") }
+  });
+  expect(JSON.stringify(event)).not.toMatch(/synthetic private diagnostic|private parameter/);
 
   const app = new Hono<HonoLogVariables>();
   app.use("/*", honoLoggerMiddleware());
@@ -81,5 +85,5 @@ it("redacts exception text and causes in standalone and Hono events", async () =
       })
     })
   );
-  expect(JSON.stringify(drain.mock.calls)).not.toContain(privateText);
+  expect(JSON.stringify(drain.mock.calls)).not.toMatch(/synthetic private diagnostic|private parameter/);
 });

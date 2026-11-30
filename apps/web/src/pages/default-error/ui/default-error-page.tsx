@@ -1,4 +1,4 @@
-import { type ErrorComponentProps } from "@tanstack/react-router";
+import { type ErrorComponentProps, useRouterState } from "@tanstack/react-router";
 import { Home, RefreshCw } from "lucide-react";
 import { useEffect } from "react";
 
@@ -14,6 +14,8 @@ const lastLoggedAt = new WeakMap<Error, number>();
 const ERROR_LOG_INTERVAL_MS = 30_000;
 
 export function DefaultErrorPage({ error, reset }: ErrorComponentProps) {
+  const route = useRouterState({ select: (state) => state.matches.at(-1)?.fullPath });
+
   useEffect(() => {
     if (!(error instanceof Error)) return;
     const now = Date.now();
@@ -23,9 +25,10 @@ export function DefaultErrorPage({ error, reset }: ErrorComponentProps) {
 
     log.error({
       event: "ui.error.caught",
+      route,
       error: { name: error.name }
     });
-  }, [error]);
+  }, [error, route]);
 
   const handleRefresh = () => {
     reset();

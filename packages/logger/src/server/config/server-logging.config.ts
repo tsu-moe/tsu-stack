@@ -33,7 +33,6 @@ const DEFAULT_REDACT_PATHS = [
   "error.internal",
   "error.link",
   "error.message",
-  "error.stack",
   "error.statusMessage",
   "error.statusText",
   "error.why",
@@ -45,6 +44,15 @@ export const DEFAULT_SERVER_LOGGER_CONFIG = {
     service: LOG_SERVICES.DEFAULT
   },
   redact: {
+    transform({ error }) {
+      if (!error || typeof error !== "object" || !("stack" in error) || typeof error.stack !== "string") return;
+
+      const { stack } = error;
+      const message = "message" in error && typeof error.message === "string" ? error.message : "";
+      const withoutMessage = message ? stack.replaceAll(message, "[REDACTED]") : stack;
+      const firstFrame = withoutMessage.search(/^[ \t]*at /m);
+      error.stack = firstFrame < 0 ? undefined : withoutMessage.slice(firstFrame);
+    },
     paths: DEFAULT_REDACT_PATHS,
     patterns: [/(?<=\nparams: )[^\n]*/g]
   }

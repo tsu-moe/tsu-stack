@@ -67,14 +67,15 @@ export function tanstackStartRequestLoggerMiddleware(options: LoggerMiddlewareOp
 
   return createMiddleware({ type: "request" })
     .middleware([requestIdMiddleware, injectRequestMiddleware])
-    .server(async ({ next, context }) => {
+    .server(async ({ next, context, handlerType }) => {
       const headerName = options.requestIdOptions?.headerName ?? REQUEST_ID_HEADER;
       setResponseHeader(headerName, context.requestId);
       const { hostname, method, path } = context.request;
-      const logger = createRequestLogger({ method, path, requestId: context.requestId });
+      const logger = createRequestLogger({ method, requestId: context.requestId });
       const scopedLogger = requestLogger(logger);
       const shouldEmit = !exclusions?.some((pattern) => pattern.test(path));
-      logSafely(() => logger.set({ hostname, ...options.context }));
+      const operation = handlerType === "serverFn" ? "web.call-server-function" : "web.handle-request";
+      logSafely(() => logger.set({ hostname, operation, ...options.context }));
 
       let result: Awaited<ReturnType<typeof next>>;
       try {

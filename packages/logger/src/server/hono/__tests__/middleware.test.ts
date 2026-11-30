@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { honoLogIngestionMiddleware } from "#@/server/hono/index";
+import { honoLogIngestionMiddleware, honoLoggerMiddleware } from "#@/server/hono/index";
 import { initLogger, REQUEST_LOG_SAMPLING } from "#@/server/index";
 
 const drain = vi.fn();
@@ -16,6 +16,8 @@ function payload(
     error?: { name: string; stack: string };
     level?: string;
     note?: string;
+    route?: string;
+    version?: string;
     status?: number;
     user?: { id: string };
   } = {}
@@ -31,6 +33,37 @@ function payload(
   };
 }
 
+it("retains route templates and keeps raw path parameters out of request logs", async () => {
+  drain.mockClear();
+  const routes = new Hono();
+  routes.use("/*", honoLoggerMiddleware());
+  routes.get("/accounts/:id", (c) => c.body(null, 400));
+  routes.get("/auth/*", (c) => c.body(null, 400));
+
+  const cases = [
+    ["/accounts/private-account-id", "/accounts/:id"],
+    ["/auth/reset-password/private-reset-token", "/auth/*"]
+  ] as const;
+  for (const [url, template] of cases) {
+    const response = await routes.request(url, {
+      headers: {
+        "x-request-id": "test-request-id",
+        referer: "https://example.test/reset-password/private-referrer-token",
+        "x-reset-token": "private-header-token"
+      }
+    });
+    expect(response.status).toBe(400);
+    expect(drain).toHaveBeenLastCalledWith({
+      event: expect.objectContaining({ path: template, route: template, status: 400 }),
+      request: { method: "GET", path: template, requestId: "test-request-id" },
+      headers: { "x-request-id": "test-request-id" }
+    });
+  }
+  expect(JSON.stringify(drain.mock.calls)).not.toMatch(
+    /private-account-id|private-reset-token|private-referrer-token|private-header-token/
+  );
+});
+
 describe("honoLogIngestionMiddleware", () => {
   beforeEach(() => drain.mockClear());
 
@@ -43,6 +76,8 @@ describe("honoLogIngestionMiddleware", () => {
           audit: { action: "user.create", actor: { type: "user", id: "forged" }, outcome: "success" },
           error: { name: "TypeError", stack: "untrusted content" },
           level: "fatal",
+          route: "/{-$locale}/sign-in/",
+          version: "a".repeat(40),
           status: 200,
           user: { id: "forged" }
         })
@@ -60,6 +95,8 @@ describe("honoLogIngestionMiddleware", () => {
           error: { name: "TypeError" },
           level: "fatal",
           service: "web",
+          route: "/{-$locale}/sign-in/",
+          version: "a".repeat(40),
           status: 200,
           user: { id: "forged" }
         }

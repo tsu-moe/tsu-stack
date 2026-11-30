@@ -105,11 +105,11 @@ describe("tanstackStartRequestLoggerMiddleware", () => {
     expect(createRequestLogger).toHaveBeenCalledOnce();
     expect(createRequestLogger).toHaveBeenCalledWith({
       method: "GET",
-      path: "/web/dashboard",
       requestId: "request-123"
     });
     expect(requestLogger.set).toHaveBeenCalledWith({
-      hostname: "example.com"
+      hostname: "example.com",
+      operation: "web.handle-request"
     });
     expect(requestLogger.emit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ status: 418 }));
     expect(response.status).toBe(418);

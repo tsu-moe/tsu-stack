@@ -11,6 +11,11 @@ export const LogNameSchema = z
   .regex(/^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+$/);
 export const BrowserLogFieldsSchema = z.object({
   event: LogNameSchema.optional(),
+  route: z
+    .string()
+    .max(120)
+    .regex(/^\/[\w./$\-{}]*$/)
+    .optional(),
   error: z
     .object({
       name: z
@@ -31,7 +36,12 @@ export const BrowserLogPayloadSchema = z.object({
     environment: identifier.max(32),
     level: z.enum(["trace", "debug", "info", "warn", "error", "fatal"]).catch("info"),
     service: identifier.max(64),
-    timestamp: z.iso.datetime().max(40)
+    timestamp: z.iso.datetime().max(40),
+    version: z
+      .string()
+      .regex(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i)
+      .optional()
+      .catch(undefined)
   }),
   request: z
     .object({

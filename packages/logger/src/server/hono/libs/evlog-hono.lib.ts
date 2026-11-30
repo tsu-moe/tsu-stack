@@ -36,6 +36,17 @@ export function honoLoggerMiddleware(options: HonoLoggerMiddlewareOptions = {}):
   const { requestIdOptions = {}, ...evlogOptions } = options;
   const evlogMiddleware = createEvlogHonoMiddleware({
     ...evlogOptions,
+    async enrich(ctx) {
+      if (ctx.request) {
+        ctx.request.path = typeof ctx.event.path === "string" ? ctx.event.path : "unmatched";
+      }
+      if (ctx.headers) {
+        for (const header of Object.keys(ctx.headers)) {
+          if (header !== REQUEST_ID_HEADER.toLowerCase()) delete ctx.headers[header];
+        }
+      }
+      await evlogOptions.enrich?.(ctx);
+    },
     async keep(ctx) {
       await evlogOptions.keep?.(ctx);
       if (typeof ctx.context?.event === "string") ctx.shouldKeep = true;
@@ -57,12 +68,13 @@ export function honoLoggerMiddleware(options: HonoLoggerMiddlewareOptions = {}):
     try {
       return await evlogMiddleware(context, async () => {
         const logger = context.get("log");
+        logSafely(() => logger.set({ path: "unmatched" }));
         context.set("log", requestLogger(logger));
         await next();
         completed = true;
         logSafely(() => {
           const route = routePath(context);
-          if (route && !route.endsWith("/*")) logger.set({ route });
+          if (route) logger.set({ path: route, route });
         });
       });
     } catch (error) {

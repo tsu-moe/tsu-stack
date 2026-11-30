@@ -14,6 +14,8 @@ import { DefaultNotFoundPage } from "@/pages/default-not-found";
 
 import { routeTree } from "@/routeTree.gen";
 
+declare const __BUILD_SOURCE_COMMIT__: string;
+
 const browserLogEndpoint = `${ENV_WEB_ISOMORPHIC.VITE_SERVER_URL.replace(/\/$/, "")}/_logs/ingest`;
 
 initLog({
@@ -33,6 +35,8 @@ initLog({
     }
   },
   console: false,
+  environment: import.meta.env.MODE,
+  version: __BUILD_SOURCE_COMMIT__,
   service: LOG_SERVICES.WEB_CLIENT
 });
 

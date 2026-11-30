@@ -80,6 +80,8 @@ export function initLog(config: ClientLoggerConfig = {}) {
       }),
     enabled: config.enabled,
     env: {
+      environment: config.environment,
+      version: config.version,
       service: service.data ?? DEFAULT_CLIENT_LOGGER_CONFIG.service
     },
     minLevel: config.minLevel,
