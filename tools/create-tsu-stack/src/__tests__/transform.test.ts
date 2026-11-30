@@ -31,6 +31,7 @@ async function fixture(): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "create-tsu-stack-transform-"));
   onTestFinished(() => rm(root, { force: true, recursive: true }));
   const files: Record<string, string> = {
+    ".fallowrc.jsonc": '{\n  "ignorePatterns": ["**/*.gen.*"]\n}\n',
     ".github/CONTRIBUTING.md":
       "# Contributing\n\n## Commit Conventions\n\nUse Conventional Commits.\n\n" +
       "## Scaffolding CLI\n\nSee [CLI](../.agents/cli.md).\n\n### Release\n\nRun the release from main.\n\n" +
@@ -50,7 +51,9 @@ async function fixture(): Promise<string> {
     "packages/i18n/messages/de.json": '{"name":"tsu-stack"}',
     "packages/i18n/messages/en.json": '{"name":"tsu-stack"}',
     "packages/api/src/routers/private/__tests__/index.test.ts": "export {};",
-    "packages/api/src/server/routers/private/__tests__/index.test.ts": "export {};"
+    "packages/api/src/server/routers/private/__tests__/index.test.ts": "export {};",
+    "pnpm-workspace.yaml":
+      'overrides:\r\n  "changelogithub@15.0.5>changelogen": 0.6.2\r\n  "shell-quote@1.10.0": 1.12.0\r\n'
   };
   for (const [relativePath, content] of Object.entries(files)) {
     const path = join(root, relativePath);
@@ -73,6 +76,12 @@ describe("template identity transformation", () => {
         "## Pull Request Process\n\nOpen a pull request.\n"
     );
     expect(await pathExists(join(root, ".github/workflows/release.yml"))).toBe(false);
+    expect(await readFile(join(root, "pnpm-workspace.yaml"), "utf8")).toBe(
+      'overrides:\r\n  "shell-quote@1.10.0": 1.12.0\r\n'
+    );
+    expect(await readFile(join(root, ".fallowrc.jsonc"), "utf8")).toBe(
+      '{\n  "ignorePatterns": ["packages/i18n/src/paraglide/**", "**/*.gen.*"]\n}\n'
+    );
     const packageJson = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
     expect(packageJson).toMatchObject({
       name: "moon-garden",

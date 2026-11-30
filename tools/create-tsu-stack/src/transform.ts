@@ -47,6 +47,9 @@ const PACKAGE_DEPENDENCY_FIELDS = [
 
 const PACKAGE_MANIFEST_SCHEMA = z.record(z.string(), z.json());
 const PACKAGE_DEPENDENCIES_SCHEMA = z.record(z.string(), z.string());
+const RELEASE_DEPENDENCY_OVERRIDE =
+  /^[ \t]+["']?changelogithub(?:@[^>\r\n]+)?>changelogen["']?[ \t]*:[^\r\n]*(?:\r?\n|$)/gmu;
+const PARAGLIDE_FALLOW_IGNORE = '"packages/i18n/src/paraglide/**"';
 
 async function listFiles(directory: string): Promise<string[]> {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -156,6 +159,12 @@ export async function transformTemplate(
   await remove(join(root, "packages", "api", "src", "routers", "private", "__tests__", "index.test.ts"));
   await remove(join(root, "packages", "api", "src", "server", "routers", "private", "__tests__", "index.test.ts"));
   await remove(join(root, "pnpm-lock.yaml"));
+  await replaceInFile(join(root, "pnpm-workspace.yaml"), (content) => content.replace(RELEASE_DEPENDENCY_OVERRIDE, ""));
+  await replaceInFile(join(root, ".fallowrc.jsonc"), (content) =>
+    content.includes(PARAGLIDE_FALLOW_IGNORE)
+      ? content
+      : content.replace(/("ignorePatterns"\s*:\s*\[)(?=")/u, `$1${PARAGLIDE_FALLOW_IGNORE}, `)
+  );
   await mkdir(join(root, ".github", "workflows"), { recursive: true });
   await writeFile(join(root, ".github", "workflows", "ci.yml"), GENERATED_CI_WORKFLOW, "utf8");
 
