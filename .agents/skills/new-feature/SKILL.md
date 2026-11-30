@@ -19,7 +19,7 @@ Summarize the agreed behavior, implementation boundaries, constraints, and open 
 
 ## 4. Implement and verify
 
-Follow the [project organization guide](../../organization.md) for Feature-Sliced Design and package ownership. Reuse existing code where it fits. Build in small vertical slices that connect the affected layers. Keep dependencies, abstractions, and written artifacts proportional to the feature. Follow the [testing guide](../../testing.md) and run the smallest checks that cover the changed behavior and its risks.
+Use the [project organization guide](../../organization.md) for Feature-Sliced Design and package ownership. Follow the [code comment policy](../../comments.md) when editing source. Reuse existing code where it fits. Build in small vertical slices that connect the affected layers. Keep dependencies, abstractions, and written artifacts proportional to the feature. Follow the [testing guide](../../testing.md) and run the smallest checks that cover the changed behavior and its risks.
 
 ## 5. Edit the new prose
 

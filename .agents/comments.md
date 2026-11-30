@@ -1,19 +1,33 @@
 # Code comments
 
-Prefer clear names, explicit APIs, and executable contracts. Encode requirements through TypeScript types, package boundaries, runtime validation, or tests wherever practical.
+Do not add prose comments to handwritten source unless they preserve important information that code, types, tests, or existing documentation cannot reasonably express. This applies across the repository, including frontend and backend code, packages, tooling, and tests.
 
 ## Where comments belong
 
-- Do not add prose comments to handwritten web app source under `apps/web/src/`. Express intent through names, structure, or an executable check. Ask before adding a prose comment there unless the user explicitly approves that exception.
-- In packages, server code, and tooling, use comments sparingly for durable constraints the code cannot express. Public API JSDoc can record caller obligations, side effects, or error behavior. Put project-wide guidance in the relevant `.agents/` guide.
-- Preserve required notices and generated markers. Use machine-readable directives only when the compiler, linter, or bundler needs them. For an intentional lint exception, use the narrowest directive, such as `// oxlint-disable-next-line <rule>`, and give the reason when it is non-obvious.
+Under `apps/web/src/`, do not add prose comments to handwritten source. Ask before adding an exception unless the user has already approved it explicitly.
 
-Skip comments that paraphrase code, narrate a change, or turn a one-time review note into a permanent rule. A comment gives no permission to bypass a convention.
+Use a comment elsewhere only to preserve important information the reader would otherwise miss.
+
+- An external API constraint, important invariant, or correctness requirement that a reader cannot infer from the code.
+- A security or concurrency assumption that affects how the code can change.
+- An unavoidable workaround and the condition for removing it.
+- A public API caller obligation, side effect, or error behavior that types cannot express.
+
+### What to leave out
+
+- Comments that restate code, narrate execution, or explain obvious assignments and calls.
+- JSDoc that repeats TypeScript types and test comments that repeat test names or assertions.
+- One-time review notes, generic instructions to developers or agents, and copies of `.agents/` guidance.
+- Commented-out code and speculative TODOs or FIXMEs.
+
+## Directives and notices
+
+Preserve required license notices, generated markers, and compiler, linter, and bundler directives. For an intentional exception, use the narrowest directive, such as `// oxlint-disable-next-line <rule>`. Give the reason when a reader needs it to assess the exception.
 
 ## Keep comments accurate
 
-When you change code, review comments in the edited area and any caller-facing documentation affected by the change. Update incorrect assumptions and examples in the same change. Remove comments whose behavior or rationale no longer applies.
+When you edit source, review nearby comments and affected caller-facing documentation. Remove stale or misleading comments. Replace explanations with clearer names, APIs, types, structure, or executable checks when practical. Preserve important constraints and their rationale. Flag any security, data-integrity, or correctness requirement the code fails to enforce before removing the comment that describes it.
 
 ## Enforce recurring constraints
 
-When the same mistake recurs, establish the intended invariant and its scope. Prefer an API, type, or architecture that prevents it. Use validation and tests for behavior they can prove. For an agreed rule that can be checked statically, add a focused Oxlint rule or CI check with a diagnostic that explains how to fix the violation.
+When a mistake recurs, establish the invariant and where it applies. Prefer enforcing it through APIs or architecture. Then consider TypeScript types, runtime validation, and tests. Use a focused Oxlint rule or CI check for an agreed rule that can be checked statically. Give the diagnostic a concrete fix.
