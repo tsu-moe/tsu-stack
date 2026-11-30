@@ -1,8 +1,8 @@
 # create-tsu-stack
 
-Interactive and automation-friendly scaffolding for [tsu-stack](https://github.com/tsu-moe/tsu-stack).
+Create a [tsu-stack](https://github.com/tsu-moe/tsu-stack) project with interactive prompts or command-line flags.
 
-The CLI requires Node.js 22.18 or newer. Generated projects follow the repository's [current Node.js and Vite Plus prerequisites](https://github.com/tsu-moe/tsu-stack#getting-started).
+The CLI requires Node.js 22.18 or newer. Before running the generated app, check the [project's Node.js and Vite+ prerequisites](https://github.com/tsu-moe/tsu-stack#getting-started).
 
 ```bash
 npm create tsu-stack@latest my-app
@@ -10,7 +10,7 @@ npm create tsu-stack@latest my-app
 vpx create-tsu-stack@latest my-app
 ```
 
-The default guided flow asks for project identity, deployment variant, dependency installation, Git initialization, and optional local setup. For automation, every prompt has a flag equivalent:
+The CLI asks where to create the project, what to name it, which package scope to use, and which variant to generate. It also asks whether to install dependencies, initialize Git, and set up a database. Use flags to provide the same answers in scripts.
 
 ```bash
 vpx create-tsu-stack@latest my-app \
@@ -23,25 +23,25 @@ vpx create-tsu-stack@latest my-app \
   --yes
 ```
 
-`--yes` defaults to `separate`, installs dependencies, initializes Git, and does not provision a database or cloud resource. Use `--dry-run` to resolve the source commit and inspect the exact replay command without writing or running setup commands.
+`--yes` selects `separate`, installs dependencies, initializes Git, and skips database and cloud setup by default. Use `--dry-run` to see the resolved source commit and replay command without writing files or running setup commands.
 
 ## Destinations and recovery
 
-Use a new path, an empty directory, or `.` for an empty current directory. If a path is occupied, the interactive CLI lets you choose another directory. Scripts use an explicit directory and `--yes` and exit with an error if it is occupied. For Cloudflare provisioning, use a terminal so you can select the owning account.
+Use a new path, an empty directory, or `.` if the current directory is empty. In an interactive session, the CLI asks for a different path if the directory is occupied. In scripts, pass an explicit path and `--yes`. An occupied directory causes the command to fail. Run Cloudflare setup in a terminal so you can select the account.
 
-The CLI stages files before publishing them. If a copy into the current directory fails, it gives you the staging path and keeps the files already copied. If installation, local setup, or Git initialization fails after publication, it prints the failed step, the project path, and how to continue from inside the generated directory. Setup preserves any existing `packages/env/.env` so retrying does not rotate the auth secret.
+The CLI prepares files in a staging directory before it puts them in place. If copying into the current directory fails, the CLI prints the staging path and leaves the files it already copied. If installation, local setup, or Git initialization fails after the files are in place, the CLI prints the failed step, project path, and instructions for continuing. Setup keeps any existing `packages/env/.env`, so a retry keeps the same auth secret.
 
 ## Variants
 
-- `separate`: separate TanStack Start web and Node/Hono server applications (`main`)
-- `merged`: merged web and server for Node deployment (`variant/merged`)
-- `cloudflare`: merged web and server for Cloudflare Workers (`variant/merged-cloudflare`)
-- `cloudflare-d1`: merged Cloudflare Worker using D1 (`variant/merged-cloudflare-d1`)
+- `separate` uses `main` to run the TanStack Start web app and Hono API as separate applications. The API runs on Node.js.
+- `merged` uses `variant/merged` to run the web app and API in one Node.js app.
+- `cloudflare` uses `variant/merged-cloudflare` to run the web app and API in one Cloudflare Worker with PostgreSQL.
+- `cloudflare-d1` uses `variant/merged-cloudflare-d1` to run the web app and API in one Cloudflare Worker with D1.
 
-For `cloudflare-d1`, `--setup local` creates the local environment and applies local D1 migrations without Docker. `--setup cloudflare` explicitly authenticates Wrangler, creates a project-named remote D1 database, writes its binding to `apps/web/wrangler.jsonc`, and applies remote migrations. Other variants use PostgreSQL and Docker for guided local setup.
+For `cloudflare-d1`, `--setup local` creates the environment file and runs local D1 migrations through Wrangler without Docker. For remote setup, `--setup cloudflare` signs in through Wrangler and creates a remote D1 database named after your project. It writes the binding to `apps/web/wrangler.jsonc` and applies remote migrations. The other variants use Docker and PostgreSQL for guided local setup.
 
-Generated projects include `.tsu-stack.jsonc` with their inputs, source branch, immutable commit SHA, and replay command. The CLI itself, its maintainer-only `.agents/cli.md`, and the inherited lockfile are removed before generation completes.
+Check `.tsu-stack.jsonc` for the inputs, source branch, exact commit SHA, and replay command. The generator removes its own package, its maintainer guide at `.agents/cli.md`, and the template lockfile from the generated project.
 
-If you use `--no-install`, run `vp install` in the generated project before the first CI run. Commit `pnpm-lock.yaml` so CI can install dependencies with `--frozen-lockfile`.
+If you use `--no-install`, run `vp install` in the project and commit `pnpm-lock.yaml` before the first CI run. CI uses `--frozen-lockfile`.
 
-Run `vpx create-tsu-stack@latest --help` for all options. Maintainer development and release details live in [the CLI agent guide](../../.agents/cli.md).
+Run `vpx create-tsu-stack@latest --help` to list the flags. For CLI development and releases, see the [CLI maintainer guide](../../.agents/cli.md).

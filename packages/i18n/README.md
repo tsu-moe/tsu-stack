@@ -4,7 +4,7 @@
 
 ### TanStack Start
 
-Add `paraglideVitePlugin` to your Vite config. Pass the same base path to Vite and the plugin so Paraglide can resolve locales under the app's mount path. For example, with the base path `/web`, the locale in `/web/de/privacy-policy` is `de`.
+In your Vite config, use the same base path for Vite and `paraglideVitePlugin`. With `/web` as the base path, Paraglide resolves `/web/de/privacy-policy` to the locale `de`.
 
 ```ts
 import { defineConfig } from "vite-plus";
@@ -18,7 +18,7 @@ export default defineConfig({
 });
 ```
 
-Wrap the TanStack Start request handler with `paraglideMiddleware` in `src/server.ts`.
+In `src/server.ts`, wrap the TanStack Start request handler with `paraglideMiddleware`.
 
 ```ts
 import { paraglideMiddleware } from "@tsu-stack/i18n/server";
@@ -31,4 +31,4 @@ export default {
 };
 ```
 
-See both pieces in the starter's [Vite config](../../apps/web/vite.config.ts) and [server entry](../../apps/web/src/server.ts).
+See the starter's [Vite config](../../apps/web/vite.config.ts) and [server entry](../../apps/web/src/server.ts).
