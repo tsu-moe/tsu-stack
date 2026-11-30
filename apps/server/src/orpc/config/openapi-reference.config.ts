@@ -6,8 +6,8 @@ import { type Context } from "@orpc/server";
 import { ZodToJsonSchemaConverter } from "@orpc/zod";
 
 import { appRouter } from "@tsu-stack/api/server";
-import { auth } from "@tsu-stack/auth/index";
-import { ENV_SERVER } from "@tsu-stack/env/server/env";
+import { auth } from "@tsu-stack/auth";
+import { ENV_SERVER } from "@tsu-stack/env/server";
 
 import { serverConfig } from "#@/config/server.config";
 import { ERROR_STATUS_MAP } from "#@/orpc/constants/error-status.constant";

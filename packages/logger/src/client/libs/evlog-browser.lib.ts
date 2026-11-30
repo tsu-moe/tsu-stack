@@ -29,7 +29,7 @@ function isBrowserRuntime() {
  *   LOG_SERVICES,
  *   initLog,
  * } from "@tsu-stack/logger/client";
- * import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web/env.isomorphic";
+ * import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
  *
  * initLog({
  *   batchedTransport: {

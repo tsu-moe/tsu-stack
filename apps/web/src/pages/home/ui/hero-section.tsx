@@ -5,7 +5,7 @@ import { Link } from "@tsu-stack/i18n/tanstack-start/components/link";
 import { Button } from "@tsu-stack/ui/components/button";
 
 import { GithubIcon } from "@/shared/assets/icons/github-icon";
-import { repositoryUrl, scaffoldingUrl } from "@/shared/config/project-links";
+import { repositoryUrl, scaffoldingUrl } from "@/shared/config/project-links.config";
 import { DashboardPreview } from "@/shared/ui/dashboard-preview";
 import { OglBackground } from "@/shared/ui/ogl-background";
 

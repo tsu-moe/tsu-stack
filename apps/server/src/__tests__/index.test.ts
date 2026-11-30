@@ -79,7 +79,7 @@ describe("request correlation", () => {
 
   it("passes the same validated request ID to Better Auth and the client", async () => {
     const { app } = await loadApp();
-    const { auth } = await import("@tsu-stack/auth/index");
+    const { auth } = await import("@tsu-stack/auth");
     const handler = vi.spyOn(auth, "handler").mockResolvedValue(new Response(null, { status: 204 }));
 
     try {
@@ -153,7 +153,7 @@ describe("operational rate limits", () => {
 
 it("skips session resolution for liveness and passes the session to protected procedures", async () => {
   const { app } = await loadApp();
-  const { auth } = await import("@tsu-stack/auth/index");
+  const { auth } = await import("@tsu-stack/auth");
   const now = new Date();
   const getSession = vi.spyOn(auth.api, "getSession").mockResolvedValue({
     user: {

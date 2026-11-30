@@ -846,6 +846,9 @@ importers:
       '@t3-oss/env-core':
         specifier: 'catalog:'
         version: 0.13.11(typescript@7.0.2)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
+      '@tanstack/react-start':
+        specifier: 'catalog:'
+        version: 1.169.7(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.12)(rollup@4.62.2)
       std-env:
         specifier: 'catalog:'
         version: 4.3.0
@@ -1099,6 +1102,10 @@ importers:
   tools/tsconfig: {}
 
   tools/vite-plus:
+    dependencies:
+      '@tsu-stack/enforce-folder-suffixes':
+        specifier: workspace:*
+        version: link:../enforce-folder-suffixes
     devDependencies:
       vite-plus:
         specifier: 'catalog:'

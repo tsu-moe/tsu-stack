@@ -1,4 +1,4 @@
-import { ENV_SERVER } from "@tsu-stack/env/server/env";
+import { ENV_SERVER } from "@tsu-stack/env/server";
 import { LOG_SERVICES, REQUEST_LOG_SAMPLING } from "@tsu-stack/logger/server";
 
 export const serverConfig = {

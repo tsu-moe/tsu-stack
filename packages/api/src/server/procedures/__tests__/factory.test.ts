@@ -8,7 +8,7 @@ import { freshProtectedProcedure } from "#@/server/procedures/factory";
 
 const getSession = vi.hoisted(() => vi.fn());
 
-vi.mock("@tsu-stack/auth/index", () => {
+vi.mock("@tsu-stack/auth", () => {
   return { auth: { api: { getSession } } };
 });
 

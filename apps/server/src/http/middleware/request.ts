@@ -7,7 +7,7 @@ import { HTTPException } from "hono/http-exception";
 import { secureHeaders } from "hono/secure-headers";
 import { type ContentfulStatusCode } from "hono/utils/http-status";
 
-import { ENV_SERVER } from "@tsu-stack/env/server/env";
+import { ENV_SERVER } from "@tsu-stack/env/server";
 import { REQUEST_ID_HEADER } from "@tsu-stack/logger";
 import { createLogger, isEvlogError, parseError } from "@tsu-stack/logger/server";
 import { honoLoggerMiddleware } from "@tsu-stack/logger/server/hono";

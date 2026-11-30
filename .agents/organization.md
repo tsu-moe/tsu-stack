@@ -17,17 +17,18 @@ Use `shared/` for pieces independent of a product workflow. Move a primitive to 
 
 Imports flow from `routes → pages → widgets → features → entities → shared`. Peer slices stay independent. Compose peers from a higher layer or extract just their common dependency. Import another slice through its `index.ts`. Use `./` for neighboring files and `@/` for other segments in the same slice or direct access to shared modules.
 
+When refactoring across layers, run `vpr fallow` and review cross-slice duplicate code for shared responsibilities. Confirm the copies serve the same behavior and move that part to the closest lower layer that can serve the actual owners. Keep page-specific inputs, guards, and composition with their owners. Run Fallow again to review the affected clone groups.
+
 ## Organize a slice
 
 Create segments as needed. Use `ui/` for components, `api/` for remote requests and cache updates, `hooks/` for React behavior, `lib/` for logic and integrations, `utils/` for pure helpers, and `config/` for declarative settings. Use `types/` for schemas and types used across segments, `stores/` for Zustand state, `assets/` for media, and `content/` for authored material such as MDX.
 
-- Use `*.query.ts` and `*.mutation.ts` for Query modules, and expose query options through the barrel when routes need them. Use `*.store.ts` and `*.config.ts` for stores and config.
-- Name dedicated React hook modules `use-*.hook.ts`. Keep query and mutation hooks in their respective modules.
-- Keep single-use types with their consumer. Use `types/index.ts` for shared types or split by subject with `*.type.ts` filenames. Keep auth Zod schemas in `types/`. Name a single module `<slice>.types.ts` or split by subject with `<subject>.type.ts`.
+- Expose query options through the slice entry when routes need them. Keep React Query hooks in their query or mutation modules.
+- Keep single-use types with their consumer and form schemas in the owning slice’s `types/` segment.
 - Keep business state with its owner. When a store must coordinate across domains, keep typed Zustand `*.slice.ts` creators with those domains and compose them in `shared/stores/`.
 - Keep media in the owner’s `assets/` directory and move it to the closest common owner as reuse grows. Use `public/img/<purpose>/` for broadly used images that need a public URL. Preserve established manifest, favicon, and Open Graph paths.
 
-Keep app-wide settings in the app’s top-level `config/` segment and bootstrap entry points at the source root.
+Keep app-wide settings in the app’s top-level `config/` segment and bootstrap entry points at the source root. The [folder-suffix profiles](../tools/vite-plus/folder-suffixes.lint.ts) enforce filenames, and the [web lint config](../tools/vite-plus/tanstack-start-fsd.lint.ts) warns when the import graph points to a closer owner. Check actual consumers and framework usage before moving a module.
 
 ## Organize the server app
 
@@ -39,6 +40,6 @@ Group package source by capability or runtime first. A focused package can put i
 
 - Create purpose-specific segments inside each owner. Use `types/` for named types and schemas, `constants/` for fixed values, `config/` for settings, `utils/` for pure helpers, `lib/` for domain logic, and `libs/` for library integrations. Keep tests beside the owner in `__tests__/`. Put named definitions in their owner’s segment even with a single consumer. Use lint diagnostics for filename details.
 - Use explicit `package.json` exports backed by `index.ts` for each public capability. Use the package root for a coherent public API and add named subpaths when consumers need a distinct capability or runtime. Export public types with the capability they describe. Use the package’s internal alias for private modules and import other packages through their declared public entries.
-- The [workspace config](../vite.config.ts) shows which lint profiles are active. Logger is the reference implementation. Preserve UI’s shadcn import layout and limit its filename checks to `utils/` when enabling them. Preserve i18n’s generated and handwritten entry points and layout.
+- Logger is the reference implementation. The [folder-suffix profiles](../tools/vite-plus/folder-suffixes.lint.ts) limit UI’s filename checks to `utils/`. Preserve UI’s shadcn import layout and i18n’s generated and handwritten entry points.
 
 Keep app-specific work with its app owner. Ask the user where to place a credible cross-app or cross-repository capability when you can identify a second consumer or a standalone contract with a clear reuse case. State the evidence and proposed home. If that decision is likely to recur, offer a standing automatic-placement preference once.

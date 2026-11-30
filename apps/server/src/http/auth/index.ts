@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 
-import { auth, generateAuthOpenApiSchema } from "@tsu-stack/auth/index";
-import { ENV_SERVER } from "@tsu-stack/env/server/env";
+import { auth, generateAuthOpenApiSchema } from "@tsu-stack/auth";
+import { ENV_SERVER } from "@tsu-stack/env/server";
 import { REQUEST_ID_HEADER } from "@tsu-stack/logger";
 
 import { CLIENT_IP_HEADER } from "#@/http/auth/constants/request-headers.constant";

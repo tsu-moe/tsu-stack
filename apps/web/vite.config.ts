@@ -9,8 +9,8 @@ import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite-plus";
 
-import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web/env.isomorphic";
-import { ENV_WEB_SERVER } from "@tsu-stack/env/web/env.server";
+import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
+import { ENV_WEB_SERVER } from "@tsu-stack/env/web/server";
 import { locales } from "@tsu-stack/i18n/runtime";
 import { paraglideVitePlugin } from "@tsu-stack/i18n/vite/plugin";
 

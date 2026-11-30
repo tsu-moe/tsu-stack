@@ -1,7 +1,6 @@
-export { HEALTH_STATUS_LABELS } from "#@/health/constants";
+export { HEALTH_STATUSES, HEALTH_STATUS_LABELS } from "#@/health/constants/health-status.constant";
 export {
   BaseHealthSchema,
-  HEALTH_STATUSES,
   HealthCheckResultSchema,
   HealthChecksSchema,
   HealthLiveOutputSchema,
@@ -13,5 +12,5 @@ export {
   type HealthLiveOutput,
   type HealthReadyOutput,
   type HealthStatus
-} from "#@/health/types";
-export { formatHealthStatus } from "#@/health/utils";
+} from "#@/health/types/health.type";
+export { formatHealthStatus } from "#@/health/utils/health-status.util";

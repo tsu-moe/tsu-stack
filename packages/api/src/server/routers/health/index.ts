@@ -4,7 +4,7 @@ import { openapi } from "@orpc/openapi";
 import { z } from "zod";
 
 import { HealthChecksSchema, HealthLiveOutputSchema, HealthReadyOutputSchema } from "@tsu-stack/core/health";
-import { ENV_SERVER } from "@tsu-stack/env/server/env";
+import { ENV_SERVER } from "@tsu-stack/env/server";
 
 import { publicProcedure } from "#@/server/procedures/factory";
 import { checkReadiness } from "#@/server/routers/health/lib/check-readiness";

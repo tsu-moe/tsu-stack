@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 
-import { getAuthUserQueryOptions } from "@tsu-stack/auth/react/tanstack-start/queries";
+import { getAuthUserQueryOptions } from "@tsu-stack/auth/tanstack-start";
 import { clearIdentity, setIdentity } from "@tsu-stack/logger/client";
 
 export function LoggerProvider({ children }: { children: React.ReactNode }) {

@@ -1,7 +1,7 @@
 import { serve } from "@hono/node-server";
 
 import { migrateDatabase } from "@tsu-stack/db";
-import { ENV_SERVER } from "@tsu-stack/env/server/env";
+import { ENV_SERVER } from "@tsu-stack/env/server";
 import { createLogger, initLogger } from "@tsu-stack/logger/server";
 
 import { serverConfig } from "#@/config/server.config";

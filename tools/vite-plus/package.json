@@ -5,10 +5,14 @@
   "type": "module",
   "exports": {
     "./base-config.fmt": "./base-config.fmt.ts",
+    "./folder-suffixes.lint": "./folder-suffixes.lint.ts",
     "./tanstack-start-fsd.lint": "./tanstack-start-fsd.lint.ts"
   },
   "publishConfig": {
     "access": "public"
+  },
+  "dependencies": {
+    "@tsu-stack/enforce-folder-suffixes": "workspace:*"
   },
   "devDependencies": {
     "vite-plus": "catalog:"

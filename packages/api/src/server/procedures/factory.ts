@@ -1,7 +1,7 @@
 import { openapi } from "@orpc/openapi";
 import { ORPCError, os } from "@orpc/server";
 
-import { auth } from "@tsu-stack/auth/index";
+import { auth } from "@tsu-stack/auth";
 
 import { type OrpcContext } from "#@/server/context/types/orpc-context.type";
 

@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
 
 import { getBaseFormatOptions } from "@tsu-stack/vite-plus/base-config.fmt";
+import { folderSuffixLintOverrides } from "@tsu-stack/vite-plus/folder-suffixes.lint";
 import { tanstackStartFsdLint } from "@tsu-stack/vite-plus/tanstack-start-fsd.lint";
 
 const loggingImportRestriction = { group: ["evlog", "evlog/**"], message: "Use @tsu-stack/logger." };
@@ -96,7 +97,7 @@ export default defineConfig({
     plugins: ["eslint", "react", "react-perf", "jsx-a11y", "typescript", "import", "promise", "jest", "unicorn"],
     // #endregion
 
-    // #region App-specific lint overrides
+    // #region App and package lint overrides
     overrides: [
       {
         files: ["apps/web/src/**/*.ts", "apps/web/src/**/*.tsx"],
@@ -111,7 +112,7 @@ export default defineConfig({
               patterns: [
                 loggingImportRestriction,
                 {
-                  group: ["@tsu-stack/api/client/**", "@tsu-stack/auth/react/auth-client"],
+                  group: ["@tsu-stack/api/client/**", "@tsu-stack/auth/react"],
                   message: "Use the owning slice's API module."
                 }
               ]
@@ -119,32 +120,11 @@ export default defineConfig({
           ]
         }
       },
-      {
-        files: ["apps/server/**/*"],
-        rules: {
-          "enforce-folder-suffixes/filename": [
-            "error",
-            { root: fileURLToPath(new URL("./apps/server/", import.meta.url)) }
-          ]
-        }
-      },
-      {
-        files: ["packages/api/**/*"],
-        rules: {
-          "enforce-folder-suffixes/filename": [
-            "error",
-            { root: fileURLToPath(new URL("./packages/api/", import.meta.url)) }
-          ]
-        }
-      },
+      ...folderSuffixLintOverrides,
       {
         files: ["packages/logger/**/*"],
         rules: {
-          "eslint/no-restricted-imports": "off",
-          "enforce-folder-suffixes/filename": [
-            "error",
-            { root: fileURLToPath(new URL("./packages/logger/", import.meta.url)) }
-          ]
+          "eslint/no-restricted-imports": "off"
         }
       }
     ],
@@ -157,7 +137,12 @@ export default defineConfig({
         {
           packages: [
             fileURLToPath(new URL("./packages/api/", import.meta.url)),
-            fileURLToPath(new URL("./packages/logger/", import.meta.url))
+            fileURLToPath(new URL("./packages/auth/", import.meta.url)),
+            fileURLToPath(new URL("./packages/core/", import.meta.url)),
+            fileURLToPath(new URL("./packages/db/", import.meta.url)),
+            fileURLToPath(new URL("./packages/env/", import.meta.url)),
+            fileURLToPath(new URL("./packages/logger/", import.meta.url)),
+            fileURLToPath(new URL("./packages/seo/", import.meta.url))
           ]
         }
       ],

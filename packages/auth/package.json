@@ -6,8 +6,9 @@
     "#@/*": "./src/*.ts"
   },
   "exports": {
-    "./react/tanstack-start/hooks": "./src/react/tanstack-start/use-auth.hook.ts",
-    "./*": "./src/*.ts"
+    ".": "./src/index.ts",
+    "./react": "./src/react/index.ts",
+    "./tanstack-start": "./src/tanstack-start/index.ts"
   },
   "scripts": {
     "test:unit": "vp test"

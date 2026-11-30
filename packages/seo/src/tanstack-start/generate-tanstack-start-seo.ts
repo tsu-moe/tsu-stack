@@ -2,7 +2,7 @@ import {
   type GenerateTanStackStartSeoParams,
   type TanStackStartSeoHead,
   type TanStackStartSeoMetaTag
-} from "#@/tanstack-start/types";
+} from "#@/tanstack-start/types/seo.type";
 import {
   buildOpenGraphImageMeta,
   formatTanStackStartRobotsContent,
