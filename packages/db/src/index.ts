@@ -4,7 +4,7 @@ import { sql } from "drizzle-orm";
 import { type AnyD1Database, drizzle } from "drizzle-orm/d1";
 
 import { authRelations } from "#@/schema/auth.schema";
-import { relations } from "#@/schema/relations";
+import { relations } from "#@/schema/relations/db.relation";
 
 export * from "drizzle-orm/sql";
 

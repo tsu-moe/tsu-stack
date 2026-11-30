@@ -9,8 +9,8 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
 
-import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web/env.isomorphic";
-import { ENV_WEB_SERVER } from "@tsu-stack/env/web/env.server";
+import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
+import { ENV_WEB_SERVER } from "@tsu-stack/env/web/server";
 import { locales } from "@tsu-stack/i18n/runtime";
 import { paraglideVitePlugin } from "@tsu-stack/i18n/vite/plugin";
 
@@ -34,7 +34,6 @@ const ROUTES_TO_PRERENDER: FileRouteTypes["fullPaths"][] = [
 ];
 
 const PAGES_PRERENDER_CONFIG = [
-  // Also prerender the default locale without the locale prefix
   ...ROUTES_TO_PRERENDER.map((path) => {
     return {
       path: path.replace("{-$locale}/", ""),
@@ -53,10 +52,27 @@ const PAGES_PRERENDER_CONFIG = [
 ];
 
 export default defineConfig({
-  build: {
-    rolldownOptions: {
-      output: {
-        banner: '"use client";'
+  environments: {
+    client: {
+      build: {
+        rolldownOptions: {
+          output: {
+            banner: '"use client";'
+          }
+        }
+      }
+    },
+    ssr: {
+      optimizeDeps: {
+        /**
+         * Force React and its SSR entrypoints to be pre-bundled in the initial optimization pass.
+         * Without this, the Cloudflare SSR environment can load React from both Vite's
+         * dependency cache and the workspace package path, which creates separate hook
+         * dispatchers and results in an "Invalid hook call" in dev.
+         * Track this GitHub issue for updates:
+         * @see {@link https://github.com/TanStack/router/issues/7119}
+         */
+        include: ["react", "react-dom", "react-dom/server", "react/jsx-runtime", "react/jsx-dev-runtime"]
       }
     }
   },
@@ -73,36 +89,17 @@ export default defineConfig({
     }
   },
 
-  /**
-   * FIXME: This is needed for prerendering to work in Docker Compose builds
-   * @see {@link https://github.com/TanStack/router/issues/6275}
-   */
+  // Bind the prerender preview to IPv4 loopback in Docker. https://github.com/TanStack/router/issues/6275
   preview: {
     host: "127.0.0.1"
   },
   base: WEB_BASE_PATH,
-  // Restart the dev server when env files in this directory change
   envDir: resolve(import.meta.dirname, "../../packages/env"),
   resolve: {
     alias: {
       "@": resolve(import.meta.dirname, "./src")
     },
     tsconfigPaths: true
-  },
-  environments: {
-    ssr: {
-      optimizeDeps: {
-        /**
-         * Force React and its SSR entrypoints to be pre-bundled in the initial optimization pass.
-         * Without this, the Cloudflare SSR environment can load React from both Vite's
-         * dependency cache and the workspace package path, which creates separate hook
-         * dispatchers and results in an "Invalid hook call" in dev.
-         * Track this GitHub issue for updates:
-         * @see {@link https://github.com/TanStack/router/issues/7119}
-         */
-        include: ["react", "react-dom", "react-dom/server", "react/jsx-runtime", "react/jsx-dev-runtime"]
-      }
-    }
   },
   define: {
     __BUILD_NODE_ENV__: JSON.stringify(ENV_WEB_SERVER.NODE_ENV),

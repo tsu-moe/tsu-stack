@@ -8,6 +8,7 @@ export type SidebarNavItem = {
 };
 
 export type SidebarNavGroup = {
+  id: string;
   label: string;
   items: SidebarNavItem[];
 };

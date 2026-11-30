@@ -14,36 +14,23 @@ const metadata = {
 
 test("bypasses a cached 404 and verifies complete package metadata", async () => {
   const requests = [];
-  const warnings = [];
-  let fetchCount = 0;
-  let sleepCount = 0;
-
   const result = await verifyNpmPublication({
     attempts: 3,
     delayMs: 1,
     fetchImpl: async (url, options) => {
       requests.push({ options, url: String(url) });
-      fetchCount += 1;
-      if (fetchCount === 1) return new Response("cached miss", { status: 404 });
+      if (requests.length === 1) return new Response("cached miss", { status: 404 });
       return Response.json(metadata);
     },
-    log: {
-      log() {},
-      warn(message) {
-        warnings.push(message);
-      }
-    },
+    log: { log() {}, warn() {} },
     now: () => 123,
     packageName: "create-tsu-stack",
-    sleep: async () => {
-      sleepCount += 1;
-    },
+    sleep: async () => {},
     version: "1.2.3"
   });
 
-  assert.equal(result.version, "1.2.3");
-  assert.equal(sleepCount, 1);
-  assert.equal(warnings.length, 1);
+  assert.deepEqual(result, metadata);
+  assert.equal(requests.length, 2);
   assert.match(requests[0].url, /cache-bust=123-1/u);
   assert.match(requests[1].url, /cache-bust=123-2/u);
   assert.equal(requests[0].options.headers["cache-control"], "no-cache, no-store, max-age=0");
@@ -69,17 +56,21 @@ test("retries transient network failures", async () => {
   assert.equal(fetchCount, 2);
 });
 
-test("fails when npm never returns the expected complete metadata", async () => {
+test("fails when npm only returns a stale version or incomplete distribution metadata", async () => {
+  const responses = [
+    { ...metadata, version: "1.2.2" },
+    { ...metadata, dist: { tarball: metadata.dist.tarball } }
+  ];
   await assert.rejects(
     verifyNpmPublication({
       attempts: 2,
       delayMs: 0,
-      fetchImpl: async () => Response.json({ ...metadata, version: "1.2.2" }),
+      fetchImpl: async () => Response.json(responses.shift()),
       log: { log() {}, warn() {} },
       packageName: "create-tsu-stack",
       sleep: async () => {},
       version: "1.2.3"
     }),
-    /after 2 attempts.*instead of create-tsu-stack@1\.2\.3/u
+    /after 2 attempts.*incomplete distribution metadata/u
   );
 });

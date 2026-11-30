@@ -4,7 +4,7 @@ import { m } from "@tsu-stack/i18n/messages";
 
 import { generateAppSeo } from "@/shared/lib/seo";
 
-import { CreateAnAccountForm } from "@/features/auth";
+import { CreateAnAccountPage } from "@/pages/create-an-account";
 
 import { appConfig } from "@/config/app.config";
 
@@ -27,5 +27,5 @@ export const Route = createFileRoute("/{-$locale}/(centered-layout)/(guest)/crea
 
 function RouteComponent() {
   const { redirectTo } = Route.useRouteContext();
-  return <CreateAnAccountForm redirectTo={redirectTo} />;
+  return <CreateAnAccountPage redirectTo={redirectTo} />;
 }

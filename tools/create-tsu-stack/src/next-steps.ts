@@ -15,7 +15,7 @@ export function buildNextSteps(input: NextStepsInput, platform = process.platfor
       : "cp packages/env/.env.example packages/env/.env";
   const commands = [
     ...(input.projectDirectory === "." ? [] : [changeDirectoryCommand(input.projectDirectory, platform)]),
-    ...(!input.install ? ["vp install"] : []),
+    ...(!input.install ? ["vp install", "# Commit pnpm-lock.yaml before the first CI run."] : []),
     ...(input.setup === "none"
       ? input.variant === "cloudflare-d1"
         ? [createEnv, "vp run db:migrate:local"]

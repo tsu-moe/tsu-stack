@@ -41,10 +41,6 @@ export type LocalizedRouteInfo = {
   path: StripLocalePrefix<AnyRoute["to"]>;
 };
 
-/**
- * Extracts all routes from the TanStack Router route tree
- * @returns Array of routes with their IDs and non-localized paths
- */
 function getRouteTreePaths(routeTree: AnyRoute): Array<BaseRouteInfo> {
   const routes: Array<BaseRouteInfo> = [];
 
@@ -53,13 +49,11 @@ function getRouteTreePaths(routeTree: AnyRoute): Array<BaseRouteInfo> {
       return;
     }
 
-    // Skip root route
     if (route.id === "__root__") {
       processChildren(route, "");
       return;
     }
 
-    // Add route with its full path
     const fullPath = route.fullPath ?? parentPath + (route.path ?? "");
     routes.push({
       // Type assertion safe: we checked route.id exists at function start
@@ -124,15 +118,12 @@ export function getRouteTreePathsLocalized(routeTree: AnyRoute): Array<Localized
       continue;
     }
 
-    // Generate a route for each locale
     for (const locale of locales) {
       let localizedPath: string;
 
       if (locale === baseLocale) {
-        // Remove {-$locale} for base locale: {-$locale}/path → /path
         localizedPath = route.path.replace("{-$locale}", "");
       } else {
-        // Replace {-$locale} with locale: {-$locale}/path → de/path
         localizedPath = route.path.replace("{-$locale}", locale);
       }
 

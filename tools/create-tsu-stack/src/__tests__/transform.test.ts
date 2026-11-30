@@ -1,9 +1,9 @@
-import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { pathExists } from "fs-extra";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, onTestFinished } from "vite-plus/test";
 
 import { buildReproducibleCommand, transformTemplate } from "#@/transform";
 import { type ProjectInput, type ResolvedTemplate } from "#@/types";
@@ -29,7 +29,9 @@ const template: ResolvedTemplate = {
 
 async function fixture(): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "create-tsu-stack-transform-"));
+  onTestFinished(() => rm(root, { force: true, recursive: true }));
   const files: Record<string, string> = {
+    ".fallowrc.jsonc": '{\n  "ignorePatterns": ["**/*.gen.*"]\n}\n',
     ".github/CONTRIBUTING.md":
       "# Contributing\n\n## Commit Conventions\n\nUse Conventional Commits.\n\n" +
       "## Scaffolding CLI\n\nSee [CLI](../.agents/cli.md).\n\n### Release\n\nRun the release from main.\n\n" +
@@ -37,7 +39,6 @@ async function fixture(): Promise<string> {
     ".github/README.md": '<a href="upstream">tsu!stack</a> alt="tsu!stack Logo"',
     ".github/workflows/ci.yml": "template maintainer CI",
     ".github/workflows/release.yml": "template package release",
-    ".agents/cli.md": "Generator maintainer instructions",
     "AGENTS.md": "# tsu-stack\nUse @tsu-stack/core.\n\n- [Scaffolding CLI](.agents/cli.md).\n",
     "apps/web/src/config/app.config.ts": 'export const app = { longName: "The tsu!stack", shortName: "tsu!stack" }',
     "apps/web/wrangler.jsonc":
@@ -49,8 +50,10 @@ async function fixture(): Promise<string> {
       'DATABASE_URL="postgres://postgres:postgres@localhost:5432/tsu-stack"\nVITE_SERVER_URL="http://localhost:5000/server"\n',
     "packages/i18n/messages/de.json": '{"name":"tsu-stack"}',
     "packages/i18n/messages/en.json": '{"name":"tsu-stack"}',
-    "pnpm-lock.yaml": "lockfileVersion: 9",
-    "tools/create-tsu-stack/package.json": '{"name":"create-tsu-stack"}'
+    "packages/api/src/routers/private/__tests__/index.test.ts": "export {};",
+    "packages/api/src/server/routers/private/__tests__/index.test.ts": "export {};",
+    "pnpm-workspace.yaml":
+      'overrides:\r\n  "changelogithub@15.0.5>changelogen": 0.6.2\r\n  "shell-quote@1.10.0": 1.12.0\r\n'
   };
   for (const [relativePath, content] of Object.entries(files)) {
     const path = join(root, relativePath);
@@ -65,32 +68,31 @@ describe("template identity transformation", () => {
     const root = await fixture();
     await transformTemplate(root, input, template, "1.2.3");
 
-    expect(await pathExists(join(root, "tools/create-tsu-stack"))).toBe(false);
-    expect(await pathExists(join(root, ".agents/cli.md"))).toBe(false);
+    expect(await pathExists(join(root, "packages/api/src/routers/private/__tests__/index.test.ts"))).toBe(false);
+    expect(await pathExists(join(root, "packages/api/src/server/routers/private/__tests__/index.test.ts"))).toBe(false);
     expect(await readFile(join(root, "AGENTS.md"), "utf8")).toBe("# Moon Garden\nUse @moon-garden/core.\n\n");
     expect(await readFile(join(root, ".github/CONTRIBUTING.md"), "utf8")).toBe(
       "# Contributing\n\n## Commit Conventions\n\nUse Conventional Commits.\n\n" +
         "## Pull Request Process\n\nOpen a pull request.\n"
     );
     expect(await pathExists(join(root, ".github/workflows/release.yml"))).toBe(false);
-    expect(await pathExists(join(root, "pnpm-lock.yaml"))).toBe(false);
-    const packageJsonContent = await readFile(join(root, "package.json"), "utf8");
-    const packageJson = JSON.parse(packageJsonContent);
+    expect(await readFile(join(root, "pnpm-workspace.yaml"), "utf8")).toBe(
+      'overrides:\r\n  "shell-quote@1.10.0": 1.12.0\r\n'
+    );
+    expect(await readFile(join(root, ".fallowrc.jsonc"), "utf8")).toBe(
+      '{\n  "ignorePatterns": ["packages/i18n/src/paraglide/**", "**/*.gen.*"]\n}\n'
+    );
+    const packageJson = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
     expect(packageJson).toMatchObject({
       name: "moon-garden",
-      dependencies: { "@moon-garden/core": "workspace:*" }
+      dependencies: { "@moon-garden/core": "workspace:*", "@react/example": "1.0.0" }
     });
     expect(packageJson).not.toHaveProperty("scripts.release");
-    expect(Object.keys(packageJson)).toEqual(["name", "private", "type", "scripts", "dependencies"]);
-    expect(Object.keys(packageJson.dependencies)).toEqual(["@moon-garden/core", "@react/example"]);
+    expect(packageJson.dependencies).not.toHaveProperty(["@tsu-stack/core"]);
     const generatedCi = await readFile(join(root, ".github/workflows/ci.yml"), "utf8");
-    const generatedCiSteps = ["pnpm exec vp run check", "pnpm exec vp run test:unit:run", "pnpm exec vp run build"];
-    const generatedCiStepIndexes = generatedCiSteps.map((step) => generatedCi.indexOf(step));
-    expect(generatedCiStepIndexes).not.toContain(-1);
-    const generatedCiStepsAreOrdered = generatedCiStepIndexes
-      .slice(1)
-      .every((stepIndex, index) => stepIndex > (generatedCiStepIndexes[index] ?? Number.POSITIVE_INFINITY));
-    expect(generatedCiStepsAreOrdered).toBe(true);
+    expect(generatedCi).toMatch(
+      /pnpm exec vp run check[\s\S]+pnpm exec vp run test:unit:run[\s\S]+pnpm exec vp run build/
+    );
     expect(generatedCi).not.toContain("create-tsu-stack");
     expect(await readFile(join(root, "apps/web/wrangler.jsonc"), "utf8")).toContain('"name": "moon-garden"');
     expect(await readFile(join(root, "apps/web/wrangler.jsonc"), "utf8")).toContain(

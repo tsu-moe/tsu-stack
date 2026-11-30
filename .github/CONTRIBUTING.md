@@ -15,7 +15,7 @@ Changes to `tools/create-tsu-stack` must preserve prompt/flag parity, immutable 
 ```bash
 cd tools/create-tsu-stack
 vp check --fix
-vp test
+vp run test:unit
 vp run pack:check
 ```
 
@@ -35,6 +35,8 @@ Maintainers release the package from a clean, current `main` with `vp run releas
 The starter smoke checks that the entry page serves HTML. If your app starts on a different route, set `PLAYWRIGHT_ENTRY_PATH` to a path relative to the web base URL, such as `welcome`. Use role-based locators for tests you add for your app's workflows.
 
 ## Pull Request Process
+
+Run `vp run check` from the workspace root before opening a pull request. The command includes the Fallow dead-code and duplication scan used by CI.
 
 Open a pull request with a summary of the change and how you verified it. Link any related issue so reviewers can follow the discussion.
 

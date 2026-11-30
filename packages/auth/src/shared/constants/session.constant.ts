@@ -1,0 +1,1 @@
+export const SESSION_COOKIE_CACHE_SECONDS = 5 * 60;

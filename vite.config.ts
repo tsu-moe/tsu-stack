@@ -1,26 +1,23 @@
+import { fileURLToPath } from "node:url";
+
 import { defineConfig } from "vite-plus";
 
 import { getBaseFormatOptions } from "@tsu-stack/vite-plus/base-config.fmt";
+import { folderSuffixLintOverrides } from "@tsu-stack/vite-plus/folder-suffixes.lint";
+import { reactDoctorLintOverrides } from "@tsu-stack/vite-plus/react-doctor.lint";
 import { tanstackStartFsdLint } from "@tsu-stack/vite-plus/tanstack-start-fsd.lint";
 
 const loggingImportRestriction = { group: ["evlog", "evlog/**"], message: "Use @tsu-stack/logger." };
 
-/**
- * Defines top-level Vite+ configurations for the different tools in its ecosystem.
- * @see {@link https://viteplus.dev/config}
- */
 export default defineConfig({
-  // Commit hooks - https://viteplus.dev/guide/commit-hooks
   staged: {
     "*": "vp run fix"
   },
 
-  // Vitest - https://vitest.dev/config
   test: {
     include: ["{apps,packages,tools}/*/src/**/__tests__/*.test.ts"]
   },
 
-  // Oxfmt - https://oxc.rs/docs/guide/usage/formatter/config.html
   fmt: {
     ...getBaseFormatOptions(),
     overrides: [
@@ -33,6 +30,8 @@ export default defineConfig({
       }
     ],
     ignorePatterns: [
+      // Preserve upstream rule numbers in the Unslop skill.
+      ".agents/skills/unslop/SKILL.md",
       "pnpm-lock.yaml",
       "package-lock.json",
       "yarn.lock",
@@ -53,9 +52,7 @@ export default defineConfig({
     ]
   },
 
-  // Oxlint - https://oxc.rs/docs/guide/usage/linter/config
   lint: {
-    // #region Shared lint config
     env: {
       browser: true,
       builtin: true,
@@ -74,11 +71,11 @@ export default defineConfig({
     ],
     jsPlugins: [
       { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
+      { name: "architecture", specifier: "./tools/eslint-plugin-architecture/src/index.ts" },
+      { name: "enforce-folder-suffixes", specifier: "./tools/enforce-folder-suffixes/src/index.ts" },
       { name: "react-hooks-js", specifier: "eslint-plugin-react-hooks" },
-      /**
-       * FIXME: Plugins with "/" in name have to be aliased for now
-       * @see {@link https://github.com/oxc-project/oxc/issues/14557}
-       */
+      { name: "react-doctor", specifier: "oxlint-plugin-react-doctor" },
+      // Oxlint needs aliases for these scoped plugins. https://github.com/oxc-project/oxc/issues/14557
       {
         name: "eslint-tanstack-router",
         specifier: "@tanstack/eslint-plugin-router"
@@ -90,9 +87,6 @@ export default defineConfig({
     ],
     options: { typeAware: true, typeCheck: true },
     plugins: ["eslint", "react", "react-perf", "jsx-a11y", "typescript", "import", "promise", "jest", "unicorn"],
-    // #endregion
-
-    // #region App-specific lint overrides
     overrides: [
       {
         files: ["apps/web/src/**/*.ts", "apps/web/src/**/*.tsx"],
@@ -107,7 +101,7 @@ export default defineConfig({
               patterns: [
                 loggingImportRestriction,
                 {
-                  group: ["@tsu-stack/api/client/**", "@tsu-stack/auth/react/auth-client"],
+                  group: ["@tsu-stack/api/client/**", "@tsu-stack/auth/react"],
                   message: "Use the owning slice's API module."
                 }
               ]
@@ -115,15 +109,30 @@ export default defineConfig({
           ]
         }
       },
+      ...folderSuffixLintOverrides,
+      ...reactDoctorLintOverrides,
       {
         files: ["packages/logger/**/*"],
-        rules: { "eslint/no-restricted-imports": "off" }
+        rules: {
+          "eslint/no-restricted-imports": "off"
+        }
       }
     ],
-    // #endregion
-
-    // #region Shared lint rules
     rules: {
+      "architecture/package-public-api": [
+        "error",
+        {
+          packages: [
+            fileURLToPath(new URL("./packages/api/", import.meta.url)),
+            fileURLToPath(new URL("./packages/auth/", import.meta.url)),
+            fileURLToPath(new URL("./packages/core/", import.meta.url)),
+            fileURLToPath(new URL("./packages/db/", import.meta.url)),
+            fileURLToPath(new URL("./packages/env/", import.meta.url)),
+            fileURLToPath(new URL("./packages/logger/", import.meta.url)),
+            fileURLToPath(new URL("./packages/seo/", import.meta.url))
+          ]
+        }
+      ],
       // Rules from the original `vp create` default ruleset
       "vite-plus/prefer-vite-plus-imports": "error",
       // Tanstack Router rules, ref: https://tanstack.com/router/latest/docs/eslint/eslint-plugin-router
@@ -171,7 +180,6 @@ export default defineConfig({
       "react-hooks-js/syntax": "off",
       "react-hooks-js/todo": "off",
 
-      // You can add more rules from: https://oxc.rs/docs/guide/usage/linter/rules.html?sort=fix&dir=asc&has_fix=true
       "eslint/arrow-body-style": ["error", "as-needed", { requireReturnForObjectLiteral: true }],
       "eslint/no-restricted-imports": ["error", { patterns: [loggingImportRestriction] }],
       "typescript/ban-ts-comment": "error",
@@ -221,6 +229,5 @@ export default defineConfig({
       "jest/valid-title": "error",
       "eslint/yoda": "warn"
     }
-    // #endregion
   }
 });

@@ -17,7 +17,7 @@ Use the canonical `https://github.com/tsu-moe/tsu-stack.git`. A comparison reque
 
 ## Integrate by ownership
 
-Review `git log --oneline <base>..<target>`, `git diff --stat <base> <target>`, and `git diff --name-status -M <base> <target>`. Preserve features, routes, product copy, branding, auth providers and access rules, data, applied migration history, deployment identity, and useful project guidance. Reconcile compatible dependencies, scripts, config, and lockfiles together. Apply upstream framework, runtime, and tooling fixes at the local project’s current paths.
+Review `git log --oneline <base>..<target>`, `git diff --stat <base> <target>`, and `git diff --name-status -M <base> <target>`. Preserve features, routes, product copy, branding, auth providers and access rules, data, applied migration history, deployment identity, and useful project guidance. Reconcile compatible dependencies, scripts, config, and lockfiles together. Apply upstream framework, runtime, and tooling fixes at the local project’s current paths. Follow the target project's code comment policy when editing source. See the [tsu-stack policy](../../comments.md) for the template default.
 
 Use a reviewable normal merge when a true merge base exists. For unrelated histories, adapt only reviewed upstream changes. Avoid blanket copies/deletion, hard resets, unrelated-history merges, and automatic ours/theirs resolutions. Honor generated-project exclusions for generator sources, CLI guidance, release workflow, and maintainer CI. Keep immutable creation provenance intact.
 

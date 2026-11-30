@@ -1,7 +1,7 @@
 import handler from "@tanstack/react-start/server-entry";
 
-import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web/env.isomorphic";
-import { ENV_WEB_SERVER } from "@tsu-stack/env/web/env.server";
+import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
+import { ENV_WEB_SERVER } from "@tsu-stack/env/web/server";
 import { paraglideMiddleware } from "@tsu-stack/i18n/server";
 import { LOG_SERVICES, REQUEST_LOG_SAMPLING, initLogger } from "@tsu-stack/logger/server";
 

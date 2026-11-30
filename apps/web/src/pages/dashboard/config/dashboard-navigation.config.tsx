@@ -22,6 +22,7 @@ import { type SidebarNavGroup, type SidebarNavItem } from "@/pages/dashboard/typ
 export function getDashboardNavigation() {
   const navGroups: SidebarNavGroup[] = [
     {
+      id: "platform",
       label: m.dashboard_nav__platform(),
       items: [
         {
@@ -47,6 +48,7 @@ export function getDashboardNavigation() {
       ]
     },
     {
+      id: "store",
       label: m.dashboard_nav__store(),
       items: [
         {
@@ -72,6 +74,7 @@ export function getDashboardNavigation() {
       ]
     },
     {
+      id: "developer",
       label: m.dashboard_nav__developer(),
       items: [
         {
@@ -92,6 +95,7 @@ export function getDashboardNavigation() {
       ]
     },
     {
+      id: "data",
       label: m.dashboard_nav__data(),
       items: [
         {

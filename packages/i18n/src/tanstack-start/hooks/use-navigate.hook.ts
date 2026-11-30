@@ -22,7 +22,6 @@ export function useNavigate<TDefaultFrom extends string = string>(_defaultOpts?:
   return ((args: NavigateProps): Promise<void> => {
     const { to, params, ...rest } = args;
 
-    // Strip any existing locale prefix to avoid duplication
     const cleanTo = stripLocalePrefix(to as string);
     const localizedTo = `/${LOCALE_ROUTE_PREFIX}${cleanTo}` as NavigateOptions["to"];
 
