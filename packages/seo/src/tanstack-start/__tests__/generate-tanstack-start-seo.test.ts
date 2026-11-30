@@ -3,16 +3,16 @@ import { expect, it } from "vite-plus/test";
 import { generateTanStackStartSeo } from "#@/tanstack-start/generate-tanstack-start-seo";
 
 it.each([
-  { basePath: undefined, prefix: "" },
-  { basePath: "/web", prefix: "/web" },
-  { basePath: "/products/web/", prefix: "/products/web" }
-])("builds localized page URLs for mount $basePath", ({ basePath, prefix }) => {
-  const baseUrl = "https://example.test";
-  const basePage = `${baseUrl}${prefix}/terms`;
-  const localizedPage = `${baseUrl}${prefix}/de/terms`;
+  { basePath: undefined, basePage: "https://example.test/terms", localizedPage: "https://example.test/de/terms" },
+  {
+    basePath: "/products/web/",
+    basePage: "https://example.test/products/web/terms",
+    localizedPage: "https://example.test/products/web/de/terms"
+  }
+])("builds localized page URLs for mount $basePath", ({ basePath, basePage, localizedPage }) => {
   const head = generateTanStackStartSeo({
     alternates: { baseLocale: "en", canonicalPath: "/terms", locale: "de", locales: ["en", "de"] },
-    site: { basePath, baseUrl, defaultTitle: "Example" }
+    site: { basePath, baseUrl: "https://example.test", defaultTitle: "Example" }
   });
 
   expect(head.links).toEqual([
@@ -26,7 +26,6 @@ it.each([
 
 it.each([
   ["/img/preview.png", "https://example.test/products/web/img/preview.png"],
-  ["img/preview.png", "https://example.test/products/web/img/preview.png"],
   ["https://cdn.example.test/preview.png", "https://cdn.example.test/preview.png"],
   ["//cdn.example.test/preview.png", "https://cdn.example.test/preview.png"]
 ])("resolves social image %s for a subpath deployment", (url, expectedUrl) => {

@@ -27,19 +27,22 @@ type ThemeSwitcherProps = Pick<
   "className" | "disabled" | "radius" | "ref" | "size" | "variant"
 >;
 
+function switchThemeWithTransitionsSuppressed(updateTheme: () => void) {
+  const root = document.documentElement;
+  root.setAttribute("data-theme-switching", "");
+  try {
+    flushSync(updateTheme);
+    // Commit the new styles while motion is suppressed so restoring it cannot start a transition.
+    void root.offsetWidth;
+  } finally {
+    root.removeAttribute("data-theme-switching");
+  }
+}
+
 export function ThemeSwitcher({ variant = "ghost", size = "icon", disabled, ...props }: ThemeSwitcherProps) {
   const { resolvedTheme, setTheme } = useTheme();
-  const toggleTheme = () => {
-    const root = document.documentElement;
-    root.setAttribute("data-theme-switching", "");
-    try {
-      flushSync(() => setTheme(resolvedTheme === "light" ? "dark" : "light"));
-      // Commit the new styles while motion is suppressed so restoring it cannot start a transition.
-      void root.offsetWidth;
-    } finally {
-      root.removeAttribute("data-theme-switching");
-    }
-  };
+  const toggleTheme = () =>
+    switchThemeWithTransitionsSuppressed(() => setTheme(resolvedTheme === "light" ? "dark" : "light"));
   const shortcut = "D";
   const label = m.ui__toggle_theme();
 

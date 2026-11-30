@@ -29,55 +29,58 @@
   <a href="https://tsu-stack.tsu-moe.workers.dev" target="_blank">Merged Web + Server (Cloudflare Workers)</a> | <a href="https://github.com/tsu-moe/tsu-stack/tree/variant/merged-cloudflare" target="_blank">see branch</a>
 </p>
 
-## Table of Contents
+## Table of contents
 
-- [Getting Started](#getting-started)
+- [Getting started](#getting-started)
   - [Prerequisites](#prerequisites)
   - [Setup](#setup)
-  - [Keeping Template Changes](#keeping-template-changes)
-  - [Running PostgreSQL Variants with Docker Locally](#running-postgresql-variants-with-docker-locally)
-  - [Database Migrations](#database-migrations)
-- [Tech Stack](#tech-stack)
+  - [Keeping template changes](#keeping-template-changes)
+  - [Run PostgreSQL locally](#run-postgresql-locally)
+  - [Database migrations](#database-migrations)
+- [Tech stack](#tech-stack)
 - [Deployment](#deployment)
   - [Coolify](#coolify)
   - [Cloudflare Workers](#cloudflare-workers)
   - [Dokploy](#dokploy)
-  - [Deploying to Other Platforms](#deploying-to-other-platforms)
-- [Environment Variables](#environment-variables)
-- [Merged Application Architecture](#merged-application-architecture)
-  - [Resource Usage](#resource-usage)
-- [Issue Watchlist](#issue-watchlist)
-  - [Pitfalls](#pitfalls)
+  - [Deploying to other platforms](#deploying-to-other-platforms)
+- [Environment variables](#environment-variables)
+- [Merged application architecture](#merged-application-architecture)
+  - [Resource usage](#resource-usage)
 - [Contributing](#contributing)
 - [Acknowledgements](#acknowledgements)
 - [License](#license)
 
-## Getting Started
+## Getting started
 
 ### Prerequisites
 
-- **Node.js** — use the version pinned in [`.node-version`](../.node-version). Vite+ resolves the same version in the Docker build, and CI reads the same file.
-- **Vite Plus (vp)**
-  - install via `curl -fsSL https://vite.plus | bash` (macOS/Linux) or `irm https://vite.plus/ps1 | iex` (Windows)
-- **pnpm** ≥ 12
-  - install via `vp install -g pnpm`
-- **Docker** for guided local PostgreSQL setup and Compose deployments.
+- Use the Node.js version pinned in [`.node-version`](../.node-version). Vite+ uses the same pin in Docker, and CI reads the same file.
+- Install Vite+ with `curl -fsSL https://vite.plus | bash` on macOS or Linux. On Windows, run `irm https://vite.plus/ps1 | iex`.
+- Install pnpm 12 or newer with `vp install -g pnpm`.
+- Use Docker for local PostgreSQL and Compose deployments.
 
 ### Setup
 
-Use the dedicated [CLI Tool](https://github.com/tsu-moe/tsu-stack/tree/main/tools/create-tsu-stack) and answer the setup wizard questions:
+Create your project with the [project generator](https://github.com/tsu-moe/tsu-stack/tree/main/tools/create-tsu-stack).
 
 ```bash
-npm create tsu-stack@latest my-app
+npm create tsu-stack@latest my-app -- --variant merged
+```
+
+After guided local setup, start the app from your project directory.
+
+```bash
 cd my-app
 vp run dev
 ```
 
-### Keeping Template Changes
+If you skip guided local setup, use the commands the CLI prints to prepare your environment and database.
 
-Projects created from this template include the `sync-template` agent skill. Ask your coding agent to use `$sync-template` when you want to compare or integrate updates from the matching tsu-stack branch. The generated `.tsu-stack.jsonc` file records the exact source commit used at creation time.
+### Keeping template changes
 
-### Running PostgreSQL Variants with Docker Locally
+Generated projects include the `sync-template` skill. Use `$sync-template` with your coding agent to compare or apply updates from the matching tsu-stack branch. Check `.tsu-stack.jsonc` for the commit used to create the project.
+
+### Run PostgreSQL locally
 
 As an alternative to `vp run dev`, you can run the full stack inside Docker using the local compose file:
 
@@ -87,31 +90,35 @@ vp run docker:up
 vp run docker:up:build # OR: force a rebuild when you make changes to the code
 ```
 
-### Database Migrations
+### Database migrations
 
 Run `vp run db:migrate` against PostgreSQL. The migration uses the effective `DATABASE_URL` read by `packages/db/drizzle.config.ts`. Verify the database target before applying migrations.
 
-## Tech Stack
+## Tech stack
 
-Here is a non-exhaustive list of the main technologies used in this project, along with their purposes and possible alternatives they replace:
-
-| Technology                                        | Purpose                                                                                                                                              | Replaces/Similar Alternatives                                                      |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| [**pnpm**](https://pnpm.io/)                      | Fast, disk-efficient package manager for Node.js with package catalogs for monorepo dependecy deduplication.                                         | npm, yarn                                                                          |
-| [**Vite Plus (Vite+)**](https://viteplus.dev/)    | Unified toolchain for development, testing, and building the monorepo.                                                                               | Turborepo, Nx, Vitest, Prettier, ESLint, husky, lint-staged, lefthook, tsdown, tsc |
-| [**TanStack Start**](https://tanstack.com/router) | Modern full-stack React framework with support for SPA, SSR, ISR, and integrated with TanStack Query. This template uses Nitro for Node deployments. | Next.js, Remix, React Router                                                       |
-| [**Paraglide.js**](https://paraglide.dev/)        | Compiled internationalization (i18n) library for managing translations.                                                                              | i18next, next-intl                                                                 |
-| [**Hono**](https://hono.dev/)                     | Lightweight web server framework built on web standards and is WinterCG-compliant for cross-platform portability.                                    | Express.js, Fastify, Elysia.js                                                     |
-| [**oRPC**](https://orpc.dev/)                     | RPC framework to define API routes and generate OpenAPI specs and documentation with [Scalar](https://scalar.com/).                                  | tRPC                                                                               |
-| [**Drizzle ORM**](https://orm.drizzle.team/)      | Type-safe and lightweight ORM for database interactions.                                                                                             | Prisma, TypeORM                                                                    |
-| [**PostgreSQL**](https://www.postgresql.org/)     | Stable open-source relational database.                                                                                                              | MySQL, MariaDB                                                                     |
-| [**Better Auth**](https://better-auth.com/)       | Self-hosted authentication framework with support for all major OAuth providers.                                                                     | Auth.js                                                                            |
-| [**Docker**](https://www.docker.com/)             | Containerization for local development and deployment.                                                                                               | Podman                                                                             |
-| [**shadcn/ui**](https://ui.shadcn.com/)           | Accessible and customizable React component library.                                                                                                 | Chakra UI, Material UI, Mantine UI                                                 |
+| Technology                                    | Role in the project                                                                                                                                | Alternatives and related tools                                                     |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| [pnpm](https://pnpm.io/)                      | Manages workspace packages and shares dependency versions through catalogs.                                                                        | npm, Yarn                                                                          |
+| [Vite+](https://viteplus.dev/)                | Runs development, builds, tests, formatting, linting, and Git hooks.                                                                               | Turborepo, Nx, Vitest, Prettier, ESLint, husky, lint-staged, lefthook, tsdown, tsc |
+| [TanStack Start](https://tanstack.com/router) | React framework with support for single-page apps, server rendering, incremental static regeneration, and TanStack Query. This variant uses Nitro. | Next.js, Remix, React Router                                                       |
+| [Paraglide.js](https://paraglide.dev/)        | Compiles translations for the web app.                                                                                                             | i18next, next-intl                                                                 |
+| [Hono](https://hono.dev/)                     | Routes API requests on Node.js and Cloudflare Workers using web-standard APIs.                                                                     | Express.js, Fastify, Elysia.js                                                     |
+| [oRPC](https://orpc.dev/)                     | Defines typed API procedures and generates OpenAPI specs. [Scalar](https://scalar.com/) displays the API reference.                                | tRPC                                                                               |
+| [Drizzle ORM](https://orm.drizzle.team/)      | Defines the database schema and provides typed queries.                                                                                            | Prisma, TypeORM                                                                    |
+| [PostgreSQL](https://www.postgresql.org/)     | Stores relational data in the PostgreSQL variants.                                                                                                 | MySQL, MariaDB                                                                     |
+| [Better Auth](https://better-auth.com/)       | Handles self-hosted authentication and OAuth providers.                                                                                            | Auth.js                                                                            |
+| [Docker](https://www.docker.com/)             | Runs containers for local development and deployment.                                                                                              | Podman                                                                             |
+| [shadcn/ui](https://ui.shadcn.com/)           | Provides accessible React components that you can customize.                                                                                       | Chakra UI, Material UI, Mantine UI                                                 |
 
 ## Deployment
 
 This template mounts the Hono API inside the TanStack Start application. Deploy one web service on port `3000`; the API is available at the subpath configured by `VITE_SERVER_URL`, which defaults to `/server`.
+
+Prefer one public origin so the web app receives the auth cookie during server rendering. Set both public URLs with their base paths and preserve those paths in the proxy. For separate origins, configure Better Auth cookies, trusted origins, CORS, and `OPTIONS` forwarding. Test sign-in and OAuth in Safari. See [WebKit's tracking prevention guide](https://webkit.org/tracking-prevention/).
+
+For apps under a subpath, serve `/robots.txt` at the domain root. To advertise one sitemap index for multiple apps, publish it at the root and reference it in `__root.tsx`. See [Google's robots.txt guide](https://developers.google.com/search/docs/crawling-indexing/robots/intro).
+
+If you add a nonce-based content security policy (CSP), verify hydration with the policy sent as a response header. See the TanStack issues on [duplicate hydration scripts](https://github.com/TanStack/router/issues/8550) and [nonce timing](https://github.com/TanStack/router/issues/8789).
 
 ### Coolify
 
@@ -138,14 +145,16 @@ Set `VITE_SERVER_URL` and `VITE_WEB_URL` as **Build Time Arguments** and runtime
 
 The Docker build uses the checked-in `packages/env/.env.example` for validation and prerendering. Rebuild when the public URLs change. If you add a build step that requires sensitive input, use a [BuildKit secret mount](https://docs.docker.com/build/building/secrets/) for that step.
 
-### Deploying to Other Platforms
+### Deploying to other platforms
 
 TanStack Start uses [Nitro](https://nitro.build) as its server engine. Choose a Node-compatible Nitro deployment target that supports this template's PostgreSQL connection and Node APIs.
 
 > [!CAUTION]
 > Changing only the Nitro preset does not make the full stack edge-compatible. Database connections, environment bindings, and runtime-specific APIs must also match the target.
 
-## Environment Variables
+Set `BETTER_AUTH_TRUSTED_IP_HEADER` only when the ingress overwrites that header with one verified IP and clients cannot reach the app directly.
+
+## Environment variables
 
 The merged TanStack Start and Hono application uses these environment variables:
 
@@ -160,43 +169,25 @@ The merged TanStack Start and Hono application uses these environment variables:
 | `VITE_IMGPROXY_URL`             | ❌       | -             | URL for image optimization. You'll need to deploy your own [imgproxy](https://hub.docker.com/r/darthsim/imgproxy/) container first. |
 | `VITE_IMGPROXY_SIGNATURE`       | ❌       | `_`           | imgproxy signature path segment. Use `insecure` or a precomputed signature if your imgproxy setup requires it.                      |
 
-## Merged Application Architecture
+## Merged application architecture
 
-`apps/web/src/routes/server/$.ts` forwards the API subpath to the Hono app exported by `apps/server`. TanStack Start owns the network listener, so `apps/server` is an internal package rather than a separately deployed service.
+`apps/web/src/routes/server/$.ts` forwards the API subpath to the Hono app exported by `apps/server`. TanStack Start owns the network listener. The Nitro build includes PostgreSQL migrations and applies pending migrations at startup.
 
 Keep `VITE_SERVER_URL` on the same public origin as `VITE_WEB_URL` and include the API subpath, for example `https://example.com/server`. Supply the public URLs during the build and at runtime. The database URL and auth secret are runtime credentials.
 
-### Resource Usage
+### Resource usage
 
 One service reduces idle memory and deployment coordination. Web rendering and API traffic share the same process and scaling boundary, so heavy API traffic can also consume capacity needed by the frontend. Split them only when independent scaling is worth the extra service and routing complexity.
 
-## Issue Watchlist
-
-Last verified on November 10, 2026.
-
-- [TanStack Router #7529](https://github.com/TanStack/router/issues/7529) - Keep the Router/Start dependency set pinned because newer `router-core` releases can leave the SSR query stream open until the serialization timeout.
-- [TanStack Router #6275](https://github.com/TanStack/router/issues/6275) - Keep the Vite preview host on `127.0.0.1` so Docker prerender builds can reach the preview server.
-- [TanStack Router #8550](https://github.com/TanStack/router/issues/8550) - A CSP nonce delivered in a response header can make hydration duplicate inline module scripts because the browser hides the nonce from `getAttribute()`.
-- [TanStack Router #8789](https://github.com/TanStack/router/issues/8789) - Hydration scripts can miss a CSP nonce when it is assigned after the router's SSR state is created.
-
-### Pitfalls
-
-- Prefer exposing the web app and API on one public origin, such as `https://example.com` and `https://example.com/server`. Host-only auth cookies then reach authenticated SSR without being shared with sibling subdomains. Different-site auth can also fail in Safari because WebKit's [Intelligent Tracking Prevention (ITP)](https://webkit.org/tracking-prevention/) applies Full Third-Party Cookie Blocking. If separate public origins are unavoidable, test authenticated SSR and OAuth in Safari and configure Better Auth cookies, trusted origins, CORS, and proxy routing deliberately; sibling subdomains are same-site for ITP but still do not share host-only cookies.
-- The template does not enforce CSP because the TanStack nonce issues in the watchlist can break hydration. Treat all user-authored HTML as untrusted and sanitize it before rendering. Revisit a strict nonce- or hash-based CSP before adding high-risk script integrations; do not silence CSP errors with `unsafe-inline` as a permanent fix.
-- If you change the API's `/server` path or put web and API on different origins, update `VITE_SERVER_URL`, proxy routing, CORS origins, and `OPTIONS` forwarding to match.
-- For per-client rate limits, set `BETTER_AUTH_TRUSTED_IP_HEADER` only when a trusted edge removes the client-supplied value and overwrites it with exactly one client IP. If requests can bypass that edge, an attacker can forge the header and evade limits. Leave it empty to use the shared fallback bucket when that guarantee is unavailable.
-- If you deploy to production, replace the example `BETTER_AUTH_SECRET` with a generated secret shared by the web app and API.
-- If the web app runs under a subpath such as `/web` and you want search engines to discover `robots.txt`, expose it at the [domain root](https://developers.google.com/search/docs/crawling-indexing/robots/intro) through a redirect or root route. For multiple subpath apps, add a root sitemap index and point `__root.tsx` at it if you want the app to advertise that index.
-
 ## Contributing
 
-See the [project organization guide](../.agents/organization.md) for where to put new web code and when to extract shared pieces.
+For web changes, check where the code belongs and when to move it into a shared layer. See the [project organization guide](../.agents/organization.md).
 
-Pull requests and bug reports are welcome. See the [contributing guide](CONTRIBUTING.md) for when to discuss a change first.
+Check whether to open an issue before you start work. See the [contributing guide](CONTRIBUTING.md).
 
-To get started, fork the repo, make your changes, add, commit, and push your changes to your fork. Then, open a pull request. If you're new to GitHub, [this tutorial](https://www.freecodecamp.org/news/how-to-make-your-first-pull-request-on-github-3) might help.
+Fork the repository, commit your changes, and push them to your fork. Then open a pull request. For help with your first pull request, see this [GitHub pull request tutorial](https://www.freecodecamp.org/news/how-to-make-your-first-pull-request-on-github-3).
 
-You can support the project by giving it a star, sharing it with your friends, contributing to the project, and reporting any bugs you find.
+Report bugs in GitHub issues. You can also star or share the repository.
 
 ## Acknowledgements
 
@@ -204,4 +195,4 @@ This repository builds on [mugnavo/cove-monorepo](https://github.com/mugnavo/cov
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](../LICENSE) file for details.
+The project uses the [MIT License](../LICENSE).

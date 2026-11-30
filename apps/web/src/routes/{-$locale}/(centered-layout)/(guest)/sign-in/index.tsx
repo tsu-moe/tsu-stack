@@ -4,7 +4,7 @@ import { m } from "@tsu-stack/i18n/messages";
 
 import { generateAppSeo } from "@/shared/lib/seo";
 
-import { SignInForm } from "@/features/auth";
+import { SignInPage } from "@/pages/sign-in";
 
 import { appConfig } from "@/config/app.config";
 
@@ -27,5 +27,5 @@ export const Route = createFileRoute("/{-$locale}/(centered-layout)/(guest)/sign
 
 function RouteComponent() {
   const { redirectTo } = Route.useRouteContext();
-  return <SignInForm redirectTo={redirectTo} />;
+  return <SignInPage redirectTo={redirectTo} />;
 }

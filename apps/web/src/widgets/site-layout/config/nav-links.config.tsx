@@ -16,7 +16,7 @@ import {
 
 import { m } from "@tsu-stack/i18n/messages";
 
-import { apiDocsUrl, repositoryUrl, scaffoldingUrl } from "@/shared/config/project-links";
+import { apiDocsUrl, repositoryUrl, scaffoldingUrl } from "@/shared/config/project-links.config";
 
 import { type LinkItemType } from "@/widgets/site-layout/types";
 

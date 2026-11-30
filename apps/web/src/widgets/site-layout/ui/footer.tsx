@@ -8,7 +8,7 @@ import { Separator } from "@tsu-stack/ui/components/separator";
 import { cn } from "@tsu-stack/ui/lib/utils";
 
 import { GithubIcon } from "@/shared/assets/icons/github-icon";
-import { repositoryUrl } from "@/shared/config/project-links";
+import { repositoryUrl } from "@/shared/config/project-links.config";
 import { Logo } from "@/shared/ui/logo";
 
 import {

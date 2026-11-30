@@ -12,7 +12,6 @@ function subscribe() {
  * @example
  * ```tsx
  * const isClient = useIsClient();
- * // Use isClient to conditionally render or execute code specific to the client side.
  * ```
  */
 export function useIsClient() {

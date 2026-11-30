@@ -8,7 +8,6 @@ import { Input } from "@tsu-stack/ui/components/input";
 import { Textarea } from "@tsu-stack/ui/components/textarea";
 import { cn } from "@tsu-stack/ui/lib/utils";
 
-// Styles for invalid animation shake
 const invalidShakeStyles = `
   @keyframes invalid-shake-replay {
     0% { transform: translateX(0); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }

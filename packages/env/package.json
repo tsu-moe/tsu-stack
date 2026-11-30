@@ -6,10 +6,13 @@
     "#@/*": "./src/*.ts"
   },
   "exports": {
-    "./*": "./src/*.ts"
+    "./server": "./src/server/index.ts",
+    "./web": "./src/web/index.ts",
+    "./web/server": "./src/web/server/index.ts"
   },
   "dependencies": {
     "@t3-oss/env-core": "catalog:",
+    "@tanstack/react-start": "catalog:",
     "std-env": "catalog:",
     "zod": "catalog:"
   },

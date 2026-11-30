@@ -6,4 +6,4 @@ Infer types from the schema, API, or producer that owns them. Correct the source
 - Keep one-off validators close to their boundary and reuse schemas that represent the same contract. Reserve `*.schema.ts` for database tables.
 - Export a named `ThingSchema` and its inferred `Thing` type. Use [Core](core.md) for contracts shared across packages.
 
-The [base TS config](../tools/tsconfig/tsconfig.base.json) uses Bundler resolution. Use workspace export subpaths across packages and let [Oxfmt](../tools/vite-plus/base-config.fmt.ts) sort imports. Run the [Vite+ checks](workflow.md) for type checking. For a focused lint exception use `// oxlint-disable-next-line <rule>` with the reason when it is non-obvious.
+The [base TS config](../tools/tsconfig/tsconfig.base.json) uses Bundler resolution. Use workspace export subpaths across packages and let [Oxfmt](../tools/vite-plus/base-config.fmt.ts) sort imports. Run the [Vite+ checks](workflow.md) for type checking. Follow the [code comment policy](comments.md#directives-and-notices) for lint and type-checker directives.

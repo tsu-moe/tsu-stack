@@ -6,11 +6,12 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
-import { ENV_SERVER } from "@tsu-stack/env/server/env";
+import { ENV_SERVER } from "@tsu-stack/env/server";
 import { createLogger } from "@tsu-stack/logger/server";
 
+import { MIGRATION_MAX_ATTEMPTS, MIGRATION_RETRY_DELAY_MS } from "#@/constants/migration.constant";
 import { authRelations } from "#@/schema/auth.schema";
-import { relations } from "#@/schema/relations";
+import { relations } from "#@/schema/relations/db.relation";
 
 export * from "drizzle-orm/sql";
 
@@ -33,8 +34,6 @@ export async function checkIsDbReady(): Promise<boolean> {
 }
 
 let migrationFnCalled = false;
-const MIGRATION_MAX_ATTEMPTS = 3;
-const MIGRATION_RETRY_DELAY_MS = 3_000;
 
 /**
  * Runs pending database migrations on startup.

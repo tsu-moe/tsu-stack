@@ -2,7 +2,7 @@
 
 import { UserIcon, SettingsIcon, CreditCardIcon, LogOutIcon } from "lucide-react";
 
-import { type AuthQueryResult } from "@tsu-stack/auth/react/tanstack-start/queries";
+import { type AuthQueryResult } from "@tsu-stack/auth/tanstack-start";
 import { m } from "@tsu-stack/i18n/messages";
 import { Avatar, AvatarFallback, AvatarImage } from "@tsu-stack/ui/components/avatar";
 import { Button } from "@tsu-stack/ui/components/button";

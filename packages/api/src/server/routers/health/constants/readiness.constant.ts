@@ -1,0 +1,1 @@
+export const HEALTHCHECK_TIMEOUT_MS = 1_500;

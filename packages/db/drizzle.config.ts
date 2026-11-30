@@ -1,6 +1,6 @@
 import { type Config } from "drizzle-kit";
 
-import { ENV_SERVER } from "@tsu-stack/env/server/env";
+import { ENV_SERVER } from "@tsu-stack/env/server";
 
 export default {
   breakpoints: true,

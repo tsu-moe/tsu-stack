@@ -1,8 +1,6 @@
 # @tsu-stack/seo
 
-SEO helpers for TanStack Start route `head()` objects.
-
-This package is intentionally small. It does not fetch data, inspect routes, or depend on `packages/env`. You pass it your site configuration and route-specific values, and it returns a TanStack Start-compatible head object.
+Build SEO metadata for TanStack Start route `head()` functions. Pass your site configuration and route values to `generateTanStackStartSeo`. The helper returns a head object and uses only the values you pass.
 
 ## Public API
 
@@ -15,9 +13,9 @@ import {
 } from "@tsu-stack/seo";
 ```
 
-## What It Generates
+## What it generates
 
-`generateTanStackStartSeo(...)` can generate:
+The output from `generateTanStackStartSeo` can include the following fields and tags.
 
 - `title`
 - `description`
@@ -27,11 +25,11 @@ import {
 - alternate locale links
 - `robots` and `googlebot` meta tags
 - optional `application/ld+json` script tags
-- optional root-only document meta such as `charset` and `viewport`
+- optional root document tags such as `charset` and `viewport`
 
-## Basic Setup
+## Basic setup
 
-Define a typed site config in the consuming app:
+Define a typed site configuration in your app.
 
 ```ts
 import { type TanStackStartSeoSite } from "@tsu-stack/seo";
@@ -55,9 +53,9 @@ const site = {
 } satisfies TanStackStartSeoSite;
 ```
 
-For a site mounted under a path such as `/web`, set `basePath: "/web"` and use the site origin for `baseUrl`. Keep route `canonicalPath` values relative to the mount. The helper adds the mount before the locale prefix in canonical, alternate, and Open Graph page URLs.
+If your app runs under `/web`, set `basePath: "/web"` and use the site origin for `baseUrl`. Set each route's `canonicalPath` relative to that base path. The helper places the base path before the locale prefix in canonical, alternate, and Open Graph page URLs.
 
-Then wrap the package in app-specific helpers if you want to inject locale defaults:
+If you share locale defaults across routes, add an app wrapper that passes those defaults to the helper.
 
 ```ts
 import {
@@ -85,11 +83,11 @@ export function generateAppSeo({ alternates, ...options }: AppSeoOptions) {
 }
 ```
 
-## Common Use Cases
+## Common use cases
 
-### Root Route
+### Root route
 
-Use `includeDocumentMeta: true` only on the root route:
+Set `includeDocumentMeta: true` only in the root route.
 
 ```ts
 head: () =>
@@ -98,9 +96,9 @@ head: () =>
   });
 ```
 
-This adds `charset`, `viewport`, `application-name`, and `x-dns-prefetch-control` in addition to the normal SEO tags.
+The helper adds `charset`, `viewport`, and `x-dns-prefetch-control` alongside the SEO tags. It also adds `application-name` when the site configuration provides it.
 
-### Static Page
+### Static page
 
 ```ts
 head: ({ params }) =>
@@ -114,7 +112,7 @@ head: ({ params }) =>
   });
 ```
 
-### Dynamic Page
+### Dynamic page
 
 ```ts
 head: ({ loaderData, params }) =>
@@ -137,9 +135,9 @@ head: ({ loaderData, params }) =>
   });
 ```
 
-### Noindex Routes
+### Noindex routes
 
-Use this for auth flows, internal pages, dashboards, and search pages:
+Set `robots.index` and `robots.follow` to `false` for routes such as auth pages, dashboards, internal pages, and search pages.
 
 ```ts
 head: ({ params }) =>
@@ -156,9 +154,9 @@ head: ({ params }) =>
   });
 ```
 
-### Passing JSON-LD Scripts
+### Passing JSON-LD scripts
 
-The package does not generate schema objects for you, but it will include prebuilt JSON-LD script tags:
+Build the JSON-LD object in your app and serialize it before passing it to the helper.
 
 ```ts
 head: () =>
@@ -176,33 +174,31 @@ head: () =>
   });
 ```
 
-## Title Template Behavior
+## Title template behavior
 
-`titleTemplate` applies to:
+The helper applies `titleTemplate` to three fields.
 
-- document title
+- Document title
 - `og:title`
 - `twitter:title`
 
-If you pass `title: "Articles"` and `titleTemplate: "%s | Example App"`, the output title fields become `Articles | Example App`.
+With `title: "Articles"` and `titleTemplate: "%s | Example App"`, all three fields use `Articles | Example App`.
 
 If you omit `title`, the package uses `site.defaultTitle`.
 
 ## Limitations
 
-- This package only builds route `head()` objects. It does not configure `sitemap.xml`, `robots.txt`, prerendering, or SSR.
-- It does not inspect route params, locale state, loader data, or env. The consuming app must pass those in.
-- It does not add favicon, sitemap, stylesheet, preload, or other non-SEO links for you. Keep those in the app shell or route.
-- `includeDocumentMeta` should only be used where you truly want root document tags. TanStack Start does not have Next.js-style metadata inheritance.
-- JSON-LD support is pass-through only. You must provide the final serialized payload yourself.
-- Canonical and alternate links are generated from `canonicalPath`, `baseUrl`, optional `basePath`, and locale config.
-- The package assumes one site-level SEO config per consuming app. If you have multiple brands or hosts, build that branching in the app wrapper.
+- Configure `sitemap.xml`, `robots.txt`, prerendering, and server rendering in the app. The helper builds route `head()` objects.
+- Pass values from route params, locale state, loader data, or environment variables through the app. The package has no dependency on `packages/env`.
+- Add favicon, sitemap, stylesheet, and preload links in the app shell or the route that owns them.
+- Set root document tags with `includeDocumentMeta`. Set title, description, and other route metadata on the route that owns it.
+- Pass the final serialized JSON-LD payload. The helper includes the script as supplied.
+- The helper uses `canonicalPath`, `baseUrl`, optional `basePath`, and the locale configuration to build canonical and alternate links.
+- Keep one site configuration per app. For multiple brands or hosts, have the app wrapper select the configuration.
 
-## Recommended Integration Pattern
+## Recommended integration pattern
 
-In the consuming app, keep:
-
-- one typed `site` object in a shared SEO module
-- one `generateAppSeo(...)` wrapper that injects locale defaults
-- root-only `includeDocumentMeta: true` in the root route
-- route-specific `title`, `description`, `robots`, and `canonicalPath` in each route
+- Keep one typed `site` object in a shared SEO module.
+- Use one `generateAppSeo` wrapper to pass locale defaults.
+- Set `includeDocumentMeta: true` in the root route.
+- Set `title`, `description`, `robots`, and `canonicalPath` in the route that owns them.
