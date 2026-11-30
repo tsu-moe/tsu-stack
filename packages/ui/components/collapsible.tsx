@@ -43,4 +43,4 @@ function CollapsibleContent({ className, ...props }: CollapsibleContentProps) {
   );
 }
 
-export { Collapsible, Collapsible as CollapsibleRoot, CollapsibleTrigger, CollapsibleContent };
+export { Collapsible, CollapsibleTrigger, CollapsibleContent };

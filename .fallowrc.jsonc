@@ -4,7 +4,6 @@
     "apps/web/src/start.ts",
     "scripts/*.ts",
     "tools/vite-plus/tanstack-start-fsd.lint.ts",
-    "packages/i18n/**/*.ts",
     "packages/auth/src/tanstack-start/middleware/auth.ts"
   ],
   // The scaffold smoke script receives this verifier path from CI.
@@ -24,6 +23,7 @@
     "nitro-nightly",
     "vite-plus"
   ],
+  "ignoreBinaries": ["shadcn@latest"],
   "ignoreExports": [{ "file": "**/*.mdx", "exports": ["*"] }],
   "ignoreExportsUsedInFile": true,
   "dynamicallyLoaded": ["src/plugins/**/*.ts"],

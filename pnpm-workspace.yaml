@@ -68,7 +68,6 @@ catalog:
   nitro: 3.0.260903-beta
   oxc-transform-react: 0.156.0
   postgres: 4.1.1
-  radix-ui: 1.8.1
   react: 19.3.1
   react-dom: 19.3.1
   react-icons: 5.7.0
