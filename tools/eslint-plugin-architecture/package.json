@@ -1,0 +1,19 @@
+{
+  "name": "@tsu-stack/eslint-plugin-architecture",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "test:unit": "vp test"
+  },
+  "dependencies": {
+    "oxc-parser": "0.120.0",
+    "oxc-resolver": "11.24.2"
+  },
+  "devDependencies": {
+    "@tsu-stack/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

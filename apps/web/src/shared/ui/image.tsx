@@ -1,4 +1,4 @@
-import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web/env.isomorphic";
+import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
 import { type WrapperImageProps } from "@tsu-stack/ui/components/image";
 import { Image as RawImage } from "@tsu-stack/ui/components/image";
 

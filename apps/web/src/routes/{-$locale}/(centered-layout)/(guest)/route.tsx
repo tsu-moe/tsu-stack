@@ -1,9 +1,9 @@
-import { noop } from "@tanstack/react-query";
 import { Outlet, createFileRoute, type SearchSchemaInput } from "@tanstack/react-router";
 
-import { getAuthUserQueryOptions } from "@tsu-stack/auth/react/tanstack-start/queries";
 import { redirect } from "@tsu-stack/i18n/tanstack-start/lib/redirect";
 import { validateNavigateTo } from "@tsu-stack/i18n/tanstack-start/lib/validate-navigate-to";
+
+import { queryAuthUserForNavigation } from "@/features/auth";
 
 import { AuthLayout } from "@/pages/auth";
 
@@ -30,11 +30,7 @@ export const Route = createFileRoute("/{-$locale}/(centered-layout)/(guest)")({
   },
   component: GuestAuthLayout,
   beforeLoad: async ({ context, search }) => {
-    const user = await context.queryClient.query({
-      ...getAuthUserQueryOptions(),
-      staleTime: "static"
-    });
-    void context.queryClient.query(getAuthUserQueryOptions()).catch(noop);
+    const user = await queryAuthUserForNavigation(context.queryClient);
 
     const redirectTo = search.redirect;
 
@@ -45,7 +41,6 @@ export const Route = createFileRoute("/{-$locale}/(centered-layout)/(guest)")({
     }
 
     return {
-      // We pass this as context so that it can be used in the sign-in/sign-up pages to redirect after successful authentication
       redirectTo
     };
   }

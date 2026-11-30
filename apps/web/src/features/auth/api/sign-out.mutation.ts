@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 
-import { authClient } from "@tsu-stack/auth/react/auth-client";
-import { getAuthUserQueryOptions } from "@tsu-stack/auth/react/tanstack-start/queries";
+import { authClient } from "@tsu-stack/auth/react";
+import { getAuthUserQueryOptions } from "@tsu-stack/auth/tanstack-start";
 
 export function useSignOutMutation(onResponse?: () => void) {
   const queryClient = useQueryClient();

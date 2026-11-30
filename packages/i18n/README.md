@@ -4,7 +4,21 @@
 
 ### TanStack Start
 
-We have to create a `src/server.ts` file with the following content:
+In your Vite config, use the same base path for Vite and `paraglideVitePlugin`. With `/web` as the base path, Paraglide resolves `/web/de/privacy-policy` to the locale `de`.
+
+```ts
+import { defineConfig } from "vite-plus";
+import { paraglideVitePlugin } from "@tsu-stack/i18n/vite/plugin";
+
+const basePath = "/web";
+
+export default defineConfig({
+	base: basePath,
+	plugins: [paraglideVitePlugin({ basePath })]
+});
+```
+
+In `src/server.ts`, wrap the TanStack Start request handler with `paraglideMiddleware`.
 
 ```ts
 import { paraglideMiddleware } from "@tsu-stack/i18n/server";
@@ -17,4 +31,4 @@ export default {
 };
 ```
 
-This will ensure that the i18n middleware is properly integrated into the server-side rendering process of TanStack Start.
+See the starter's [Vite config](../../apps/web/vite.config.ts) and [server entry](../../apps/web/src/server.ts).

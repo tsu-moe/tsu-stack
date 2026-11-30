@@ -3,4 +3,4 @@ export type {
   GenerateTanStackStartSeoParams,
   TanStackStartSeoAlternates,
   TanStackStartSeoSite
-} from "#@/tanstack-start/types";
+} from "#@/tanstack-start/types/seo.type";

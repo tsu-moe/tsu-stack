@@ -5,7 +5,7 @@ import { BlurFade } from "@tsu-stack/ui/components/blur-fade";
 import { Button } from "@tsu-stack/ui/components/button";
 
 import { GithubIcon } from "@/shared/assets/icons/github-icon";
-import { repositoryUrl } from "@/shared/config/project-links";
+import { repositoryUrl } from "@/shared/config/project-links.config";
 
 import { questions } from "@/pages/home/config/faq.config";
 import { homeScrollReveal } from "@/pages/home/config/home-motion.config";

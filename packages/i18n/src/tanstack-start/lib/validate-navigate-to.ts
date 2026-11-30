@@ -57,7 +57,6 @@ export function validateNavigateTo({
   fallbackTo?: AbsoluteNavigateTo;
   shouldIncludeRoute: RouteFilter;
 }): AbsoluteNavigateTo {
-  // Handle empty or undefined redirect URLs
   if (!to) {
     return fallbackTo;
   }
@@ -65,15 +64,10 @@ export function validateNavigateTo({
   const normalizedTo = normalizeNavigateTo(to);
   const pathname = normalizeRoutePath(getNavigateToPathname(normalizedTo));
 
-  // Retrieve all valid application routes with their localized paths
   const validRoutes = getRouteTreePathsLocalized(routeTree);
 
-  // Attempt to find a route matching the provided URL
   const matchingRoute = validRoutes.find((route) => normalizeRoutePath(route.path) === pathname);
 
-  // Return fallback if:
-  // 1. No matching route exists in the route tree
-  // 2. The route is excluded by the filter (filter returns false)
   if (!matchingRoute || !shouldIncludeRoute(matchingRoute)) {
     return fallbackTo;
   }

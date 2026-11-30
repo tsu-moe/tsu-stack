@@ -7,7 +7,7 @@ import { Button } from "@tsu-stack/ui/components/button";
 
 import { LogoIcon } from "@/shared/assets/brand/logo-icon";
 import { GithubIcon } from "@/shared/assets/icons/github-icon";
-import { repositoryUrl, scaffoldingUrl } from "@/shared/config/project-links";
+import { repositoryUrl, scaffoldingUrl } from "@/shared/config/project-links.config";
 
 import { homeScrollReveal } from "@/pages/home/config/home-motion.config";
 

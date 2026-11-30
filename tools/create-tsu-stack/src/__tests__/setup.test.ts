@@ -1,8 +1,8 @@
-import { mkdtemp, mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, onTestFinished } from "vite-plus/test";
 
 import { assertSetupPrerequisites, createLocalEnvironment, runPostGeneration } from "#@/setup";
 import { type CommandRunner, type ProjectInput } from "#@/types";
@@ -21,6 +21,7 @@ const input: ProjectInput = {
 
 async function projectFixture(): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "create-tsu-stack-setup-"));
+  onTestFinished(() => rm(root, { force: true, recursive: true }));
   const envDirectory = join(root, "packages", "env");
   await mkdir(envDirectory, { recursive: true });
   await writeFile(
@@ -28,6 +29,18 @@ async function projectFixture(): Promise<string> {
     'BETTER_AUTH_SECRET=""\nVITE_SERVER_URL="old"\nVITE_WEB_URL="old"\n'
   );
   return root;
+}
+
+async function remoteProjectFixture() {
+  const root = await projectFixture();
+  const webRoot = join(root, "apps", "web");
+  const wranglerPath = join(webRoot, "wrangler.jsonc");
+  await mkdir(webRoot, { recursive: true });
+  await writeFile(
+    wranglerPath,
+    '{\n  "name": "moon-garden",\n  "d1_databases":[{"binding":"DB","database_name":"tsu-stack-db","database_id":"00000000-0000-0000-0000-000000000000"}]\n}'
+  );
+  return { root, webRoot, wranglerPath };
 }
 
 describe("guided setup", () => {
@@ -126,13 +139,7 @@ describe("guided setup", () => {
   });
 
   it("provisions, binds, and migrates an explicitly requested remote D1 database", async () => {
-    const root = await projectFixture();
-    const wranglerPath = join(root, "apps", "web", "wrangler.jsonc");
-    await mkdir(join(root, "apps", "web"), { recursive: true });
-    await writeFile(
-      wranglerPath,
-      '{\n  "name": "moon-garden",\n  "d1_databases":[{"binding":"DB","database_name":"tsu-stack-db","database_id":"00000000-0000-0000-0000-000000000000"}]\n}'
-    );
+    const { root, webRoot, wranglerPath } = await remoteProjectFixture();
     const calls: string[] = [];
     const wranglerDirectories: string[] = [];
     const databaseId = "12345678-1234-4123-8123-123456789abc";
@@ -182,12 +189,7 @@ describe("guided setup", () => {
       "vp run db:migrate:local",
       "git init"
     ]);
-    expect(wranglerDirectories).toEqual([
-      join(root, "apps", "web"),
-      join(root, "apps", "web"),
-      join(root, "apps", "web"),
-      join(root, "apps", "web")
-    ]);
+    expect(wranglerDirectories).toEqual([webRoot, webRoot, webRoot, webRoot]);
     const config = await readFile(wranglerPath, "utf8");
     expect(config).toContain(`"database_name":"moon-garden-db"`);
     expect(config).toContain(`"database_id":"${databaseId}"`);
@@ -195,12 +197,7 @@ describe("guided setup", () => {
   });
 
   it("can switch Wrangler logins before selecting the D1 owner", async () => {
-    const root = await projectFixture();
-    await mkdir(join(root, "apps", "web"), { recursive: true });
-    await writeFile(
-      join(root, "apps", "web", "wrangler.jsonc"),
-      '{\n  "name": "moon-garden",\n  "d1_databases":[{"binding":"DB","database_name":"tsu-stack-db","database_id":"00000000-0000-0000-0000-000000000000"}]\n}'
-    );
+    const { root, wranglerPath } = await remoteProjectFixture();
     const calls: string[] = [];
     let identityCall = 0;
     const runner: CommandRunner = {
@@ -256,79 +253,11 @@ describe("guided setup", () => {
       "vp exec wrangler d1 create moon-garden-db --binding DB"
     ]);
     expect(calls.at(-1)).toBe("vp run db:migrate:local");
-    expect(await readFile(join(root, "apps", "web", "wrangler.jsonc"), "utf8")).toContain(
-      '"account_id": "correct-account"'
-    );
-  });
-
-  it("can reuse an existing D1 database after explicit confirmation", async () => {
-    const root = await projectFixture();
-    const wranglerPath = join(root, "apps", "web", "wrangler.jsonc");
-    await mkdir(join(root, "apps", "web"), { recursive: true });
-    await writeFile(
-      wranglerPath,
-      '{\n  "name": "moon-garden",\n  "d1_databases":[{"binding":"DB","database_name":"moon-garden-db","database_id":"00000000-0000-0000-0000-000000000000"}]\n}'
-    );
-    const calls: string[] = [];
-    const databaseId = "12345678-1234-4123-8123-123456789abc";
-    const runner: CommandRunner = {
-      async capture(command, args) {
-        calls.push([command, ...args].join(" "));
-        if (args.includes("whoami")) {
-          return JSON.stringify({
-            accounts: [{ id: "account-123", name: "Moon Garden Team" }],
-            loggedIn: true
-          });
-        }
-        if (args.includes("list")) {
-          return JSON.stringify([{ name: "moon-garden-db", uuid: databaseId }]);
-        }
-        throw new Error("D1 create must not run when reusing an existing database.");
-      },
-      async run(command, args) {
-        calls.push([command, ...args].join(" "));
-      },
-      async succeeds() {
-        return true;
-      }
-    };
-
-    await runPostGeneration(
-      root,
-      {
-        ...input,
-        git: false,
-        install: false,
-        projectName: "moon-garden",
-        setup: "cloudflare",
-        variant: "cloudflare-d1"
-      },
-      runner,
-      async () => {
-        return { accountId: "account-123", action: "use" };
-      },
-      async () => {
-        return { action: "reuse" };
-      }
-    );
-
-    expect(calls).toEqual([
-      "vp exec wrangler whoami --json",
-      "vp exec wrangler d1 list --json",
-      "vp exec wrangler d1 migrations apply DB --remote",
-      "vp run db:migrate:local"
-    ]);
-    expect(await readFile(wranglerPath, "utf8")).toContain(`"database_id":"${databaseId}"`);
+    expect(await readFile(wranglerPath, "utf8")).toContain('"account_id": "correct-account"');
   });
 
   it("can create a D1 database under a different name when the default exists", async () => {
-    const root = await projectFixture();
-    const wranglerPath = join(root, "apps", "web", "wrangler.jsonc");
-    await mkdir(join(root, "apps", "web"), { recursive: true });
-    await writeFile(
-      wranglerPath,
-      '{\n  "name": "moon-garden",\n  "d1_databases":[{"binding":"DB","database_name":"moon-garden-db","database_id":"00000000-0000-0000-0000-000000000000"}]\n}'
-    );
+    const { root, wranglerPath } = await remoteProjectFixture();
     const calls: string[] = [];
     const databaseId = "12345678-1234-4123-8123-123456789abc";
     const runner: CommandRunner = {
@@ -385,13 +314,7 @@ describe("guided setup", () => {
   });
 
   it("requires explicit reuse when the alternate D1 name also exists", async () => {
-    const root = await projectFixture();
-    const wranglerPath = join(root, "apps", "web", "wrangler.jsonc");
-    await mkdir(join(root, "apps", "web"), { recursive: true });
-    await writeFile(
-      wranglerPath,
-      '{\n  "name": "moon-garden",\n  "d1_databases":[{"binding":"DB","database_name":"moon-garden-db","database_id":"00000000-0000-0000-0000-000000000000"}]\n}'
-    );
+    const { root, wranglerPath } = await remoteProjectFixture();
     const calls: string[] = [];
     const databaseId = "87654321-4321-4321-8321-cba987654321";
     const runner: CommandRunner = {

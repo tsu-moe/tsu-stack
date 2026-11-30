@@ -3,13 +3,12 @@
   "entry": [
     "apps/web/src/start.ts",
     "scripts/*.ts",
-    "tools/vite-plus/tanstack-start-fsd.lint.ts",
-    "packages/i18n/**/*.ts",
-    "packages/auth/**/middleware.ts"
+    "packages/auth/src/tanstack-start/middleware/auth.ts",
+    "packages/auth/src/generate.ts"
   ],
   // The scaffold smoke script receives this verifier path from CI.
   "supportEntry": [".github/scripts/scaffold/verify-generated-production.mjs"],
-  "ignorePatterns": ["**/*.generated.ts", "**/*.d.ts", "**/*.gen.*"],
+  "ignorePatterns": ["**/*.generated.ts", "packages/i18n/src/paraglide/**", "**/*.d.ts", "**/*.gen.*"],
   "ignoreDependencies": [
     // Type definitions and other packages that are not directly imported, but used
     "@types/node",
@@ -21,8 +20,11 @@
     "@tanstack/eslint-plugin-router",
     "eslint-plugin-fsd-lint",
     "eslint-plugin-react-hooks",
-    "vite-plus"
+    "vite-plus",
+    // The release script invokes bumpp through vp exec.
+    "bumpp"
   ],
+  "ignoreBinaries": ["auth@1.7.29", "fallow@3.48.0", "shadcn@latest", "taze@21.3.0"],
   "ignoreExports": [{ "file": "**/*.mdx", "exports": ["*"] }],
   "ignoreExportsUsedInFile": true,
   "dynamicallyLoaded": ["src/plugins/**/*.ts"],

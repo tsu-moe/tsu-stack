@@ -18,10 +18,6 @@ import { DashboardMenuButton } from "./dashboard-menu-button";
 export function NavGroup({ items, activeHash }: SidebarNavGroup & { activeHash: string }) {
   return (
     <SidebarGroup>
-      {/* <SidebarGroupLabel className="duration-[calc(var(--sidebar-animation-duration)*0.8)] ease-(--sidebar-animation-ease)">
-				{label}
-			</SidebarGroupLabel> */}
-
       <SidebarMenu>
         {items.map((item) => (
           <Collapsible

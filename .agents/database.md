@@ -16,6 +16,6 @@ The Worker creates `createDb()` for the request and reads the server-only `DATAB
 
 ## Better Auth tables
 
-Change the [auth config](../packages/auth/src/index.ts), run `vp run auth:generate` through its [CLI-only entry point](../packages/auth/src/generate.ts), and inspect [the generated schema](../packages/db/src/schema/auth.schema.ts). Keep it generated and consistent with the branch’s migration history. PostgreSQL and D1 each own their dialect’s schema and migration output.
+Change the [auth config](../packages/auth/src/server/auth.ts), run `vp run auth:generate` through its [CLI-only entry point](../packages/auth/src/generate.ts), and inspect [the generated schema](../packages/db/src/schema/auth.schema.ts). Keep it generated and consistent with the branch’s migration history. PostgreSQL and D1 each own their dialect’s schema and migration output.
 
-Keep the main `defineRelations()` graph in the database package and merge Better Auth’s generated `defineRelationsPart()` after it. Narrow generated JSON fields at the application read boundary. Put constraints Better Auth cannot express in a separate schema or the owning authenticated transaction. See [Auth](auth.md) for client inference and session behavior.
+Keep the main [`defineRelations()` graph](../packages/db/src/schema/relations/db.relation.ts) in the database package and merge Better Auth’s generated `defineRelationsPart()` after it. Narrow generated JSON fields at the application read boundary. Put constraints Better Auth cannot express in a separate schema or the owning authenticated transaction. See [Auth](auth.md) for client inference and session behavior.

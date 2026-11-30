@@ -5,6 +5,10 @@ import { type mountOglBackground } from "@/shared/lib/ogl-background-renderer";
 // Keep one stopped renderer available between the hero and desktop auth routes.
 let parkedBackground: ReturnType<typeof mountOglBackground>;
 
+function loadOglBackgroundRenderer() {
+  return import("@/shared/lib/ogl-background-renderer");
+}
+
 export function OglBackground({
   reuseOnNavigation = false,
   deferUntilIdle = false
@@ -14,6 +18,7 @@ export function OglBackground({
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
 
+  // react-doctor-disable-next-line react-doctor/effect-needs-cleanup -- Teardown cancels idle work, timers and animation frames.
   useLayoutEffect(() => {
     const container = containerRef.current;
     if (!container || typeof IntersectionObserver === "undefined") return;
@@ -73,7 +78,7 @@ export function OglBackground({
       if (playing && !background) reuseBackground();
       if (canStart && animatedDesktop.matches && nearby && !background && !importStarted) {
         importStarted = true;
-        void import("@/shared/lib/ogl-background-renderer")
+        void loadOglBackgroundRenderer()
           .then((module) => {
             mount = module.mountOglBackground;
             syncBackground();

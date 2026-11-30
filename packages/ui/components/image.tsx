@@ -5,10 +5,8 @@ import { isDevelopment } from "std-env";
 
 import { resolvePublicAssetUrl } from "@tsu-stack/core/assets";
 
-// #region Helper Types
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
-// #region Component
 type ImageFormat =
   | "png"
   | "jpg"

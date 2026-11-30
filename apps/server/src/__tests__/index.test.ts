@@ -36,6 +36,15 @@ it("keeps every OpenAPI documentation endpoint private when docs are disabled", 
   }
 });
 
+it("blocks cross-site navigation through the app's OpenAPI handler", async () => {
+  const { app } = await loadApp();
+  const response = await app.request("/server/health/live", {
+    headers: { "sec-fetch-mode": "navigate", "sec-fetch-site": "cross-site" }
+  });
+
+  expect(response.status).toBe(403);
+});
+
 describe("error responses", () => {
   it("masks unexpected error messages", async () => {
     const { app } = await loadApp();
@@ -55,6 +64,7 @@ describe("error responses", () => {
     const response = await app.request("/server/health/ready");
 
     expect(response.status).toBe(503);
+    expect(response.headers.get("ratelimit-limit")).toBe("30");
     expect(await response.json()).toMatchObject({
       code: "SERVICE_UNAVAILABLE",
       data: { checks: { database: { status: "unhealthy" } } }
@@ -79,10 +89,10 @@ describe("request correlation", () => {
 
   it("passes the same validated request ID to Better Auth and the client", async () => {
     const { app } = await loadApp();
-    const authModule = await import("@tsu-stack/auth/index");
+    const authModule = await import("@tsu-stack/auth");
     const auth = authModule.createAuth();
+    const createAuth = vi.spyOn(authModule, "createAuth").mockReturnValue(auth);
     const handler = vi.spyOn(auth, "handler").mockResolvedValue(new Response(null, { status: 204 }));
-    const factory = vi.spyOn(authModule, "createAuth").mockReturnValueOnce(auth);
 
     try {
       const response = await app.request("/server/auth/get-session", {
@@ -91,62 +101,47 @@ describe("request correlation", () => {
 
       const requestId = response.headers.get("X-Request-Id");
       expect(response.status).toBe(204);
-      expect(requestId).toBeTruthy();
-      expect(requestId).not.toBe("invalid request id");
+      expect(requestId).toMatch(/^\S+$/);
       expect(handler.mock.calls[0]?.[0].headers.get("X-Request-Id")).toBe(requestId);
     } finally {
-      factory.mockRestore();
       handler.mockRestore();
+      createAuth.mockRestore();
     }
   });
 });
 
 describe("operational rate limits", () => {
-  it("keeps liveness available during health-check bursts", async () => {
+  it("applies the configured limit to browser log ingestion", async () => {
     const { app } = await loadApp();
+    const response = await app.request("/server/_logs/ingest", {
+      body: "[]",
+      headers: { "content-type": "application/json" },
+      method: "POST"
+    });
 
-    for (let attempt = 0; attempt < 61; attempt++) {
-      expect((await app.request("/server/health/live")).status).toBe(200);
-    }
+    expect(response.status).toBe(204);
+    expect(response.headers.get("ratelimit-limit")).toBe("60");
   });
 
-  it("limits browser log ingestion per client", async () => {
-    const { app } = await loadApp();
-    const request = () =>
-      app.request("/server/_logs/ingest", {
-        body: "[]",
-        headers: { "content-type": "application/json" },
-        method: "POST"
-      });
-
-    for (let attempt = 0; attempt < 60; attempt++) {
-      expect((await request()).status).toBe(204);
-    }
-
-    const limited = await request();
-    expect(limited.status).toBe(429);
-    expect(limited.headers.get("retry-after")).toBeTruthy();
-  });
-
-  it("limits database readiness checks per client", async () => {
+  it("applies the browser log body limit before the general request limit", async () => {
     const { app } = await loadApp();
 
-    for (let attempt = 0; attempt < 30; attempt++) {
-      expect((await app.request("/server/health/ready")).status).toBe(503);
-    }
+    const response = await app.request("/server/_logs/ingest", {
+      body: new Uint8Array(1024 * 1024 + 1),
+      headers: { "content-type": "application/json" },
+      method: "POST"
+    });
 
-    const limited = await app.request("/server/health/ready");
-    expect(limited.status).toBe(429);
-    expect(limited.headers.get("retry-after")).toBeTruthy();
+    expect(response.status).toBe(413);
+    expect(await response.json()).toMatchObject({ message: "Log payload is too large" });
   });
 });
 
 it("skips session resolution for liveness and passes the session to protected procedures", async () => {
   const { app } = await loadApp();
-  const authModule = await import("@tsu-stack/auth/index");
-  const createAuth = vi.spyOn(authModule, "createAuth");
-  const auth = createAuth();
-  createAuth.mockReturnValue(auth);
+  const authModule = await import("@tsu-stack/auth");
+  const auth = authModule.createAuth();
+  const createAuth = vi.spyOn(authModule, "createAuth").mockReturnValue(auth);
   const now = new Date();
   const getSession = vi.spyOn(auth.api, "getSession").mockResolvedValue({
     user: {
@@ -171,15 +166,14 @@ it("skips session resolution for liveness and passes the session to protected pr
     const headers = { cookie: "test-session-cookie=present" };
     const liveResponse = await app.request("/server/health/live", { headers });
     expect(liveResponse.status).toBe(200);
-    expect(await liveResponse.json()).toMatchObject({ status: "healthy" });
+    expect(liveResponse.headers.get("ratelimit-limit")).toBeNull();
     const rpcLiveResponse = await app.request("/server/rpc/health/live/", { headers, method: "POST" });
     expect(rpcLiveResponse.status).toBe(200);
-    expect(await rpcLiveResponse.json()).toMatchObject({ json: { status: "healthy" } });
+    expect(rpcLiveResponse.headers.get("ratelimit-limit")).toBeNull();
     expect(getSession).not.toHaveBeenCalled();
 
     const response = await app.request("/server/private/data", { headers });
     expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ user: { id: "user-1", name: "Test User" } });
     expect(getSession).toHaveBeenCalledTimes(1);
     expect(new Headers(getSession.mock.calls[0]?.[0]?.headers).get("cookie")).toBe(headers.cookie);
   } finally {

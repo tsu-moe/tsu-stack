@@ -5,9 +5,12 @@ Use `vp run dev` to start the workspace. Before substantial work, run `vpx @tans
 ## Changes and validation
 
 - Keep project documentation accurate. For changes to `AGENTS.md` or `.agents/`, follow the [repository guidance policy](../AGENTS.md). Ask only when the request conflicts with an existing convention and the user has yet to resolve the conflict.
-- After code or config changes, run `vp check --fix` from the owning package. Use `vp run -w fix` for cross-package, root, generated, or workspace changes. These commands format, lint, and typecheck. For larger work, run at meaningful milestones and before handoff. Fix issues in scope and rerun the same command. Run [focused tests](testing.md) after fixes.
-- For Markdown-only changes, use the narrow formatter when applicable. Check generated output and command results before claiming completion. Use commit hooks as a backstop.
-- Reserve `vp run fallow` for explicitly requested cleanup analysis. Verify findings against dynamic usage, entry points, generated files, and package boundaries before changing code. Keep it out of normal validation and hooks.
+- Start with the narrowest relevant [verification](testing.md). Inspect only affected tests and configuration. For Markdown-only changes, check the edited files with `vp fmt --check <files>`. For code or config, use the relevant file or package check. When fixes are needed, use `vp check --fix` in the owning package or `vp run -w fix` for workspace-wide fixes.
+- From the owning package, filter unit tests with `vp test <file>` or use `vp run test:unit` when the full package lane is needed. From `apps/web`, use `vp exec playwright test <spec>` for a focused browser check and `vp exec playwright install chromium` if Chromium is missing.
+- Broaden local validation for shared infrastructure, dependency or public contract changes, multiple affected packages, a wider issue exposed by a focused check, or an explicit requirement. Use `vp run check` for workspace validation and the root `vp run test:unit:run` or `vp run test:e2e:run` for broader coverage when needed. Keep required checks for critical changes. CI uses `vp run check`, including Fallow, and runs the workspace unit lane.
+- Rerun checks affected by fixes or changed inputs, or to diagnose a failure. Reuse applicable passing results. Skip unrelated builds, suites, and browser runs. Verify relevant generated output and use commit hooks as a backstop.
+- Use `vpr fallow` for focused [layer refactors](organization.md#choose-a-layer) and cleanup analysis. Review findings against dynamic usage, entry points, generated files, and package boundaries before changing code. Keep Fallow pinned to an exact version in the root script.
+- Report the behavior changed, checks actually run and their results, and anything important still unverified. Keep routine reports brief.
 
 ## Git
 
