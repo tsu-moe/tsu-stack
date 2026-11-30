@@ -6,7 +6,6 @@ import { getBaseFormatOptions } from "@tsu-stack/vite-plus/base-config.fmt";
 import { tanstackStartFsdLint } from "@tsu-stack/vite-plus/tanstack-start-fsd.lint";
 
 const loggingImportRestriction = { group: ["evlog", "evlog/**"], message: "Use @tsu-stack/logger." };
-const loggerRoot = fileURLToPath(new URL("./packages/logger/", import.meta.url));
 
 /**
  * Defines top-level Vite+ configurations for the different tools in its ecosystem.
@@ -121,10 +120,31 @@ export default defineConfig({
         }
       },
       {
+        files: ["apps/server/**/*"],
+        rules: {
+          "enforce-folder-suffixes/filename": [
+            "error",
+            { root: fileURLToPath(new URL("./apps/server/", import.meta.url)) }
+          ]
+        }
+      },
+      {
+        files: ["packages/api/**/*"],
+        rules: {
+          "enforce-folder-suffixes/filename": [
+            "error",
+            { root: fileURLToPath(new URL("./packages/api/", import.meta.url)) }
+          ]
+        }
+      },
+      {
         files: ["packages/logger/**/*"],
         rules: {
           "eslint/no-restricted-imports": "off",
-          "enforce-folder-suffixes/filename": ["error", { root: loggerRoot }]
+          "enforce-folder-suffixes/filename": [
+            "error",
+            { root: fileURLToPath(new URL("./packages/logger/", import.meta.url)) }
+          ]
         }
       }
     ],
@@ -132,7 +152,15 @@ export default defineConfig({
 
     // #region Shared lint rules
     rules: {
-      "architecture/package-public-api": ["error", { packages: [loggerRoot] }],
+      "architecture/package-public-api": [
+        "error",
+        {
+          packages: [
+            fileURLToPath(new URL("./packages/api/", import.meta.url)),
+            fileURLToPath(new URL("./packages/logger/", import.meta.url))
+          ]
+        }
+      ],
       // Rules from the original `vp create` default ruleset
       "vite-plus/prefer-vite-plus-imports": "error",
       // Tanstack Router rules, ref: https://tanstack.com/router/latest/docs/eslint/eslint-plugin-router

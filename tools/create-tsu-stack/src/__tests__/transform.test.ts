@@ -49,6 +49,8 @@ async function fixture(): Promise<string> {
       'DATABASE_URL="postgres://postgres:postgres@localhost:5432/tsu-stack"\nVITE_SERVER_URL="http://localhost:5000/server"\n',
     "packages/i18n/messages/de.json": '{"name":"tsu-stack"}',
     "packages/i18n/messages/en.json": '{"name":"tsu-stack"}',
+    "packages/api/src/routers/private/__tests__/index.test.ts": "export {};",
+    "packages/api/src/server/routers/private/__tests__/index.test.ts": "export {};",
     "pnpm-lock.yaml": "lockfileVersion: 9",
     "tools/create-tsu-stack/package.json": '{"name":"create-tsu-stack"}'
   };
@@ -67,6 +69,8 @@ describe("template identity transformation", () => {
 
     expect(await pathExists(join(root, "tools/create-tsu-stack"))).toBe(false);
     expect(await pathExists(join(root, ".agents/cli.md"))).toBe(false);
+    expect(await pathExists(join(root, "packages/api/src/routers/private/__tests__/index.test.ts"))).toBe(false);
+    expect(await pathExists(join(root, "packages/api/src/server/routers/private/__tests__/index.test.ts"))).toBe(false);
     expect(await readFile(join(root, "AGENTS.md"), "utf8")).toBe("# Moon Garden\nUse @moon-garden/core.\n\n");
     expect(await readFile(join(root, ".github/CONTRIBUTING.md"), "utf8")).toBe(
       "# Contributing\n\n## Commit Conventions\n\nUse Conventional Commits.\n\n" +

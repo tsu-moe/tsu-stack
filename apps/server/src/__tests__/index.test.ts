@@ -125,6 +125,19 @@ describe("operational rate limits", () => {
     expect(limited.headers.get("retry-after")).toBeTruthy();
   });
 
+  it("applies the browser log body limit before the general request limit", async () => {
+    const { app } = await loadApp();
+
+    const response = await app.request("/server/_logs/ingest", {
+      body: new Uint8Array(1024 * 1024 + 1),
+      headers: { "content-type": "application/json" },
+      method: "POST"
+    });
+
+    expect(response.status).toBe(413);
+    expect(await response.json()).toMatchObject({ message: "Log payload is too large" });
+  });
+
   it("limits database readiness checks per client", async () => {
     const { app } = await loadApp();
 

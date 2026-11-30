@@ -2,8 +2,9 @@
 
 Use the shared procedure factories. Choose `publicProcedure` for public reads, `protectedProcedure` for normal authenticated work, and [fresh protection](auth.md#sessions-and-guards) when revocation must take effect immediately.
 
-- Add OpenAPI metadata with `.meta(openapi({ method, description }))` using `openapi` from `@orpc/openapi`. Declare the Zod input when the operation accepts input, plus an explicit output schema. See the [health router](../packages/api/src/routers/health/index.ts).
-- Group server procedures by domain under `routers/<domain>/index.ts`, using names such as `byId`, `search`, `edit`, and `remove`. Keep DB access nearby and reserve API `lib/` for cross-router infrastructure.
+- Add OpenAPI metadata with `.meta(openapi({ method, description }))` using `openapi` from `@orpc/openapi`. Declare the Zod input when the operation accepts input, plus an explicit output schema. See the [health router](../packages/api/src/server/routers/health/index.ts).
+- Group procedures by domain under `packages/api/src/server/routers/<domain>/`, using names such as `byId`, `search`, `edit`, and `remove`. Keep DB access and transport-only schemas with the owning domain.
+- Import the router and context from `@tsu-stack/api/server` and the typed app client from `@tsu-stack/api/client/tanstack-start`. The server app constructs [RPC and OpenAPI handlers](../apps/server/src/orpc/handlers.ts) and dispatches requests through [Hono middleware](../apps/server/src/http/middleware/orpc.ts).
 - Source shared schemas from [Core](core.md). Keep transport-only shapes with the router. Return repo-native fields where possible and convert server-only values at the edge.
 
 ## Errors and outcomes

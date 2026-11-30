@@ -29,6 +29,10 @@ Create segments as needed. Use `ui/` for components, `api/` for remote requests 
 
 Keep app-wide settings in the app’s top-level `config/` segment and bootstrap entry points at the source root.
 
+## Organize the server app
+
+Keep process startup in `apps/server/src/index.ts` and compose Hono in `http/app.ts`. Mount endpoint groups as Hono sub-apps with `app.route()`. Keep request middleware and types under `http/` and construct the RPC and OpenAPI handlers in `orpc/`. Follow the folder suffix diagnostics for server source.
+
 ## Organize workspace packages
 
 Group package source by capability or runtime first. A focused package can put its segments directly under `src/`. Use domain folders for [Core](core.md) and separate runtime or integration owners when consumers need distinct entry points. Keep code used by multiple owners in private `src/shared/`. In [Logger](logging.md), `client/` and `server/` own their runtime code, server framework adapters have their own folders, and request ID logic is shared across runtimes.

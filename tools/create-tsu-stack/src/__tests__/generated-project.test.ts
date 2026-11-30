@@ -42,6 +42,7 @@ it.skipIf(!root)("generates the requested starter and keeps only downstream file
     ".agents/cli.md",
     ".github/scripts/scaffold",
     "packages/api/src/routers/private/__tests__/index.test.ts",
+    "packages/api/src/server/routers/private/__tests__/index.test.ts",
     "packages/i18n/src/paraglide/runtime.js",
     "pnpm-lock.yaml",
     "tools/create-tsu-stack"
