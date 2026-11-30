@@ -1,19 +1,5 @@
-/**
- * Default request ID header used to carry correlation across service calls.
- */
-export const REQUEST_ID_HEADER = "X-Request-Id";
-
-/**
- * Overrides request ID header selection, length limit, or fallback generation.
- * Use a custom generator for a trusted deterministic ID source such as a test fixture.
- */
-export type RequestIdOptions = {
-  generator?: () => string;
-  headerName?: string;
-  limitLength?: number;
-};
-
-const INVALID_REQUEST_ID_CHARS_REGEX = /[^\w\-=]/;
+import { INVALID_REQUEST_ID_CHARS_REGEX, REQUEST_ID_HEADER } from "#@/shared/request-id/constants/request-id.constant";
+import { type RequestIdOptions } from "#@/shared/request-id/types/request-id.type";
 
 /**
  * Reuses a request header when its ID matches the allowed characters and length.

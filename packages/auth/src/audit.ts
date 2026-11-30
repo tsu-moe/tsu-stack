@@ -1,6 +1,6 @@
 import { type BetterAuthOptions } from "better-auth";
 
-import { resolveRequestId } from "@tsu-stack/logger/request-id";
+import { resolveRequestId } from "@tsu-stack/logger";
 import { audit } from "@tsu-stack/logger/server";
 
 export const authAuditHooks = {

@@ -1,7 +1,7 @@
 import { createServerEntry } from "@tanstack/react-start/server";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { tanstackStartRequestLoggerMiddleware } from "#@/server/tanstack-start/middleware";
+import { tanstackStartRequestLoggerMiddleware } from "#@/server/tanstack-start/index";
 
 const requestLogger = vi.hoisted(() => {
   return {

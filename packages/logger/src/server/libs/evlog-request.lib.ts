@@ -1,40 +1,15 @@
 import { type AuditInput as EvlogAuditInput, type AuditableLogger } from "evlog";
 
-import { LogNameSchema, type LogName } from "#@/types";
+import { RESERVED_LOG_FIELDS, UNSAFE_LOG_KEYS } from "#@/server/constants/log-field-keys.constant";
+import {
+  type AuditInput,
+  type AuditSubject,
+  type JsonFields,
+  type JsonValue,
+  type LogFields
+} from "#@/server/types/request-log.type";
+import { LogNameSchema, type LogName } from "#@/shared/types/browser-log.type";
 
-type LogValue = string | number | bigint | boolean | null | undefined | LogObject | readonly LogValue[];
-type LogObject = { [key: string]: LogValue };
-export type LogFields = LogObject & { operation?: LogName };
-
-export type AuditInput = EvlogAuditInput & { action: LogName; outcome: NonNullable<EvlogAuditInput["outcome"]> };
-type AuditSubject = Omit<AuditInput, "outcome" | "reason">;
-
-type JsonValue = string | number | boolean | null | JsonFields | JsonValue[];
-type JsonFields = { [key: string]: JsonValue | undefined };
-
-const reservedFields = new Set([
-  "audit",
-  "event",
-  "source",
-  "service",
-  "environment",
-  "version",
-  "commitHash",
-  "region",
-  "requestId",
-  "hostname",
-  "path",
-  "method",
-  "status",
-  "timestamp",
-  "level",
-  "duration",
-  "durationMs",
-  "_forceKeep",
-  "_durationMs",
-  "_auditForceKeep"
-]);
-const unsafeKeys = new Set(["__proto__", "constructor", "prototype"]);
 let lastFailureAt: number | undefined;
 
 export function reportLoggingFailure() {
@@ -69,7 +44,7 @@ function jsonValue(value: unknown, depth: number, budget: { remaining: number })
   return Object.fromEntries(
     Object.entries(value)
       .slice(0, 64)
-      .filter(([key]) => !unsafeKeys.has(key))
+      .filter(([key]) => !UNSAFE_LOG_KEYS.has(key))
       .map(([key, field]) => [key, jsonValue(field, depth + 1, budget)])
   );
 }
@@ -79,7 +54,7 @@ function logFields(fields: LogFields): JsonFields {
   return Object.fromEntries(
     Object.keys(fields)
       .slice(0, 64)
-      .filter((key) => !reservedFields.has(key) && !unsafeKeys.has(key))
+      .filter((key) => !RESERVED_LOG_FIELDS.has(key) && !UNSAFE_LOG_KEYS.has(key))
       .filter((key) => key !== "operation" || LogNameSchema.safeParse(fields.operation).success)
       .map((key) => [key, jsonValue(fields[key], 0, budget)])
   );
@@ -139,22 +114,6 @@ export function requestLogger(logger: AuditableLogger) {
     })
   };
 }
-
-/**
- * Request-scoped logger supplied by Hono and TanStack Start middleware.
- * Use `set` for context, `outcome` for a completed result, `error` for a
- * failure owned by this boundary, and `audit` for a single audit record.
- * Finish enrichment before the request returns.
- *
- * @example
- * ```ts
- * function recordOrderFulfilled(logger: RequestLogger, orderId: string) {
- *   logger.set({ operation: "order.fulfill" });
- *   logger.outcome("order.fulfilled", { order: { id: orderId } });
- * }
- * ```
- */
-export type RequestLogger = ReturnType<typeof requestLogger>;
 
 export function standaloneLogger(logger: AuditableLogger, fields?: LogFields) {
   const scoped = requestLogger(logger);

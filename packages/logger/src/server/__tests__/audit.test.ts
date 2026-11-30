@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 
-import { honoLoggerMiddleware, type HonoLogVariables } from "#@/server/hono/middleware";
+import { honoLoggerMiddleware, type HonoLogVariables } from "#@/server/hono/index";
 import { createLogger, initLogger, REQUEST_LOG_SAMPLING } from "#@/server/index";
 
 const drain = vi.fn();

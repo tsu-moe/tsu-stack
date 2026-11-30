@@ -1,39 +1,20 @@
 import { createLogger } from "evlog";
-import { evlog as createEvlogHonoMiddleware, type EvlogHonoOptions } from "evlog/hono";
+import { evlog as createEvlogHonoMiddleware } from "evlog/hono";
 import { type MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { every } from "hono/combine";
 import { createMiddleware } from "hono/factory";
 import { HTTPException } from "hono/http-exception";
 import { routePath } from "hono/route";
-import { z } from "zod";
 
-import { REQUEST_ID_HEADER, resolveRequestId, type RequestIdOptions } from "#@/request-id";
-import { logSafely, reportLoggingFailure, requestLogger, type RequestLogger } from "#@/server/runtime";
-import { BrowserLogPayloadSchema, type BrowserLogPayload } from "#@/types";
-
-const ClientLogBatchSchema = z.array(BrowserLogPayloadSchema).max(50);
-
-/**
- * Hono app variables added by `honoLoggerMiddleware()`.
- *
- * @example
- * ```ts
- * import { Hono } from "hono";
- * import { type HonoLogVariables } from "@tsu-stack/logger/server/hono/middleware";
- *
- * const app = new Hono<HonoLogVariables>();
- * ```
- */
-export type HonoLogVariables = { Variables: { log: RequestLogger; requestId: string } };
-
-type HonoLoggerMiddlewareOptions = EvlogHonoOptions & {
-  requestIdOptions?: RequestIdOptions;
-};
-
-type HonoLogIngestionOptions = {
-  maxPayloadBytes?: number;
-};
+import { REQUEST_ID_HEADER, resolveRequestId } from "#@/index";
+import {
+  ClientLogBatchSchema,
+  type HonoLogIngestionOptions,
+  type HonoLoggerMiddlewareOptions
+} from "#@/server/hono/types/hono-log.type";
+import { logSafely, reportLoggingFailure, requestLogger } from "#@/server/libs/evlog-request.lib";
+import { type BrowserLogPayload } from "#@/shared/types/browser-log.type";
 
 /**
  * Installs request logging on a Hono app. Use `c.get("log")` to enrich the
@@ -42,7 +23,7 @@ type HonoLogIngestionOptions = {
  *
  * @example
  * ```ts
- * import { honoLoggerMiddleware } from "@tsu-stack/logger/server/hono/middleware";
+ * import { honoLoggerMiddleware } from "@tsu-stack/logger/server/hono";
  *
  * app.use("/*", honoLoggerMiddleware({ exclude: ["/health/live", "/_logs/ingest"] }));
  * app.get("/orders", (c) => {
@@ -98,7 +79,7 @@ export function honoLoggerMiddleware(options: HonoLoggerMiddlewareOptions = {}):
  *
  * @example
  * ```ts
- * import { honoLogIngestionMiddleware } from "@tsu-stack/logger/server/hono/middleware";
+ * import { honoLogIngestionMiddleware } from "@tsu-stack/logger/server/hono";
  *
  * app.post("/_logs/ingest", honoLogIngestionMiddleware());
  * ```

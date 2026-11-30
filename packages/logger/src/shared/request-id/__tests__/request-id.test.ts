@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { resolveRequestId } from "#@/request-id";
+import { resolveRequestId } from "#@/index";
 
 describe("resolveRequestId", () => {
   it("preserves a valid incoming request ID", () => {

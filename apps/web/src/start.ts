@@ -2,7 +2,7 @@ import { createCsrfMiddleware, createStart } from "@tanstack/react-start";
 
 import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web/env.isomorphic";
 import { LOG_SERVICES, REQUEST_LOG_SAMPLING, initLogger } from "@tsu-stack/logger/server";
-import { tanstackStartRequestLoggerMiddleware } from "@tsu-stack/logger/server/tanstack-start/middleware";
+import { tanstackStartRequestLoggerMiddleware } from "@tsu-stack/logger/server/tanstack-start";
 
 // We load it in vite.config.ts because they are originally from ENV_WEB_SERVER variables
 declare const __BUILD_SOURCE_COMMIT__: string;

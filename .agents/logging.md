@@ -2,6 +2,8 @@
 
 Use evlog through `@tsu-stack/logger`. Keep routine telemetry sparse. Log meaningful business outcomes, actionable operational failures, and security or accountability events. Remove temporary debugging logs before handoff.
 
+Use the package root for request IDs, `/client` for browser logging, and `/server` for server logging and audit. Import Hono and TanStack Start middleware from `/server/hono` and `/server/tanstack-start` respectively. See [Workspace packages](organization.md#organize-workspace-packages) for the layout and public API convention.
+
 ## Business-critical features
 
 Instrument critical workflows in the same change. Choose a stable operation, attach an opaque business record ID, and carry the request or workflow correlation ID across jobs and callbacks. Record a retained terminal outcome after the result is known. Include safe state, attempt, or reason fields. Verify a representative success and actionable failure or denial. See [Testing](testing.md) for focused boundary coverage.

@@ -22,13 +22,19 @@ Imports flow from `routes → pages → widgets → features → entities → sh
 Create segments as needed. Use `ui/` for components, `api/` for remote requests and cache updates, `hooks/` for React behavior, `lib/` for logic and integrations, `utils/` for pure helpers, and `config/` for declarative settings. Use `types/` for schemas and types used across segments, `stores/` for Zustand state, `assets/` for media, and `content/` for authored material such as MDX.
 
 - Use `*.query.ts` and `*.mutation.ts` for Query modules, and expose query options through the barrel when routes need them. Use `*.store.ts` and `*.config.ts` for stores and config.
-- Name dedicated React hook modules `use-*.hook.ts` across apps and packages. Keep query and mutation hooks in their respective modules. The shared scroll hook uses `packages/ui/hooks/use-scroll.ts`.
+- Name dedicated React hook modules `use-*.hook.ts`. Keep query and mutation hooks in their respective modules.
 - Keep single-use types with their consumer. Use `types/index.ts` for shared types or split by subject with `*.type.ts` filenames. Keep auth Zod schemas in `types/`. Name a single module `<slice>.types.ts` or split by subject with `<subject>.type.ts`.
 - Keep business state with its owner. When a store must coordinate across domains, keep typed Zustand `*.slice.ts` creators with those domains and compose them in `shared/stores/`.
 - Keep media in the owner’s `assets/` directory and move it to the closest common owner as reuse grows. Use `public/img/<purpose>/` for broadly used images that need a public URL. Preserve established manifest, favicon, and Open Graph paths.
 
 Keep app-wide settings in the app’s top-level `config/` segment and bootstrap entry points at the source root.
 
-## Share contracts across packages
+## Organize workspace packages
 
-Group contracts and pure logic used by multiple packages into domains in the core package. Put schemas and inferred types in `types.ts`, support constants in `constants.ts`, pure helpers in `utils.ts`, and tests beside the domain. Export each domain through its `index.ts` and prefer domain subpaths. Use the package’s configured internal alias for private modules.
+Group package source by capability or runtime first. A focused package can put its segments directly under `src/`. Use domain folders for [Core](core.md) and separate runtime or integration owners when consumers need distinct entry points. Keep code used by multiple owners in private `src/shared/`. In [Logger](logging.md), `client/` and `server/` own their runtime code, server framework adapters have their own folders, and request ID logic is shared across runtimes.
+
+- Create purpose-specific segments inside each owner. Use `types/` for named types and schemas, `constants/` for fixed values, `config/` for settings, `utils/` for pure helpers, `lib/` for domain logic, and `libs/` for library integrations. Keep tests beside the owner in `__tests__/`. Put named definitions in their owner’s segment even with a single consumer. Use lint diagnostics for filename details.
+- Use explicit `package.json` exports backed by `index.ts` for each public capability. Use the package root for a coherent public API and add named subpaths when consumers need a distinct capability or runtime. Export public types with the capability they describe. Use the package’s internal alias for private modules and import other packages through their declared public entries.
+- The [workspace config](../vite.config.ts) shows which lint profiles are active. Logger is the reference implementation. Preserve UI’s shadcn import layout and limit its filename checks to `utils/` when enabling them. Preserve i18n’s generated and handwritten entry points and layout.
+
+Keep app-specific work with its app owner. Ask the user where to place a credible cross-app or cross-repository capability when you can identify a second consumer or a standalone contract with a clear reuse case. State the evidence and proposed home. If that decision is likely to recur, offer a standing automatic-placement preference once.

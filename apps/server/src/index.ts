@@ -27,7 +27,7 @@ import { appRouter } from "@tsu-stack/api/routers/index";
 import { auth, generateAuthOpenApiSchema } from "@tsu-stack/auth/index";
 import { migrateDatabase } from "@tsu-stack/db";
 import { ENV_SERVER } from "@tsu-stack/env/server/env";
-import { REQUEST_ID_HEADER } from "@tsu-stack/logger/request-id";
+import { REQUEST_ID_HEADER } from "@tsu-stack/logger";
 import {
   createLogger,
   createRequestLogger,
@@ -35,11 +35,7 @@ import {
   parseError,
   type RequestLogger
 } from "@tsu-stack/logger/server";
-import {
-  honoLogIngestionMiddleware,
-  honoLoggerMiddleware,
-  type HonoLogVariables
-} from "@tsu-stack/logger/server/hono/middleware";
+import { honoLogIngestionMiddleware, honoLoggerMiddleware, type HonoLogVariables } from "@tsu-stack/logger/server/hono";
 
 import { type ClientIpVariables, clientIpMiddleware, withAuthRequestContext } from "#@/shared/lib/client-ip";
 import "#@/shared/lib/logger";

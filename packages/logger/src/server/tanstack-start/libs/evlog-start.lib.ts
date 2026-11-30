@@ -2,14 +2,10 @@ import { createMiddleware, getGlobalStartContext } from "@tanstack/react-start";
 import { getResponseStatus, setResponseHeader } from "@tanstack/react-start/server";
 import { createRequestLogger } from "evlog";
 
-import { REQUEST_ID_HEADER, resolveRequestId, type RequestIdOptions } from "#@/request-id";
-import { logSafely, requestLogger, type LogFields, type RequestLogger } from "#@/server/runtime";
-
-type LoggerMiddlewareOptions = {
-  context?: LogFields;
-  requestIdOptions?: RequestIdOptions;
-  excludePaths?: string[];
-};
+import { REQUEST_ID_HEADER, resolveRequestId, type RequestIdOptions } from "#@/index";
+import { logSafely, requestLogger } from "#@/server/libs/evlog-request.lib";
+import { type LoggerMiddlewareOptions } from "#@/server/tanstack-start/types/start-log.type";
+import { type RequestLogger } from "#@/server/types/request-log.type";
 
 function injectRequestIdMiddleware(options: RequestIdOptions = {}) {
   return createMiddleware().server(({ next, request }) =>
@@ -55,7 +51,7 @@ function requestErrorStatus(error: unknown) {
  * @example
  * ```ts
  * import { createStart } from "@tanstack/react-start";
- * import { tanstackStartRequestLoggerMiddleware } from "@tsu-stack/logger/server/tanstack-start/middleware";
+ * import { tanstackStartRequestLoggerMiddleware } from "@tsu-stack/logger/server/tanstack-start";
  *
  * export const startInstance = createStart(() => ({
  *   requestMiddleware: [tanstackStartRequestLoggerMiddleware({ excludePaths: ["/health"] })],
@@ -133,11 +129,4 @@ export function getTanstackStartRequestLogger() {
     throw new Error("TanStack Start request logger is unavailable");
   }
   return context.logger;
-}
-
-declare module "@tanstack/react-start" {
-  // @ts-expect-error - module augmentation to add our custom RouterAppContext to TanStack Router's createRouter generic
-  type Register = {
-    requestMiddleware: readonly [ReturnType<typeof tanstackStartRequestLoggerMiddleware>];
-  };
 }

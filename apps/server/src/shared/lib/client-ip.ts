@@ -3,7 +3,7 @@ import { BlockList, isIP } from "node:net";
 import { getConnInfo } from "@hono/node-server/conninfo";
 import { createMiddleware } from "hono/factory";
 
-import { REQUEST_ID_HEADER } from "@tsu-stack/logger/request-id";
+import { REQUEST_ID_HEADER } from "@tsu-stack/logger";
 
 const CLIENT_IP_HEADER = "x-tsu-client-ip";
 

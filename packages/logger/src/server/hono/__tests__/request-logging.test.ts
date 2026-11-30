@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { expect, it, vi } from "vite-plus/test";
 
-import { honoLoggerMiddleware, type HonoLogVariables } from "#@/server/hono/middleware";
+import { honoLoggerMiddleware, type HonoLogVariables } from "#@/server/hono/index";
 import { initLogger } from "#@/server/index";
 
 initLogger({ silent: true });

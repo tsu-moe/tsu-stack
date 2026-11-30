@@ -1,9 +1,12 @@
+import { fileURLToPath } from "node:url";
+
 import { defineConfig } from "vite-plus";
 
 import { getBaseFormatOptions } from "@tsu-stack/vite-plus/base-config.fmt";
 import { tanstackStartFsdLint } from "@tsu-stack/vite-plus/tanstack-start-fsd.lint";
 
 const loggingImportRestriction = { group: ["evlog", "evlog/**"], message: "Use @tsu-stack/logger." };
+const loggerRoot = fileURLToPath(new URL("./packages/logger/", import.meta.url));
 
 /**
  * Defines top-level Vite+ configurations for the different tools in its ecosystem.
@@ -74,6 +77,8 @@ export default defineConfig({
     ],
     jsPlugins: [
       { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
+      { name: "architecture", specifier: "./tools/eslint-plugin-architecture/src/index.ts" },
+      { name: "enforce-folder-suffixes", specifier: "./tools/enforce-folder-suffixes/src/index.ts" },
       { name: "react-hooks-js", specifier: "eslint-plugin-react-hooks" },
       /**
        * FIXME: Plugins with "/" in name have to be aliased for now
@@ -117,13 +122,17 @@ export default defineConfig({
       },
       {
         files: ["packages/logger/**/*"],
-        rules: { "eslint/no-restricted-imports": "off" }
+        rules: {
+          "eslint/no-restricted-imports": "off",
+          "enforce-folder-suffixes/filename": ["error", { root: loggerRoot }]
+        }
       }
     ],
     // #endregion
 
     // #region Shared lint rules
     rules: {
+      "architecture/package-public-api": ["error", { packages: [loggerRoot] }],
       // Rules from the original `vp create` default ruleset
       "vite-plus/prefer-vite-plus-imports": "error",
       // Tanstack Router rules, ref: https://tanstack.com/router/latest/docs/eslint/eslint-plugin-router
