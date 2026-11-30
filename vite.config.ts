@@ -37,6 +37,8 @@ export default defineConfig({
       }
     ],
     ignorePatterns: [
+      // Preserve upstream rule numbers in the Unslop skill.
+      ".agents/skills/unslop/SKILL.md",
       "pnpm-lock.yaml",
       "package-lock.json",
       "yarn.lock",
