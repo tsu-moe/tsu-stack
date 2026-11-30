@@ -7,6 +7,7 @@ Use Vite+ with the pinned pnpm workspace (`vp` for scripts and packages, `vpx` f
 Ask about agent guidance only when the requested work conflicts with an existing convention in `AGENTS.md` or `.agents/`. Explain the conflict and wait for confirmation unless the user already explicitly resolved it. Proceed with routine changes and new conventions without prompting. Edit agent guidance when the user explicitly requests or approves the change.
 
 - [Project organization](.agents/organization.md) for file ownership, layers, and imports.
+- [Code comments](.agents/comments.md) for comment rules and enforceable conventions.
 - [Workflow](.agents/workflow.md) for skills, verification, and operational approvals.
 - [Implementation guides](.agents/end-to-end-features.md) for web, API, and platform work.
 - [Scaffolding CLI](.agents/cli.md).
