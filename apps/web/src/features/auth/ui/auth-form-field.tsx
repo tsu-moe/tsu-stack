@@ -18,10 +18,9 @@ type AuthTextField = {
 export function renderAuthFormField({ label, ...inputProps }: AuthFormFieldOptions) {
   return (field: AuthTextField) => (
     <Field name={field.name} invalid={field.state.meta.errors.length > 0}>
-      <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+      <FieldLabel>{label}</FieldLabel>
       <Input
         {...inputProps}
-        id={field.name}
         name={field.name}
         onBlur={field.handleBlur}
         onChange={(event) => field.handleChange(event.target.value)}

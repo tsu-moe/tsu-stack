@@ -255,7 +255,7 @@ const Marquee = React.forwardRef<HTMLDivElement, MarqueeProps>(function Marquee(
             className="flex shrink-0 items-center gap-[var(--marquee-gap)] whitespace-nowrap"
             data-copy={index > 0 ? "true" : undefined}
             data-slot="marquee-group"
-            key={index}
+            key={index /* oxlint-disable-line react-doctor/no-array-index-as-key -- Copies have fixed positions. */}
             ref={index === 0 ? firstGroupRef : index === 1 ? secondGroupRef : undefined}
           >
             {children}

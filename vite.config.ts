@@ -4,6 +4,7 @@ import { defineConfig } from "vite-plus";
 
 import { getBaseFormatOptions } from "@tsu-stack/vite-plus/base-config.fmt";
 import { folderSuffixLintOverrides } from "@tsu-stack/vite-plus/folder-suffixes.lint";
+import { reactDoctorLintOverrides } from "@tsu-stack/vite-plus/react-doctor.lint";
 import { tanstackStartFsdLint } from "@tsu-stack/vite-plus/tanstack-start-fsd.lint";
 
 const loggingImportRestriction = { group: ["evlog", "evlog/**"], message: "Use @tsu-stack/logger." };
@@ -80,6 +81,7 @@ export default defineConfig({
       { name: "architecture", specifier: "./tools/eslint-plugin-architecture/src/index.ts" },
       { name: "enforce-folder-suffixes", specifier: "./tools/enforce-folder-suffixes/src/index.ts" },
       { name: "react-hooks-js", specifier: "eslint-plugin-react-hooks" },
+      { name: "react-doctor", specifier: "oxlint-plugin-react-doctor" },
       /**
        * FIXME: Plugins with "/" in name have to be aliased for now
        * @see {@link https://github.com/oxc-project/oxc/issues/14557}
@@ -121,6 +123,7 @@ export default defineConfig({
         }
       },
       ...folderSuffixLintOverrides,
+      ...reactDoctorLintOverrides,
       {
         files: ["packages/logger/**/*"],
         rules: {

@@ -1,7 +1,7 @@
 import { m } from "@tsu-stack/i18n/messages";
 import { type NavigateTo } from "@tsu-stack/i18n/tanstack-start/types";
 
-import { AuthFormActions, AuthPanel, renderAuthFormField } from "@/features/auth";
+import { AuthForm, AuthFormActions, AuthPanel, renderAuthFormField } from "@/features/auth";
 
 import { useCreateAnAccountForm } from "@/pages/create-an-account/hooks/use-create-an-account-form.hook";
 
@@ -11,15 +11,7 @@ export function CreateAnAccountPage({ redirectTo }: { redirectTo: NavigateTo }) 
 
   return (
     <AuthPanel title={m.auth__create_account_title()}>
-      <form
-        aria-busy={signUpMutation.isPending}
-        className="flex flex-col gap-2"
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (!submitDisabled) void form.handleSubmit();
-        }}
-      >
+      <AuthForm pending={signUpMutation.isPending} disabled={submitDisabled} submit={() => form.handleSubmit()}>
         <form.Field name="name">
           {renderAuthFormField({
             autoComplete: "name",
@@ -64,7 +56,7 @@ export function CreateAnAccountPage({ redirectTo }: { redirectTo: NavigateTo }) 
           submitDisabled={submitDisabled}
           submitLabel={signUpMutation.isPending ? m.auth__creating_account() : m.auth__create_account()}
         />
-      </form>
+      </AuthForm>
     </AuthPanel>
   );
 }

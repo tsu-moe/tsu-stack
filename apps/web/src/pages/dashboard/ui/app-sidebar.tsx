@@ -49,14 +49,14 @@ export function AppSidebar({ activeHash }: { activeHash: string }) {
         </DashboardMenuButton>
       </SidebarHeader>
       <SidebarContent>
-        {navGroups.map((group, index) => (
-          <NavGroup key={`sidebar-group-${index}`} {...group} activeHash={activeHash} />
+        {navGroups.map((group) => (
+          <NavGroup key={group.id} {...group} activeHash={activeHash} />
         ))}
       </SidebarContent>
       <SidebarFooter className="border-t">
         <SidebarMenu>
           {footerNavLinks.map((item) => (
-            <SidebarMenuItem key={item.title}>
+            <SidebarMenuItem key={item.hash}>
               <DashboardMenuButton
                 className="text-xs text-muted-foreground [&>svg]:size-3.5"
                 isActive={item.hash === activeHash}

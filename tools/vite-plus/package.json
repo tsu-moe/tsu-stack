@@ -6,6 +6,7 @@
   "exports": {
     "./base-config.fmt": "./base-config.fmt.ts",
     "./folder-suffixes.lint": "./folder-suffixes.lint.ts",
+    "./react-doctor.lint": "./react-doctor.lint.ts",
     "./tanstack-start-fsd.lint": "./tanstack-start-fsd.lint.ts"
   },
   "publishConfig": {

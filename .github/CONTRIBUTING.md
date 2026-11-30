@@ -36,6 +36,8 @@ The starter smoke checks that the entry page serves HTML. If your app starts on 
 
 ## Pull Request Process
 
+Run `vp run check` from the workspace root before opening a pull request. The command includes the Fallow dead-code and duplication scan used by CI.
+
 Open a pull request with a summary of the change and how you verified it. Link any related issue so reviewers can follow the discussion.
 
 ## Issue Report Process

@@ -1,6 +1,6 @@
 import { ProgressProvider as RawProgressProvider, useProgress } from "@bprogress/react";
 import { useRouter } from "@tanstack/react-router";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 
 /**
  * Delay in milliseconds before showing the progress bar.
@@ -12,36 +12,29 @@ const PROGRESS_DELAY_MS = 175;
 function ProgressBarSubscriber() {
   const router = useRouter();
   const { start, stop } = useProgress();
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const isNavigatingRef = useRef(false);
-
+  // react-doctor-disable-next-line react-doctor/effect-needs-cleanup -- Teardown invokes clearAndStop to cancel the navigation timer.
   useEffect(() => {
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    let isNavigating = false;
+
     const clearAndStop = () => {
-      isNavigatingRef.current = false;
-
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-        timeoutRef.current = null;
-      }
-
+      isNavigating = false;
+      clearTimeout(timeout);
+      timeout = undefined;
       stop();
     };
 
     const unsubBeforeLoad = router.subscribe("onBeforeLoad", ({ pathChanged }) => {
       if (!pathChanged) return;
 
-      isNavigatingRef.current = true;
+      isNavigating = true;
+      clearTimeout(timeout);
 
-      // Clear any existing timeout
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-
-      timeoutRef.current = setTimeout(() => {
-        if (isNavigatingRef.current && router.state.isLoading) {
+      timeout = setTimeout(() => {
+        if (isNavigating && router.state.isLoading) {
           start();
         }
-        timeoutRef.current = null;
+        timeout = undefined;
       }, PROGRESS_DELAY_MS);
     });
 
@@ -50,10 +43,7 @@ function ProgressBarSubscriber() {
     return () => {
       unsubBeforeLoad();
       unsubResolved();
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-      stop();
+      clearAndStop();
     };
   }, [router, start, stop]);
 

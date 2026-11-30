@@ -2,7 +2,7 @@ import { m } from "@tsu-stack/i18n/messages";
 import { type NavigateTo } from "@tsu-stack/i18n/tanstack-start/types";
 import { Separator, SeparatorContent } from "@tsu-stack/ui/components/separator";
 
-import { AuthFormActions, AuthPanel, renderAuthFormField } from "@/features/auth";
+import { AuthForm, AuthFormActions, AuthPanel, renderAuthFormField } from "@/features/auth";
 
 import { useSignInForm } from "@/pages/sign-in/hooks/use-sign-in-form.hook";
 
@@ -18,14 +18,11 @@ export function SignInPage({ redirectTo }: { redirectTo: NavigateTo }) {
       <Separator>
         <SeparatorContent className="text-xs text-muted-foreground">{m.auth__or()}</SeparatorContent>
       </Separator>
-      <form
-        aria-busy={signInMutation.isPending}
-        className="-mt-2 flex flex-col gap-2"
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (!submitDisabled) void form.handleSubmit();
-        }}
+      <AuthForm
+        className="-mt-2"
+        pending={signInMutation.isPending}
+        disabled={submitDisabled}
+        submit={() => form.handleSubmit()}
       >
         <form.Field name="email">
           {renderAuthFormField({
@@ -53,7 +50,7 @@ export function SignInPage({ redirectTo }: { redirectTo: NavigateTo }) {
           submitDisabled={submitDisabled}
           submitLabel={signInMutation.isPending ? m.auth__signing_in() : m.auth__sign_in()}
         />
-      </form>
+      </AuthForm>
     </AuthPanel>
   );
 }

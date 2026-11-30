@@ -38,11 +38,12 @@ function matches(e: KeyboardEvent, norm: string): boolean {
   const segs = norm.split("+");
   const wantMods = segs.filter(isMod);
   const wantKey = segs.find((p) => !isMod(p));
-  const haveMods = [e.ctrlKey && "ctrl", e.altKey && "alt", e.shiftKey && "shift", e.metaKey && "meta"].filter(
-    Boolean
-  ) as string[];
-
-  if (wantMods.length !== haveMods.length || !wantMods.every((m) => haveMods.includes(m))) {
+  if (
+    e.ctrlKey !== wantMods.includes("ctrl") ||
+    e.altKey !== wantMods.includes("alt") ||
+    e.shiftKey !== wantMods.includes("shift") ||
+    e.metaKey !== wantMods.includes("meta")
+  ) {
     return false;
   }
   return e.key.toLowerCase() === wantKey;
