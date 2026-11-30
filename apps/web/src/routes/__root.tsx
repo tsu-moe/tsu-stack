@@ -23,7 +23,6 @@ import { ThemeInitializer, ThemeProvider } from "@/shared/ui/theme-switcher";
 
 import { DefaultErrorPage } from "@/pages/default-error";
 
-// Root route with shared context for the entire app, inject them in router.tsx
 type RouterAppContext = {
   queryClient: QueryClient;
 };

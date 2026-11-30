@@ -34,7 +34,6 @@ const ROUTES_TO_PRERENDER: FileRouteTypes["fullPaths"][] = [
 ];
 
 const PAGES_PRERENDER_CONFIG = [
-  // Also prerender the default locale without the locale prefix
   ...ROUTES_TO_PRERENDER.map((path) => {
     return {
       path: path.replace("{-$locale}/", ""),
@@ -85,7 +84,6 @@ export default defineConfig({
     host: "127.0.0.1"
   },
   base: WEB_BASE_PATH,
-  // Restart the dev server when env files in this directory change
   envDir: resolve(import.meta.dirname, "../../packages/env"),
   resolve: {
     alias: {
@@ -125,7 +123,6 @@ export default defineConfig({
     paraglideVitePlugin({
       basePath: WEB_BASE_PATH
     }),
-    /** @see {@link https://tanstack.com/start/latest/docs/framework/react/guide/hosting} */
     nitro({
       baseURL: WEB_BASE_PATH,
       rolldownConfig: {

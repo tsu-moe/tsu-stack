@@ -18,7 +18,6 @@
     "strictNullChecks": true,
     "types": ["node"],
 
-    /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,

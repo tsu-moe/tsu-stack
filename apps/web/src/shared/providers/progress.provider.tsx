@@ -2,11 +2,6 @@ import { ProgressProvider as RawProgressProvider, useProgress } from "@bprogress
 import { useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 
-/**
- * Delay in milliseconds before showing the progress bar.
- * Only shows if navigation takes longer than this threshold.
- * This usually never happens unless the user has a very slow device or network.
- */
 const PROGRESS_DELAY_MS = 175;
 
 function ProgressBarSubscriber() {

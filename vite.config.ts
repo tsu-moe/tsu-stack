@@ -9,22 +9,15 @@ import { tanstackStartFsdLint } from "@tsu-stack/vite-plus/tanstack-start-fsd.li
 
 const loggingImportRestriction = { group: ["evlog", "evlog/**"], message: "Use @tsu-stack/logger." };
 
-/**
- * Defines top-level Vite+ configurations for the different tools in its ecosystem.
- * @see {@link https://viteplus.dev/config}
- */
 export default defineConfig({
-  // Commit hooks - https://viteplus.dev/guide/commit-hooks
   staged: {
     "*": "vp run fix"
   },
 
-  // Vitest - https://vitest.dev/config
   test: {
     include: ["{apps,packages,tools}/*/src/**/__tests__/*.test.ts"]
   },
 
-  // Oxfmt - https://oxc.rs/docs/guide/usage/formatter/config.html
   fmt: {
     ...getBaseFormatOptions(),
     overrides: [
@@ -59,9 +52,7 @@ export default defineConfig({
     ]
   },
 
-  // Oxlint - https://oxc.rs/docs/guide/usage/linter/config
   lint: {
-    // #region Shared lint config
     env: {
       browser: true,
       builtin: true,
@@ -99,9 +90,6 @@ export default defineConfig({
     ],
     options: { typeAware: true, typeCheck: true },
     plugins: ["eslint", "react", "react-perf", "jsx-a11y", "typescript", "import", "promise", "jest", "unicorn"],
-    // #endregion
-
-    // #region App and package lint overrides
     overrides: [
       {
         files: ["apps/web/src/**/*.ts", "apps/web/src/**/*.tsx"],
@@ -133,9 +121,6 @@ export default defineConfig({
         }
       }
     ],
-    // #endregion
-
-    // #region Shared lint rules
     rules: {
       "architecture/package-public-api": [
         "error",
@@ -198,7 +183,6 @@ export default defineConfig({
       "react-hooks-js/syntax": "off",
       "react-hooks-js/todo": "off",
 
-      // You can add more rules from: https://oxc.rs/docs/guide/usage/linter/rules.html?sort=fix&dir=asc&has_fix=true
       "eslint/arrow-body-style": ["error", "as-needed", { requireReturnForObjectLiteral: true }],
       "eslint/no-restricted-imports": ["error", { patterns: [loggingImportRestriction] }],
       "typescript/ban-ts-comment": "error",
@@ -248,6 +232,5 @@ export default defineConfig({
       "jest/valid-title": "error",
       "eslint/yoda": "warn"
     }
-    // #endregion
   }
 });

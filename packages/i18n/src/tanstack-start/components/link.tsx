@@ -32,7 +32,6 @@ export const Link: FC<LinkProps> = (props) => {
     );
   }
 
-  // Strip any existing locale prefix to avoid duplication
   const cleanTo = stripLocalePrefix(props.to as string);
 
   return (

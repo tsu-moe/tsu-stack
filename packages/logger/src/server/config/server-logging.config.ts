@@ -38,7 +38,6 @@ const DEFAULT_REDACT_PATHS = [
   "error.statusText",
   "error.why",
   "idToken"
-  // TODO: Add more if you plan to use more sensitive paths
 ];
 
 export const DEFAULT_SERVER_LOGGER_CONFIG = {

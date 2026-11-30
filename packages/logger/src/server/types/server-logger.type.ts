@@ -2,7 +2,4 @@ import { type LoggerConfig as EvlogLoggerConfig, type ParsedError as EvlogParsed
 
 export type ServerLoggerConfig = EvlogLoggerConfig;
 
-/**
- * Parsed structured error returned by `parseError`.
- */
 export type ParsedError = EvlogParsedError;
