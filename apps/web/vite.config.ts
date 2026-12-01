@@ -7,7 +7,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
-import { defineConfig } from "vite-plus";
+import { defineConfig, mergeConfig } from "vite-plus";
 
 import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
 import { ENV_WEB_SERVER } from "@tsu-stack/env/web/server";
@@ -52,7 +52,7 @@ const PAGES_PRERENDER_CONFIG = [
   )
 ];
 
-export default defineConfig({
+const config = defineConfig({
   environments: {
     client: {
       build: {
@@ -66,14 +66,7 @@ export default defineConfig({
     },
     ssr: {
       optimizeDeps: {
-        /**
-         * Force React and its SSR entrypoints to be pre-bundled in the initial optimization pass.
-         * Without this, the Cloudflare SSR environment can load React from both Vite's
-         * dependency cache and the workspace package path, which creates separate hook
-         * dispatchers and results in an "Invalid hook call" in dev.
-         * Track this GitHub issue for updates:
-         * @see {@link https://github.com/TanStack/router/issues/7119}
-         */
+        // Pre-bundle React and the renderer together. https://github.com/TanStack/router/issues/7119
         include: ["react", "react-dom", "react-dom/server", "react/jsx-runtime", "react/jsx-dev-runtime"]
       }
     }
@@ -160,4 +153,21 @@ export default defineConfig({
     }),
     generatePrivateSourceMaps()
   ]
+});
+
+export default defineConfig(({ command, isPreview }) => {
+  if (command === "serve" && !isPreview) {
+    return mergeConfig(config, {
+      resolve: {
+        alias: [
+          {
+            // Filesystem imports bypass Vite's optimized entry for the bare React specifier.
+            find: /^.*[/\\]node_modules[/\\]react[/\\](?:index\.js|cjs[/\\]react\.development\.js)(?:\?v=\w+)?$/u,
+            replacement: "react"
+          }
+        ]
+      }
+    });
+  }
+  return config;
 });
