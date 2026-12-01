@@ -14,7 +14,7 @@ export function AppBreadcrumbs({ page }: { page?: AppBreadcrumbPage | null }) {
   }
 
   return (
-    <Breadcrumb aria-label={m.dashboard_page__breadcrumb_label()}>
+    <Breadcrumb aria-label={m.dashboard_page__breadcrumb_label()} className="flex items-center">
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbPage className="flex items-center gap-2 [&>svg]:size-3.5">
