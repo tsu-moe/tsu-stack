@@ -132,14 +132,6 @@ vp run deploy
 
 Connect the project to [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) and select the branch containing the Worker variant. Set the build and deploy commands and configure the build variables and Worker runtime secrets in Cloudflare. Verify the account, Worker, and database before enabling deploys that apply migrations.
 
-### Browser source maps
-
-The web build archives hidden browser source maps under `apps/web/.cache/browser-source-maps/<git-sha>/<build-directory>/`. Retain the archive from the build that produced the deployed assets. Store it with restricted access. Match the Git SHA and hashed JavaScript filename to find the map. If the archive is labeled `unversioned`, record the Git SHA of the deployed build.
-
-- If you deploy with the supplied Coolify Compose file, the web image uses the `coolify-with-source-maps` target. Use `docker cp` on the deployment host to save `/usr/local/share/tsu-stack/browser-source-maps.tar.gz` from the web container before removing it.
-- For other Dockerfile deployments with restricted image access, opt into `coolify-with-source-maps` if your platform supports selecting a target. If you deploy the `production` target, export `/tmp/browser-source-maps.tar.gz` from the builder during the same build and retain it separately.
-- For Workers, retain the archive in the build job that produces the Wrangler deployment output. Keep it outside the Worker asset directory.
-
 ### Dokploy
 
 [Dokploy](https://dokploy.com) is not a deployment target for this Worker template. Use the Node merged template for Dokploy.
