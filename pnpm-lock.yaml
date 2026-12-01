@@ -635,6 +635,9 @@ importers:
       '@tsu-stack/tsconfig':
         specifier: workspace:*
         version: link:../../tools/tsconfig
+      '@tsu-stack/vite-plus':
+        specifier: workspace:*
+        version: link:../../tools/vite-plus
       '@types/mdx':
         specifier: 'catalog:'
         version: 2.0.14

@@ -1,14 +1,57 @@
 import { type AuditInput as EvlogAuditInput, type AuditableLogger } from "evlog";
 
-import { RESERVED_LOG_FIELDS, UNSAFE_LOG_KEYS } from "#@/server/constants/log-field-keys.constant";
-import {
-  type AuditInput,
-  type AuditSubject,
-  type JsonFields,
-  type JsonValue,
-  type LogFields
-} from "#@/server/types/request-log.type";
-import { LogNameSchema, type LogName } from "#@/shared/types/browser-log.type";
+import { LogNameSchema, type LogName } from "#@/shared/lib/diagnostics.lib";
+import { TRACE_ID_PATTERN } from "#@/shared/lib/request-context.lib";
+
+type LogValue = string | number | bigint | boolean | null | undefined | LogObject | readonly LogValue[];
+type LogObject = { [key: string]: LogValue };
+export type LogFields = LogObject & { operation?: LogName };
+
+export type AuditInput = EvlogAuditInput & { action: LogName; outcome: NonNullable<EvlogAuditInput["outcome"]> };
+type AuditSubject = Omit<AuditInput, "outcome" | "reason">;
+
+type JsonValue = string | number | boolean | null | JsonFields | JsonValue[];
+type JsonFields = { [key: string]: JsonValue | undefined };
+
+/**
+ * Request-scoped logger supplied by Hono and TanStack Start middleware.
+ * Use `set` for context, `outcome` for a completed result, `error` for a
+ * failure owned by this boundary, and `audit` for a single audit record.
+ * Finish enrichment before the request returns.
+ *
+ * @example
+ * ```ts
+ * function recordOrderFulfilled(logger: RequestLogger, orderId: string) {
+ *   logger.set({ operation: "order.fulfill" });
+ *   logger.outcome("order.fulfilled", { order: { id: orderId } });
+ * }
+ * ```
+ */
+export type RequestLogger = ReturnType<typeof requestLogger>;
+
+const RESERVED_LOG_FIELDS = new Set([
+  "audit",
+  "event",
+  "source",
+  "service",
+  "environment",
+  "version",
+  "commitHash",
+  "region",
+  "requestId",
+  "hostname",
+  "path",
+  "method",
+  "status",
+  "timestamp",
+  "level",
+  "duration",
+  "durationMs",
+  "_forceKeep",
+  "_durationMs",
+  "_auditForceKeep"
+]);
+const UNSAFE_LOG_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
 let lastFailureAt: number | undefined;
 
@@ -56,8 +99,15 @@ function logFields(fields: LogFields): JsonFields {
       .slice(0, 64)
       .filter((key) => !RESERVED_LOG_FIELDS.has(key) && !UNSAFE_LOG_KEYS.has(key))
       .filter((key) => key !== "operation" || LogNameSchema.safeParse(fields.operation).success)
+      .filter(
+        (key) => key !== "traceId" || (typeof fields.traceId === "string" && TRACE_ID_PATTERN.test(fields.traceId))
+      )
       .map((key) => [key, jsonValue(fields[key], 0, budget)])
   );
+}
+
+export function keepRequestOutcome(status: number | undefined, event: unknown) {
+  return status === 408 || status === 429 || typeof event === "string";
 }
 
 export function normalizeAudit(input: AuditInput): EvlogAuditInput {
@@ -95,7 +145,7 @@ export function requestLogger(logger: AuditableLogger) {
     },
     /** Records a failure on the current event. The request boundary owns emission. */
     error(error: unknown, fields?: LogFields) {
-      const diagnostic = error instanceof Error || typeof error === "string" ? error : "A non-Error value was thrown";
+      const diagnostic = error instanceof Error ? error : "A non-Error value was thrown";
       logSafely(() => {
         if (fields) logger.error(diagnostic, logFields(fields));
         else logger.error(diagnostic);

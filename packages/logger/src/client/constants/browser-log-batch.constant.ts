@@ -1,2 +1,0 @@
-export const BROWSER_LOG_BATCH_SIZE = 25;
-export const BROWSER_LOG_MAX_EVENT_BYTES = 2048;
