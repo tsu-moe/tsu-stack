@@ -139,11 +139,11 @@ For a Worker deployment, start with the [PostgreSQL Worker](https://github.com/t
 
 ### Browser source maps
 
-The web build archives hidden browser source maps under `apps/web/.cache/browser-source-maps/<git-sha>/<build-directory>/`. Retain the archive from the same build as the deployed assets in restricted storage. Match the Git SHA and hashed JavaScript filename to find the map.
+The web build archives hidden browser source maps under `apps/web/.cache/browser-source-maps/<git-sha>/<build-directory>/`. Retain the archive from the build that produced the deployed assets. Store it with restricted access. Match the Git SHA and hashed JavaScript filename to find the map. If the archive is labeled `unversioned`, record the Git SHA of the deployed build.
 
-The Coolify Compose build places the archive at `/usr/local/share/tsu-stack/browser-source-maps.tar.gz` in the web container. Use `docker cp` on the deployment host to save it before removing the image. For an archive labeled `unversioned`, record the exact Git SHA from the Coolify deployment.
-
-For a Workers variant using `generatePrivateSourceMaps()`, retain the archive from the build job that produces the Wrangler deployment output. Keep the archive outside the Workers asset directory.
+- If you deploy with the supplied Coolify Compose file, the web image uses the `coolify-with-source-maps` target. Use `docker cp` on the deployment host to save `/usr/local/share/tsu-stack/browser-source-maps.tar.gz` from the web container before removing it.
+- For other Dockerfile deployments with restricted image access, opt into `coolify-with-source-maps` if your platform supports selecting a target. If you deploy the `production` target, export `/tmp/browser-source-maps.tar.gz` from the builder during the same build and retain it separately.
+- For Workers, retain the archive in the build job that produces the Wrangler deployment output. Keep it outside the Worker asset directory.
 
 ### Dokploy
 

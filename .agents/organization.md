@@ -32,7 +32,7 @@ Keep app-wide settings in the app’s top-level `config/` segment and bootstrap 
 
 ## Organize the server app
 
-Export the Hono app from `apps/server/src/index.ts` and compose it in `http/app.ts`. TanStack Start forwards API requests through its server route. Mount endpoint groups as Hono sub-apps with `app.route()`. Keep request middleware and types under `http/` and construct the RPC and OpenAPI handlers in `orpc/`. Follow the folder suffix diagnostics for server source.
+Keep the API entry point in `apps/server/src/index.ts` and compose Hono in `http/app.ts`. In the separate variant, the API entry point starts the Node.js process. In a merged variant, the TanStack Start server route forwards requests to Hono. Mount endpoint groups as Hono sub-apps with `app.route()`. Keep request middleware and types under `http/` and construct the RPC and OpenAPI handlers in `orpc/`. Follow the folder suffix diagnostics for server source.
 
 ## Organize workspace packages
 

@@ -1,6 +1,6 @@
 # tsu-stack
 
-TanStack Start and Hono run in one Nitro Node app with PostgreSQL, oRPC, Drizzle, Better Auth, and Paraglide.js.
+Full-stack TypeScript monorepo with TanStack Start, Hono, oRPC, Drizzle, Better Auth, and Paraglide.js. Use the [README](.github/README.md) for the current variant's setup and deployment.
 
 Use Vite+ with the pinned pnpm workspace (`vp` for scripts and packages, `vpx` for one-off CLIs). Use `vp run check` for workspace validation and `vp run build` for a workspace build.
 

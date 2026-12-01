@@ -1,6 +1,6 @@
 # Auth
 
-TanStack Start forwards API requests to Hono, where Better Auth owns `/auth/*`. Import the server instance from `@tsu-stack/auth`. Import the browser client from `@tsu-stack/auth/react` and session helpers from `@tsu-stack/auth/tanstack-start`. Reuse Better Auth’s existing account operations when they fit, such as `updateUser({ name })` for a signed-in user’s display name. Keep identity server-owned and use the shared auth Query cache for UI consistency.
+Better Auth owns `/auth/*` in Hono. In either Node.js variant, import `auth` from `@tsu-stack/auth`. In a Worker, call `createAuth()` from the same package within the request. Import the browser client from `@tsu-stack/auth/react` and session queries, hooks, and middleware from `@tsu-stack/auth/tanstack-start`. Reuse account operations such as `updateUser({ name })` when they fit. Keep identity server-owned and use the shared auth Query cache for UI consistency.
 
 The sign-in and account-creation pages each own their form, validation schema, and mutation. The auth feature supplies the shared panel, field rendering, form actions, and account menu with its sign-out action.
 
@@ -14,7 +14,14 @@ The sign-in and account-creation pages each own their form, validation schema, a
 ## Registration and network trust
 
 - Default auto-sign-in reveals registered emails via duplicate-signup errors. For enumeration resistance, enable email verification with a real sender and deliberate resend/sign-in behavior, or set `autoSignIn: false`. Verify uniform new/duplicate behavior and synthetic required fields where plugins need them.
-- TanStack Start’s fetch boundary cannot inspect the original socket. Set `BETTER_AUTH_TRUSTED_IP_HEADER` only when a trusted edge removes any incoming value, writes one validated IP, and cannot be bypassed. Leave it unset otherwise. Forwarding chains and invalid values use the shared `unknown` bucket. Hono overwrites `x-tsu-client-ip` for Better Auth. Feature code uses Hono’s resolved IP. In-memory limits are per Node process.
-- Keep `advanced.database.joins` configured for Drizzle. For custom user/session fields, update `additionalFields`, follow [schema regeneration and migration](database.md), and configure `inferAdditionalFields<typeof auth>()` in the client when the client needs those fields. Apply the tracked issuer-column removal migration when upgrading a database that still has that Better Auth field.
+- Keep `advanced.database.joins` configured for Drizzle. For custom user or session fields, update `additionalFields` and follow [schema regeneration and migration](database.md#better-auth-tables). When the client needs those fields, use `inferAdditionalFields<typeof auth>()` for Node.js or `inferAdditionalFields<ReturnType<typeof createAuth>>()` for Workers. When an existing database still has the Better Auth issuer column, follow the current dialect's migration history to remove it.
 
-See [Web routes](data-flow.md) and [Logging](logging.md#audit-records).
+### Resolve the client IP
+
+Hono overwrites `x-tsu-client-ip` for Better Auth. Feature code uses Hono's resolved IP. In-memory limits apply per Node.js process or Worker isolate.
+
+- For the separate Node.js API, resolve from the socket. Leave `BETTER_AUTH_TRUSTED_PROXIES` empty for direct connections. Behind proxies, trust only their exact addresses or narrow CIDRs. Resolve the forwarding chain from right to left, starting at the socket peer.
+- For merged Node.js, set `BETTER_AUTH_TRUSTED_IP_HEADER` only if a trusted edge overwrites it with one validated address and requests cannot bypass that edge. Leave it unset otherwise. Invalid values and forwarding chains use the shared `unknown` bucket.
+- For Workers, use `CF-Connecting-IP` from verified Cloudflare ingress. Accept one valid IPv4 or IPv6 address. Missing or invalid values use the shared `unknown` bucket. Recheck trust for other ingress and internal subrequests.
+
+See [Web routes](data-flow.md) and [Logging](logging.md#required-when-applicable).
