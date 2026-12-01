@@ -23,6 +23,16 @@
 **/coverage
 **/.cache
 **/.parcel-cache
+**/.tanstack
+**/.vitest
+**/.wrangler
+packages/i18n/project.inlang/.gitignore
+packages/i18n/project.inlang/.lix
+packages/i18n/project.inlang/.meta.json
+packages/i18n/project.inlang/README.md
+packages/i18n/project.inlang/cache
+packages/i18n/project.inlang/project_id
+packages/i18n/src/paraglide
 
 # -----------------------------
 # Logs
@@ -79,16 +89,24 @@ temp
 *.tmp
 
 # -----------------------------
-# Docker files (optional)
+# Docker build definitions
 # -----------------------------
-Dockerfile*
-docker-compose*
+.dockerignore
+**/Dockerfile*
+**/docker-compose*
 
 # -----------------------------
 # Tooling
 # -----------------------------
 .github
 .vscode
+.agents
+.fallowrc.jsonc
+.vite-hooks
+AGENTS.md
+SECURITY.md
+docs/upstream-sync.md
+skills-lock.json
 
 # -----------------------------
 # Misc
