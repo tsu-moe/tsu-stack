@@ -52,15 +52,13 @@ async function ingestBrowserDiagnostic(capture: CaptureError) {
 afterEach(() => vi.unstubAllGlobals());
 
 it("preserves multiple JavaScript frames from a window error through ingestion", async () => {
-  const message = "Cannot read properties of undefined (reading 'map')";
+  const message = "Cannot read properties of undefined (reading 'selectedProject')";
   const error = new TypeError(message);
   const stack = [
     "TypeError: " + message,
-    "    at handleClick (https://web.example.test/private-prefix/assets/view-abcdefgh.js?token=private-query:15:9)",
-    "    at async https://web.example.test/private-prefix/assets/actions-ijklmnop.js:21:5",
-    "    at dispatch (https://web.example.test/web/node_modules/.vite/deps/react-dom_client.js?v=private-query:65:4)",
-    "    at redirect (https://web.example.test/reset/private-path:11:20)",
-    "external@https://other.example.test/src/private-path.ts:12:21"
+    "    at handleClick (https://web.example.test/assets/view-abcdefgh.js?token=private-query:15:9)",
+    "    at async https://web.example.test/assets/actions-ijklmnop.js:21:5",
+    "    at dispatch (https://web.example.test/web/node_modules/.vite/deps/react-dom_client.js?v=private-query:65:4)"
   ].join("\n");
   error.stack = stack;
 
@@ -69,7 +67,7 @@ it("preserves multiple JavaScript frames from a window error through ingestion",
   });
 
   expect(error.stack).toBe(stack);
-  expect(requests.mock.calls[0]?.[1].body).not.toMatch(/private-query|private-prefix|private-path|example\.test/);
+  expect(requests.mock.calls[0]?.[1].body).not.toContain("private-query");
   expect(report).toMatchObject({
     source: "client",
     level: "info",
@@ -84,30 +82,36 @@ it("preserves multiple JavaScript frames from a window error through ingestion",
       route,
       mechanism: "window-error",
       error: {
-        code: "UNEXPECTED_ERROR",
         name: "TypeError",
         message,
         stack: [
-          "assets/view-abcdefgh.js:15:9",
-          "assets/actions-ijklmnop.js:21:5",
-          "node_modules/.vite/deps/react-dom_client.js:65:4"
+          "TypeError: " + message,
+          "    at handleClick (https://web.example.test/assets/view-abcdefgh.js?[REDACTED]:15:9)",
+          "    at async https://web.example.test/assets/actions-ijklmnop.js:21:5",
+          "    at dispatch (https://web.example.test/web/node_modules/.vite/deps/react-dom_client.js?[REDACTED]:65:4)"
         ].join("\n")
       }
     }
   });
   expect(report.client).not.toHaveProperty("componentStack");
+  expect(report.client.error).not.toHaveProperty("code");
 });
 
 it("preserves the original router error stack and React hierarchy independently through ingestion", async () => {
-  const error = new Error("private exception details");
+  class LoaderError extends Error {
+    override name = "LoaderError";
+    code = "LOADER_TIMEOUT";
+  }
+  const token = "ghp_" + "a".repeat(36);
+  const error = new LoaderError("Project loader timed out for fixture@example.test using " + token);
   const stack = [
-    "Error: private exception details",
-    "loader@https://web.example.test/web/src/routes/%7B-$locale%7D/(root-layout)/(auth)/dashboard/index.tsx?tsr-split=loader:17:11",
-    "async*runLoader@https://web.example.test/web/node_modules/.vite/deps/@tanstack_react-router.js?v=private-query:43:8"
+    "LoaderError: " + error.message,
+    "loader@https://web.example.test/assets/dashboard-abcdefgh.js:17:11",
+    "async*runLoader@https://web.example.test/assets/router-ijklmnop.js#private-query:43:8"
   ].join("\n");
   error.stack = stack;
   const componentStack = [
-    "    at MatchInner (https://web.example.test/web/node_modules/.vite/deps/@tanstack_react-router.js:80:3)",
+    "    at MatchInner (https://web.example.test/assets/router-ijklmnop.js#private-query:80:3)",
     "    at Dashboard"
   ].join("\n");
 
@@ -121,31 +125,36 @@ it("preserves the original router error stack and React hierarchy independently 
       requestId: "causal-request",
       traceId: "0af7651916cd43dd8448eb211c80319c"
     });
-    window.dispatchEvent(new ErrorEvent("error", { error }));
   });
 
   expect(error.stack).toBe(stack);
-  expect(requests.mock.calls[0]?.[1].body).not.toMatch(/private exception details|private-query|example\.test/);
+  const body = requests.mock.calls[0]?.[1].body;
+  expect(body).not.toContain(token);
+  expect(body).not.toMatch(/fixture@example\.test|private-query/);
+  const message = "Project loader timed out for f***@***.test using ghp_***";
   expect(report.client).toMatchObject({
     event: "ui.route.failed",
     route,
     mechanism: "router-boundary",
     requestId: "causal-request",
     traceId: "0af7651916cd43dd8448eb211c80319c",
-    componentStack: "at MatchInner (node_modules/.vite/deps/@tanstack_react-router.js:80:3)\nat Dashboard",
+    componentStack:
+      "    at MatchInner (https://web.example.test/assets/router-ijklmnop.js?[REDACTED]:80:3)\n    at Dashboard",
     error: {
-      name: "Error",
-      message: "Unexpected exception",
+      name: "LoaderError",
+      code: "LOADER_TIMEOUT",
+      message,
       stack: [
-        "src/routes/{-$locale}/(root-layout)/(auth)/dashboard/index.tsx:17:11",
-        "node_modules/.vite/deps/@tanstack_react-router.js:43:8"
+        "LoaderError: " + message,
+        "loader@https://web.example.test/assets/dashboard-abcdefgh.js:17:11",
+        "async*runLoader@https://web.example.test/assets/router-ijklmnop.js?[REDACTED]:43:8"
       ].join("\n")
     }
   });
 });
 
 it("keeps the router component stack when the exception has no JavaScript stack", async () => {
-  const error = new Error("Unexpected exception");
+  const error = new Error("Dashboard loader did not return a result");
   error.stack = undefined;
 
   const { report } = await ingestBrowserDiagnostic((log) => {
@@ -159,12 +168,31 @@ it("keeps the router component stack when the exception has no JavaScript stack"
 
   expect(report.client).toMatchObject({
     mechanism: "router-boundary",
-    componentStack: "at MatchInner\nat Dashboard",
+    componentStack: "    at MatchInner\n    at Dashboard",
     error: {
       name: "Error",
-      code: "UNEXPECTED_ERROR",
-      message: "Unexpected exception"
+      message: "Dashboard loader did not return a result"
     }
   });
   expect(report.client.error).not.toHaveProperty("stack");
+});
+
+it("truncates oversized UTF-8 and escaped diagnostics within the browser event budget", async () => {
+  const longText = '🧪\n\\"'.repeat(1500);
+  const error = new Error("Dashboard exceeded its render budget " + longText);
+  error.stack = "    at renderDashboard (https://web.example.test/assets/view-abcdefgh.js:8:3)\n" + longText;
+  const { report, requests } = await ingestBrowserDiagnostic((log) => {
+    log.error({
+      event: "ui.render.failed",
+      mechanism: "react-boundary",
+      error,
+      componentStack: "    at Dashboard\n" + longText
+    });
+  });
+  const body = requests.mock.calls[0]?.[1].body;
+  if (typeof body !== "string") throw new TypeError("Expected a JSON request body");
+  expect(new TextEncoder().encode(body).byteLength).toBeLessThanOrEqual(4098);
+  expect(report.client.error.message).toMatch(/^Dashboard exceeded its render budget [\s\S]+…$/u);
+  expect(report.client.error.stack).toMatch(/^    at renderDashboard[\s\S]+…$/u);
+  expect(report.client.componentStack).toMatch(/^    at Dashboard[\s\S]+…$/u);
 });

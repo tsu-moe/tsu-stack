@@ -54,25 +54,31 @@ it("preserves the request body and emits one audit with its replacement request 
   );
 });
 
-it("redacts exception text and causes in standalone and Hono events", async () => {
-  const privateText = "synthetic private diagnostic\nprivate parameter";
-  const message = "Cannot read properties of undefined (reading 'map')";
-  const error = new TypeError(message, { cause: new Error(privateText) });
+it("retains native exceptions and redacts sensitive values in standalone and Hono events", async () => {
+  const message = "Cannot read properties of undefined (reading 'selectedProject')";
+  const cause = Object.assign(
+    new Error("Catalog connection to postgres://fixture:db-password@db.example.test/catalog failed"),
+    { data: { value: "private-cause-payload" } }
+  );
+  const error = new TypeError(message, { cause });
   const logger = createLogger({ operation: "user.sync" });
   logger.error(error);
   const event = logger.emit();
   expect(event).toMatchObject({
     level: "error",
     operation: "user.sync",
-    event: "user.sync.failed",
     error: {
       name: "TypeError",
       message,
       stack: expect.stringContaining("audit.test.ts"),
-      cause: { message: "Unexpected exception" }
+      cause: {
+        message: "Catalog connection to postgres://fixture:***@db.example.test/catalog failed",
+        data: "[REDACTED]"
+      }
     }
   });
-  expect(JSON.stringify(event)).not.toMatch(/synthetic private diagnostic|private parameter/);
+  expect(event?.error).not.toHaveProperty("code");
+  expect(JSON.stringify(event)).not.toContain("db-password");
 
   const app = new Hono<HonoLogVariables>();
   app.use("/*", honoLoggerMiddleware());
@@ -101,6 +107,24 @@ it("redacts exception text and causes in standalone and Hono events", async () =
     })
   );
   expect(JSON.stringify(drain.mock.calls)).not.toMatch(
-    /synthetic private diagnostic|private parameter|private-id|private-body-fixture|private-credential-fixture/
+    /db-password|private-cause-payload|private-id|private-body-fixture|private-credential-fixture/
   );
+});
+
+it("bounds oversized exception text while retaining the useful prefix", () => {
+  vi.stubEnv("NODE_ENV", "production");
+  try {
+    const message = "Catalog sync exceeded its retry budget";
+    const frame = "    at syncCatalog (/app/src/catalog.ts:42:17)";
+    const error = new Error(message + " " + "x".repeat(6000));
+    error.stack = message + "\n" + frame + "\n" + "y".repeat(6000);
+    const logger = createLogger({ operation: "catalog.sync" });
+    logger.error(error);
+    expect(logger.emit()?.error).toMatchObject({
+      message: (message + " ").padEnd(4095, "x") + "…",
+      stack: (message + "\n" + frame + "\n").padEnd(4095, "y") + "…"
+    });
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });

@@ -1,6 +1,6 @@
 import { type AuditInput as EvlogAuditInput, type AuditableLogger } from "evlog";
 
-import { LogNameSchema, type LogName } from "#@/shared/lib/diagnostics.lib";
+import { LogNameSchema, readErrorDiagnostic, type LogName } from "#@/shared/lib/diagnostics.lib";
 import { TRACE_ID_PATTERN } from "#@/shared/lib/request-context.lib";
 
 type LogValue = string | number | bigint | boolean | null | undefined | LogObject | readonly LogValue[];
@@ -145,10 +145,13 @@ export function requestLogger(logger: AuditableLogger) {
     },
     /** Records a failure on the current event. The request boundary owns emission. */
     error(error: unknown, fields?: LogFields) {
-      const diagnostic = error instanceof Error ? error : "A non-Error value was thrown";
       logSafely(() => {
-        if (fields) logger.error(diagnostic, logFields(fields));
-        else logger.error(diagnostic);
+        if (error instanceof Error) {
+          logger.error(error, fields && logFields(fields));
+        } else {
+          logger.set({ ...(fields && logFields(fields)), error: readErrorDiagnostic(error) });
+          logger.setLevel("error");
+        }
       });
     },
     /** Records a named terminal outcome to retain during request sampling. */

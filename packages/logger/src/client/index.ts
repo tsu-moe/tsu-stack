@@ -2,14 +2,13 @@ import { initLogger as initEvlogLogger, isLevelEnabled, log as evlogLog, type Lo
 import { createHttpLogDrain, type HttpLogDrainOptions } from "evlog/http";
 
 import { LOG_SERVICES } from "#@/shared/constants/log-services.constant";
+import { DIAGNOSTIC_REDACTION } from "#@/shared/lib/diagnostic-redaction.lib";
 import {
   BROWSER_MAX_BATCH_SIZE,
-  BROWSER_MAX_EVENT_BYTES,
   BrowserDiagnosticFieldsSchema,
   BrowserLogFieldsSchema,
   BrowserLogPayloadSchema,
-  sanitizeError,
-  sanitizeStack,
+  readErrorDiagnostic,
   type BrowserErrorInput,
   type BrowserLogInput
 } from "#@/shared/lib/diagnostics.lib";
@@ -26,8 +25,23 @@ type ClientLoggerConfig = {
 };
 
 let isInitialized = false;
-const reportedErrors = new WeakSet<WeakKey>();
 let getRoute: ClientLoggerConfig["getRoute"];
+const encoder = new TextEncoder();
+
+function boundText(value: unknown, bytes: number) {
+  if (typeof value !== "string") return value;
+  const fits = (text: string) => encoder.encode(JSON.stringify(text)).byteLength <= bytes;
+  if (value.length <= bytes && fits(value)) return value;
+
+  let prefix = "";
+  let remaining = bytes - 5; // JSON quotes and the UTF-8 ellipsis.
+  for (const character of value) {
+    remaining -= encoder.encode(JSON.stringify(character)).byteLength - 2;
+    if (remaining < 0) break;
+    prefix += character;
+  }
+  return prefix + "…";
+}
 
 function isBrowserRuntime() {
   return typeof window !== "undefined" && typeof document !== "undefined";
@@ -51,22 +65,32 @@ export function initLog(config: ClientLoggerConfig) {
         }
       })
     : undefined;
-  const encoder = new TextEncoder();
-
   initEvlogLogger({
     drain:
       queue &&
-      ((entry) => {
-        if (!isLevelEnabled(entry.event.level, "warn")) return;
-        const parsed = BrowserLogPayloadSchema.safeParse(entry);
-        if (parsed.success && encoder.encode(JSON.stringify(parsed.data)).byteLength <= BROWSER_MAX_EVENT_BYTES) {
-          queue(parsed.data);
-        }
+      (({ event }) => {
+        if (!isLevelEnabled(event.level, "warn")) return;
+        const { componentStack } = event;
+        const error = event.error == null ? undefined : readErrorDiagnostic(event.error);
+        const parsed = BrowserLogPayloadSchema.safeParse({
+          event: {
+            ...event,
+            componentStack: boundText(componentStack, 700),
+            error: error && {
+              name: boundText(error.name, 96),
+              code: boundText(error.code, 96),
+              message: boundText(error.message, 640),
+              stack: boundText(error.stack, 1600)
+            }
+          }
+        });
+        if (parsed.success) queue(parsed.data);
       }),
     enabled: config.enabled,
     env: { environment: config.environment, version: config.version, service: LOG_SERVICES.WEB_CLIENT },
     minLevel: config.minLevel ?? "warn",
-    pretty: config.pretty,
+    pretty: config.pretty ?? (config.environment === "production" ? false : undefined),
+    redact: DIAGNOSTIC_REDACTION,
     silent: config.console === false
   });
   getRoute = config.getRoute;
@@ -102,20 +126,13 @@ function browserFailure(level: "error" | "fatal", input: BrowserLogInput | Brows
     browserLog(level)(input);
     return;
   }
-  const { error } = input;
-  const identity = error && typeof error === "object" ? error : undefined;
-  if (identity && reportedErrors.has(identity)) return;
-
-  const browserOrigin = window.location.origin;
-  const diagnostic = sanitizeError(error, browserOrigin);
-  if (diagnostic.name === "AbortError") return;
+  // The core evlog serializer can compact browser stacks in a runtime without process.
+  const error = readErrorDiagnostic(input.error);
+  if (error.name === "AbortError") return;
   const result = BrowserDiagnosticFieldsSchema.safeParse({
     ...input,
-    route: input.route ?? getRoute?.(),
-    error: diagnostic,
-    componentStack: sanitizeStack(input.componentStack, { component: true, browserOrigin })
+    route: input.route ?? getRoute?.()
   });
   if (!result.success) return;
-  if (identity) reportedErrors.add(identity);
-  evlogLog[level](result.data);
+  evlogLog[level]({ ...result.data, error });
 }
