@@ -76,4 +76,5 @@ HEALTHCHECK --interval=10s --timeout=3s --retries=3 \
 CMD ["node", "--enable-source-maps", "/app/.output/index.mjs", "--hostname", "0.0.0.0"]
 
 ARG SOURCE_COMMIT
+ENV SOURCE_COMMIT=$SOURCE_COMMIT
 LABEL org.opencontainers.image.revision=$SOURCE_COMMIT
