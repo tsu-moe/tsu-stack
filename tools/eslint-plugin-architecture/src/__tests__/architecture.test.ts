@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -72,6 +72,32 @@ it("checks index-backed workspace entries from every external consumer", () => {
       expect(output.match(/architecture\(package-public-api\)/g)).toHaveLength(5);
       expect(output).toContain("@renamed/kit");
       expect(output).toContain("@private");
+    }
+  );
+});
+
+it("accepts a public package entry when resolution uses its real path", () => {
+  fixture(
+    {
+      "packages/kit/package.json": JSON.stringify({
+        name: "@renamed/kit",
+        exports: { "./server": "./src/server/index.ts" }
+      }),
+      "packages/kit/src/entry/index.ts": "export const log = 1;",
+      "consumer/valid.ts": 'export { log } from "@renamed/kit/server";',
+      "consumer/invalid.ts": 'export { log } from "../packages/kit/src/entry/index";'
+    },
+    (root) => {
+      symlinkSync(join(root, "packages/kit/src/entry"), join(root, "packages/kit/src/server"), "junction");
+      mkdirSync(join(root, "node_modules/@renamed"), { recursive: true });
+      symlinkSync(join(root, "packages/kit"), join(root, "node_modules/@renamed/kit"), "junction");
+
+      const { status, output } = lint(root, {
+        "architecture/package-public-api": ["error", { packages: ["packages/kit"] }]
+      });
+      expect(status).toBe(1);
+      expect(output.match(/architecture\(package-public-api\)/g)).toHaveLength(1);
+      expect(output).toContain("../packages/kit/src/entry/index bypasses the public API");
     }
   );
 });
