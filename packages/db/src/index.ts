@@ -17,8 +17,6 @@ export function createDb() {
 
   return drizzle({
     client,
-    // `defineRelationsPart()` must be merged after the main `defineRelations()` config.
-    // https://orm.drizzle.team/docs/relations-v2#relations-parts
     relations: { ...relations, ...authRelations }
   });
 }

@@ -58,20 +58,6 @@ export function initLogger(config: LoggerConfig = {}) {
   isInitialized = true;
 }
 
-/**
- * Stable service names for server logging.
- *
- * @example
- * ```ts
- * import { LOG_SERVICES } from "@tsu-stack/logger/server";
- *
- * initLogger({
- *   env: {
- *     service: LOG_SERVICES.WEB_SERVER,
- *   },
- * });
- * ```
- */
 export { LOG_SERVICES };
 
 /**

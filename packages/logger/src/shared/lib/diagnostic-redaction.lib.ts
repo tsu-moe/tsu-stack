@@ -19,7 +19,6 @@ export const DIAGNOSTIC_REDACTION = {
     "apiKeys",
     "privateKey"
   ],
-  // evlog applies custom patterns after the credential maskers. Truncate after masking.
   patterns: [URL_SUFFIX, LONG_DIAGNOSTIC],
   replacement(value, { groups, path }) {
     if (!groups || typeof value !== "string") return "[REDACTED]";

@@ -7,10 +7,9 @@ import { $getUser } from "#@/tanstack-start/functions/user";
 export function getAuthUserQueryOptions() {
   return queryOptions({
     staleTime: 1000 * SESSION_COOKIE_CACHE_SECONDS,
-    // Server-side GC timers keep the prerender process alive until they expire.
     gcTime: environmentManager.isServer() ? Infinity : 1000 * 60 * 10,
     refetchOnReconnect: "always",
-    refetchOnWindowFocus: "always", // To sync auth state across tabs if user signs in/out in another tab
+    refetchOnWindowFocus: "always",
     refetchOnMount: false,
     queryKey: authQueryKeys.user,
     queryFn: ({ signal }) => $getUser({ signal }),

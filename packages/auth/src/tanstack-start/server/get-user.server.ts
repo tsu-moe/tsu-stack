@@ -13,7 +13,6 @@ export async function getUser(query?: GetUserServerQuery) {
     returnHeaders: true
   });
 
-  // Forward any Set-Cookie headers to the client, e.g. for session/cache refresh
   const cookies = session.headers?.getSetCookie();
   if (cookies?.length) {
     for (const cookie of cookies) {

@@ -18,7 +18,6 @@ export function useBlurFadeViewport() {
         if (!(target instanceof HTMLElement)) continue;
         const state = target.dataset.blurFadeState;
 
-        // Use the observer's layout snapshot to arm only groups below the viewport.
         if (
           !state &&
           !isIntersecting &&

@@ -51,9 +51,7 @@ export type LinkProps = InternalLinkProps | ExternalLinkProps;
 export type NavigateProps = LocalizedNavigateOptions;
 export type { NavigateTo, To };
 
-// Hook return type - mirrors UseNavigateResult from TanStack Router.
-// TDefaultFrom is inferred from useNavigate({ from: '...' }) so relative
-// search/params are validated against the correct starting route.
+/** `TDefaultFrom` supplies the route context for typing relative navigation options. */
 export type LocalizedNavigate<TDefaultFrom extends string = string> = <
   TTo extends NavigateTo,
   TRouter extends RegisteredRouter = RegisteredRouter,

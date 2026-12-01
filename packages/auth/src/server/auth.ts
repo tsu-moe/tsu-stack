@@ -43,11 +43,9 @@ export function createAuth() {
         sameSite: "lax"
       },
       database: {
-        // https://www.better-auth.com/docs/adapters/drizzle#joins
         joins: true
       },
       ipAddress: {
-        // The Worker validates Cloudflare's ingress header before setting this private value.
         ipAddressHeaders: ["x-tsu-client-ip"]
       }
     },
@@ -64,8 +62,6 @@ export function createAuth() {
   });
 }
 
-// Better Auth exposes this endpoint at runtime, but currently omits it from the
-// inferred `auth.api` type: https://github.com/better-auth/better-auth/issues/8688
 export function generateAuthOpenApiSchema() {
   const { api } = createAuth();
   return (api as typeof api & Pick<OpenApiEndpoints, "generateOpenAPISchema">).generateOpenAPISchema();
