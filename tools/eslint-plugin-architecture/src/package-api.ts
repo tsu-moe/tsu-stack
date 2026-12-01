@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, realpathSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
+import { basename, join, relative, resolve } from "node:path";
 
 import { defineRule, type ESTree } from "vite-plus/lint/plugins";
 
@@ -72,7 +72,8 @@ function entryFiles(owner: Package, subpath: string) {
   if (paths.some((path) => !path.startsWith("./") || basename(path) !== "index.ts")) return [];
   const files = paths.map((path) => resolve(owner.root, path));
   if (files.some((file) => !within(owner.root, file) || !existsSync(file))) return [];
-  return files;
+  const physicalFiles = files.map((file) => realpathSync(file));
+  return physicalFiles.every((file) => within(owner.root, file)) ? physicalFiles : [];
 }
 
 function publicEntries(owner: Package) {
@@ -114,7 +115,7 @@ export const packageApiRule = defineRule({
 
       if (named === owner) {
         const entries = entryFiles(owner, "." + specifier.slice(owner.name.length));
-        if (entries.length > 0 && (!resolved || entries.includes(resolved))) return;
+        if (entries.length > 0 && (!resolved || entries.some((entry) => relative(entry, resolved) === ""))) return;
       }
 
       context.report({

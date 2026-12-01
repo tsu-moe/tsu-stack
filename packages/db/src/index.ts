@@ -1,4 +1,4 @@
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 import "@tanstack/react-start/server-only";
 import { sql } from "drizzle-orm";
@@ -47,12 +47,12 @@ export async function migrateDatabase(): Promise<void> {
 
   migrationFnCalled = true;
   const log = createLogger({ operation: "database.migrate" });
+  // The build places migrations beside the entry point. Nitro may load this code from an SSR chunk.
+  const migrationsFolder = join(dirname(process.argv[1] ?? import.meta.filename), "migrations");
 
   for (let attempt = 1; attempt <= MIGRATION_MAX_ATTEMPTS; attempt++) {
     try {
-      await migrate(db, {
-        migrationsFolder: join(import.meta.dirname, "migrations")
-      });
+      await migrate(db, { migrationsFolder });
     } catch (error) {
       if (attempt === MIGRATION_MAX_ATTEMPTS) {
         log.error(error);
