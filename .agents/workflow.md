@@ -19,9 +19,11 @@ Use `vp run dev` to start the workspace. Before substantial work, run `vpx @tans
 
 ## Operations with side effects
 
-Use disposable local resources for build, test, and smoke validation. Check the active Worker environment and each resource binding before Vite dev or preview. Wrangler can access real resources when remote bindings are configured.
-Get explicit approval before changing an existing database.
+Use disposable local resources for build, test, and smoke validation. Verify the effective database before starting the app. Get explicit approval before changing an existing database.
+
+- Node.js production startup can apply pending migrations. If the variant ships Compose, `vp run docker:up` and `vp run docker:up:build` can run the migrator. Verify the Docker context, Compose project, and database before starting Compose.
+- For Workers, verify the active environment and resource bindings before starting Vite dev or preview. Configured remote bindings can access real resources. Follow the [migration procedure for the current database](database.md#migrate-existing-and-remote-databases) before deploying.
 
 Treat remote Wrangler mutations, provisioning, deployment, and release as operational work. Resolve the actual environment and get explicit approval for the action and target before running the command. Include migrations or publication triggered by the command in that approval. Follow [Human decisions](choice-flows.md).
 
-See [Database](database.md) for local D1 migrations and authorization for remote migration or deployment, [End-to-end features](end-to-end-features.md) for implementation order, and [Human decisions](choice-flows.md) when the next step depends on the user.
+See [Database](database.md) for local migrations, [End-to-end features](end-to-end-features.md) for implementation order, and [Human decisions](choice-flows.md) when the next step depends on the user.

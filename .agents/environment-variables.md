@@ -1,10 +1,10 @@
-# Environment variables and bindings
+# Environment variables
 
 Start local development from [the env example](../packages/env/.env.example) in `packages/env/.env`. The env package validates settings with Zod and `@t3-oss/env-core`.
 
-- Read `ENV_SERVER` from `@tsu-stack/env/server`, `ENV_WEB_SERVER` from `@tsu-stack/env/web/server`, and browser-safe values from `@tsu-stack/env/web`. Expose only non-sensitive values through the client’s `VITE_` surface. Use `z.stringbool()` for string booleans.
-- Change the owning schema, env example, and [environment docs](../.github/README.md) together. Keep documented variables aligned with schema consumers. Keep `BETTER_AUTH_SECRET` server-side.
-- Declare Worker runtime values and required secrets in [Wrangler](../apps/web/wrangler.jsonc). Configure credentials as Worker secrets. Use Cloudflare build secrets only for build steps that need credentials. Forward public build inputs through the owning Vite task.
-- Check bootstrap diagnostics when env loading fails. Use [Auth](auth.md) for Cloudflare ingress and [Database](database.md) for local and remote D1 migration targets.
-
-`DB` is a D1 binding declared in Wrangler and read from `cloudflare:workers`. Keep it out of string env schemas and `process.env`. Regenerate `apps/web/worker-configuration.d.ts` with `vp run --filter @tsu-stack/web cf:types` after binding changes. Use `createDb()` at the call site so it uses the active Worker binding.
+- Read `ENV_SERVER` from `@tsu-stack/env/server` and `ENV_WEB_SERVER` from `@tsu-stack/env/web/server`. Use `ENV_WEB_ISOMORPHIC` from `@tsu-stack/env/web` for values shared with the browser. Expose only non-sensitive values through `VITE_`. Use `z.stringbool()` for string booleans.
+- Change the owning schema, env example, and [environment docs](../.github/README.md#environment-variables) together. Keep `BETTER_AUTH_SECRET` and any PostgreSQL `DATABASE_URL` server-side.
+- For Docker deployments, propagate settings through the relevant Compose services and Dockerfiles. Pass only non-sensitive values as build arguments or through Vite. Supply credentials at runtime. Use BuildKit secret mounts for build steps that need credentials. The Docker build uses the example env for validation and prerendering.
+- For Worker deployments, declare runtime values and required secrets in the app-local Wrangler config. Set credentials as Worker runtime secrets. Use Cloudflare build secrets for build steps that need credentials. Pass public build inputs through the owning Vite task.
+- For D1, declare the `DB` binding in Wrangler and read it from `cloudflare:workers`. Keep bindings outside string env schemas. Call `createDb()` within the request to use the active binding. After changing bindings, regenerate `apps/web/worker-configuration.d.ts` with `vp run --filter @tsu-stack/web cf:types`.
+- Check bootstrap diagnostics when env loading fails. See [Auth](auth.md#resolve-the-client-ip) for ingress trust and [Database](database.md) for migration targets.
