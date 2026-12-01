@@ -106,13 +106,14 @@ function browserFailure(level: "error" | "fatal", input: BrowserLogInput | Brows
   const identity = error && typeof error === "object" ? error : undefined;
   if (identity && reportedErrors.has(identity)) return;
 
-  const diagnostic = sanitizeError(error);
+  const browserOrigin = window.location.origin;
+  const diagnostic = sanitizeError(error, browserOrigin);
   if (diagnostic.name === "AbortError") return;
   const result = BrowserDiagnosticFieldsSchema.safeParse({
     ...input,
     route: input.route ?? getRoute?.(),
     error: diagnostic,
-    componentStack: sanitizeStack(input.componentStack, true)
+    componentStack: sanitizeStack(input.componentStack, { component: true, browserOrigin })
   });
   if (!result.success) return;
   if (identity) reportedErrors.add(identity);

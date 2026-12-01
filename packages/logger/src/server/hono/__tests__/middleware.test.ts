@@ -129,6 +129,9 @@ describe("honoLogIngestionMiddleware", () => {
             message: "private-message@example.test",
             stack: "at view (https://example.test/private-segment/assets/index-abcdefgh.js?token=private-query:8:10)"
           },
+          componentStack:
+            "at Dashboard (https://example.test/private-segment/assets/index-abcdefgh.js?token=private-query:22:5)\n" +
+            "    at Parent",
           level: "fatal",
           route: "/{-$locale}/sign-in/",
           version: "a".repeat(40),
@@ -152,6 +155,7 @@ describe("honoLogIngestionMiddleware", () => {
             message: "Unexpected exception",
             stack: "assets/index-abcdefgh.js:8:10"
           },
+          componentStack: "at Dashboard (assets/index-abcdefgh.js:22:5)\nat Parent",
           event: "ui.render.failed",
           level: "fatal",
           mechanism: "react-boundary",
