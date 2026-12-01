@@ -9,7 +9,6 @@ export function useScroll(downThreshold: number, upThreshold?: number) {
   useEffect(() => {
     const handleScroll = () => {
       const y = window.scrollY;
-      // Hysteresis: different thresholds for up/down to prevent flickering
       setScrolled((prev) => {
         if (prev) {
           return y > scrollUpThreshold;

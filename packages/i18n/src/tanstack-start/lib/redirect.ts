@@ -6,14 +6,7 @@ import { type LOCALE_ROUTE_PREFIX } from "#@/tanstack-start/constants/index";
 import { stripLocalePrefix } from "#@/tanstack-start/lib/strip-locale-prefix";
 import { type NavigateTo } from "#@/tanstack-start/types/index";
 
-/**
- * Typed alias for a localized redirect call. `to` accepts locale-stripped app
- * routes and the locale prefix is injected automatically.
- *
- * This helper is intentionally typed around absolute destination routes rather
- * than route-bound redirects. That keeps destination `search` typing intact
- * without forcing unrelated route-context requirements onto simple redirects.
- */
+/** Builds a redirect from a locale-stripped absolute app path. Defaults to the active locale. */
 export type LocalizedRedirect = <const TTo extends `/${string}`>(
   opts: Omit<
     RedirectOptions<RegisteredRouter, `/${typeof LOCALE_ROUTE_PREFIX}/`, `/${typeof LOCALE_ROUTE_PREFIX}${TTo}`>,

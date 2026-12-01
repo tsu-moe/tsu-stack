@@ -3,7 +3,6 @@ import { baseLocale, locales } from "@tsu-stack/i18n/runtime";
 
 const emailSupport = `support@${new URL(ENV_WEB_ISOMORPHIC.VITE_WEB_URL).host}`;
 
-// We load it in vite.config.ts because they are originally from ENV_WEB_SERVER variables
 declare const __BUILD_SOURCE_COMMIT__: string;
 
 export const appConfig = Object.freeze({

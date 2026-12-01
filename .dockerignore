@@ -1,6 +1,4 @@
-# -----------------------------
 # Dependency directories
-# -----------------------------
 **/node_modules
 **/.pnpm-store
 **/.yarn
@@ -8,9 +6,7 @@
 **/.yarn/unplugged
 **/.npm
 
-# -----------------------------
 # Build artifacts
-# -----------------------------
 **/dist
 **/build
 **/.output
@@ -34,18 +30,14 @@ packages/i18n/project.inlang/cache
 packages/i18n/project.inlang/project_id
 packages/i18n/src/paraglide
 
-# -----------------------------
 # Logs
-# -----------------------------
 **/*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# -----------------------------
 # Environment / secrets
-# -----------------------------
 **/.env
 **/.env.*
 **/.env.local
@@ -57,47 +49,35 @@ pnpm-debug.log*
 **/.dev.vars.*
 !packages/env/.env.example
 
-# -----------------------------
 # VCS
-# -----------------------------
 .git
 .gitignore
 .gitattributes
 .gitmodules
 
-# -----------------------------
 # IDE / Editor
-# -----------------------------
 .vscode
 .idea
 *.swp
 *.swo
 *.swn
 
-# -----------------------------
 # OS files
-# -----------------------------
 .DS_Store
 Thumbs.db
 **/.DS_Store
 
-# -----------------------------
 # Testing / temp files
-# -----------------------------
 tmp
 temp
 *.tmp
 
-# -----------------------------
 # Docker build definitions
-# -----------------------------
 .dockerignore
 **/Dockerfile*
 **/docker-compose*
 
-# -----------------------------
 # Tooling
-# -----------------------------
 .github
 .vscode
 .agents
@@ -108,9 +88,7 @@ SECURITY.md
 docs/upstream-sync.md
 skills-lock.json
 
-# -----------------------------
 # Misc
-# -----------------------------
 *.tgz
 *.zip
 *.tar

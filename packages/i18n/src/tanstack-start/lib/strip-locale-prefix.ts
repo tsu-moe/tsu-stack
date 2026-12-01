@@ -1,16 +1,6 @@
 import { locales } from "#@/paraglide/runtime";
 
-/**
- * Strips the locale prefix from a path if present.
- * Handles both actual locale values (e.g., /de/dashboard) and the route pattern (/{-$locale}/dashboard)
- * Recursively removes duplicate locale prefixes (e.g., /de/de/dashboard => /dashboard)
- *
- * @example
- * stripLocalePrefix('/de/dashboard') // => '/dashboard'
- * stripLocalePrefix('/de/de/dashboard') // => '/dashboard'
- * stripLocalePrefix('/dashboard') // => '/dashboard'
- * stripLocalePrefix('/{-$locale}/dashboard') // => '/dashboard'
- */
+/** Removes leading `{-$locale}` markers and repeated configured locale segments from a pathname. */
 export function stripLocalePrefix(path: string): string {
   if (!path || path === "/") {
     return path;

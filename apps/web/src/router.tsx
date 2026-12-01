@@ -45,9 +45,6 @@ export function getRouter() {
       <Spinner className="fixed inset-0 m-auto flex items-center justify-center" label={m.ui__loading()} />
     ),
     defaultPreload: "intent",
-    // IMPORTANT: Let TanStack Query handle data fetching & caching instead of TanStack Router, default options are found in createQueryClient()
-    // https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#passing-all-loader-events-to-an-external-cache
-    // This enables Route.loader logic to rerun on every navigation, so let queryClient.query() decide whether cached data is fresh enough to reuse
     defaultPreloadStaleTime: 0,
     defaultStructuralSharing: true,
     context: { queryClient },
@@ -63,7 +60,6 @@ export function getRouter() {
     version: appConfig.site.version,
     getRoute: () => router.state.matches.at(-1)?.fullPath
   });
-  // Required when setting up React Query with SSR, see: https://tanstack.com/router/v1/docs/integrations/query
   setupRouterSsrQueryIntegration({
     router,
     queryClient,
@@ -72,7 +68,6 @@ export function getRouter() {
         query.state.data !== null || !matchQuery({ queryKey: authQueryKeys.user, exact: true }, query)
     },
     handleRedirects: true,
-    // Since we have our own QueryClientProvider implementation, we need to disable the default one from the integration
     wrapQueryClient: false
   });
 

@@ -39,7 +39,6 @@ function Command<ItemValue>({
         {...props}
         autoHighlight={autoHighlight}
         inline
-        // Base UI accepts flat or grouped items through separate overloads.
         items={items as readonly ItemValue[]}
         keepHighlight={keepHighlight}
         open={open}
