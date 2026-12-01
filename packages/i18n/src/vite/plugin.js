@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { paraglideVitePlugin as rawParaglideVitePlugin } from "@inlang/paraglide-js";
+import { compile, paraglideVitePlugin as rawParaglideVitePlugin } from "@inlang/paraglide-js";
 
 const BASE_PATH_REGEX = /\/$/;
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -51,6 +51,7 @@ export function paraglideVitePlugin(options) {
       }
     ]
   };
+  const compilerOptions = { ...DEFAULT_OPTIONS, ...pluginOptions };
 
   return [
     {
@@ -64,8 +65,23 @@ export function paraglideVitePlugin(options) {
             ]
           }
         };
+      },
+      async configResolved(config) {
+        if (config.command !== "serve" || compilerOptions.outputStructure === "virtual-modules") return;
+        const missingEntry = ["messages", "runtime", "server"].some(
+          (entry) => !existsSync(resolve(generatedPath, `${entry}.js`))
+        );
+        // Cloudflare can scan SSR dependencies before Paraglide's buildStart hook runs.
+        if (missingEntry) {
+          await compile({
+            isDevelopment: String(!config.isProduction),
+            isServer: "import.meta.env?.SSR ?? typeof window === 'undefined'",
+            ...compilerOptions,
+            cleanOutdir: false
+          });
+        }
       }
     },
-    rawParaglideVitePlugin({ ...DEFAULT_OPTIONS, ...pluginOptions })
+    rawParaglideVitePlugin(compilerOptions)
   ];
 }
