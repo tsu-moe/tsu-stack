@@ -75,7 +75,7 @@ catalog:
   typescript: 7.0.2
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
   vite-plus: 1.8.0
-  wrangler: 4.165.0
+  wrangler: 4.169.0
   zod: 4.6.7
   tailwind-variants: ^4.0.2
   ogl: 1.0.11
