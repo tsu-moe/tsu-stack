@@ -51,11 +51,11 @@ export function OglBackground({
       }
 
       const cached = parkedBackground;
-      parkedBackground = undefined;
       if (cached.attach(container)) {
         background = cached;
         attempted = true;
       }
+      parkedBackground = undefined;
     };
 
     // A warm canvas can fit and draw in the new panel before its first paint.

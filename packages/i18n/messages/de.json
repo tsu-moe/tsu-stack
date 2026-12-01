@@ -62,7 +62,6 @@
   "dashboard_page__seo_title": "Dashboard",
   "dashboard_page__seo_description": "Rufen Sie Ihr Dashboard und geschützte Anwendungsdaten in {siteName} auf.",
   "dashboard_page__protected_rpc_route": "Geschützte RPC-Route",
-  "dashboard_page__checking": "Wird geprüft …",
   "dashboard_page__successfully_fetched": "Erfolgreich abgerufen",
   "dashboard_page__failed_to_fetch": "Abruf fehlgeschlagen",
   "privacy_policy_page__seo_title": "Datenschutzrichtlinie",

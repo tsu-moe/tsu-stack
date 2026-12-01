@@ -62,7 +62,6 @@
   "dashboard_page__seo_title": "Dashboard",
   "dashboard_page__seo_description": "View your account dashboard and protected application data in {siteName}.",
   "dashboard_page__protected_rpc_route": "Protected RPC Route",
-  "dashboard_page__checking": "Checking...",
   "dashboard_page__successfully_fetched": "Successfully fetched",
   "dashboard_page__failed_to_fetch": "Failed to fetch",
   "privacy_policy_page__seo_title": "Privacy Policy",

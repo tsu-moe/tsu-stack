@@ -12,7 +12,7 @@ import { type createOrpcHandlers } from "#@/orpc/handlers";
 export function createOrpcMiddleware({ openApiHandler, rpcHandler }: ReturnType<typeof createOrpcHandlers>) {
   return createMiddleware<ServerAppEnv>(async (c, next) => {
     const context = await createContext({
-      logger: c.get("log") ?? createRequestLogger({ method: c.req.method, path: c.req.path }),
+      logger: c.get("log") ?? createRequestLogger({ method: c.req.method, requestId: c.get("requestId") }),
       requestHeaders: withClientIpHeaders(c.req.raw.headers, c.get("clientIp")),
       resolveSession: !livenessPaths.has(c.req.path.replace(/\/$/, ""))
     });

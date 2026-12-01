@@ -13,6 +13,7 @@ import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
 import { ENV_WEB_SERVER } from "@tsu-stack/env/web/server";
 import { locales } from "@tsu-stack/i18n/runtime";
 import { paraglideVitePlugin } from "@tsu-stack/i18n/vite/plugin";
+import { generatePrivateSourceMaps } from "@tsu-stack/vite-plus/generate-private-source-maps.plugin";
 
 import { type FileRouteTypes } from "@/routeTree.gen";
 
@@ -55,6 +56,7 @@ export default defineConfig({
   environments: {
     client: {
       build: {
+        sourcemap: "hidden",
         rolldownOptions: {
           output: {
             banner: '"use client";'
@@ -101,12 +103,11 @@ export default defineConfig({
     },
     tsconfigPaths: true
   },
-  define: {
-    __BUILD_NODE_ENV__: JSON.stringify(ENV_WEB_SERVER.NODE_ENV),
-    __BUILD_SOURCE_COMMIT__: JSON.stringify(ENV_WEB_SERVER.SOURCE_COMMIT)
-  },
   server: {
     port: 3000
+  },
+  define: {
+    __BUILD_SOURCE_COMMIT__: JSON.stringify(ENV_WEB_SERVER.SOURCE_COMMIT)
   },
   plugins: [
     devtools({
@@ -156,6 +157,7 @@ export default defineConfig({
         format: "webp",
         quality: 80
       }
-    })
+    }),
+    generatePrivateSourceMaps()
   ]
 });
