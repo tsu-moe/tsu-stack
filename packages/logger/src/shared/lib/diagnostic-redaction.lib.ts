@@ -3,7 +3,7 @@ import { type RedactConfig } from "evlog";
 const URL_SUFFIX =
   /(\bhttps?:\/\/[^\s"'<>?#]+)[?#][^\s"'<>]*?(?=:\d+:\d+(?:[\s)"'<>]|$)|\)(?:[\s"'<>]|$)|[\s"'<>]|$)/gi;
 const LONG_DIAGNOSTIC = /^[\s\S]{4096}[\s\S]+$/u;
-const EXCEPTION_FIELD = /^(?:error(?:\.cause)*|client\.error)\.(?:name|message|stack|code|why|fix|link)$/;
+const DIAGNOSTIC_FIELD = /^(?:message|(?:error(?:\.cause)*|client\.error)\.(?:name|message|stack|code|why|fix|link))$/;
 
 export const DIAGNOSTIC_REDACTION = {
   builtins: [
@@ -25,6 +25,6 @@ export const DIAGNOSTIC_REDACTION = {
     if (!groups || typeof value !== "string") return "[REDACTED]";
     const url = groups[0];
     if (url) return url + "?[REDACTED]";
-    return path && EXCEPTION_FIELD.test(path) ? value.slice(0, 4095) + "…" : value;
+    return path && DIAGNOSTIC_FIELD.test(path) ? value.slice(0, 4095) + "…" : value;
   }
 } satisfies RedactConfig;

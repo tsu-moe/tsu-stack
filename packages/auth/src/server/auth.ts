@@ -8,9 +8,9 @@ import { openAPI } from "better-auth/plugins";
 import { db } from "@tsu-stack/db";
 import * as schema from "@tsu-stack/db/schema";
 import { ENV_SERVER } from "@tsu-stack/env/server";
-import { createLogger, log } from "@tsu-stack/logger/server";
 
 import { authAuditHooks } from "#@/server/libs/auth-audit.lib";
+import { authLogger } from "#@/server/libs/auth-logger.lib";
 import { type OpenApiEndpoints } from "#@/server/types/openapi.type";
 import { SESSION_COOKIE_CACHE_SECONDS } from "#@/shared/constants/session.constant";
 
@@ -20,24 +20,7 @@ export const auth = betterAuth({
   trustedOrigins: [new URL(ENV_SERVER.VITE_WEB_URL).origin],
   secret: ENV_SERVER.BETTER_AUTH_SECRET,
   databaseHooks: authAuditHooks,
-  logger: {
-    level: "warn",
-    log(level, _message, ...args) {
-      if (level === "warn") log.warn({ event: "auth.provider.warned" });
-      if (level !== "error") return;
-
-      const error = args.find((arg) => arg instanceof Error);
-      if (!error) {
-        log.error({ event: "auth.provider.failed" });
-        return;
-      }
-
-      const logger = createLogger({ operation: "auth.handle" });
-      logger.error(error);
-      logger.outcome("auth.provider.failed");
-      logger.emit();
-    }
-  },
+  logger: authLogger,
   database: drizzleAdapter(db, {
     provider: "pg",
     schema

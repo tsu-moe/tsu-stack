@@ -41,12 +41,30 @@ const DEFAULT_REDACT_PATHS = [
   "tracestate"
 ];
 
+function redactDatabaseParameters(error: unknown) {
+  // Drizzle duplicates bound values in the exception message and the stack header.
+  for (let depth = 0; depth < 4 && error && typeof error === "object"; depth++) {
+    const diagnostic = error as { name?: unknown; message?: unknown; stack?: unknown; cause?: unknown };
+    const { name, message, stack } = diagnostic;
+    if (name === "DrizzleQueryError" && typeof message === "string") {
+      const offset = message.indexOf("\nparams: ");
+      if (offset !== -1) {
+        const safeMessage = message.slice(0, offset) + "\nparams: [REDACTED]";
+        diagnostic.message = safeMessage;
+        if (typeof stack === "string") diagnostic.stack = stack.replace(message, () => safeMessage);
+      }
+    }
+    error = diagnostic.cause;
+  }
+}
+
 export const DEFAULT_SERVER_LOGGER_CONFIG = {
   env: {
     service: LOG_SERVICES.DEFAULT
   },
   redact: {
     ...DIAGNOSTIC_REDACTION,
-    paths: DEFAULT_REDACT_PATHS
+    paths: DEFAULT_REDACT_PATHS,
+    transform: ({ error }) => redactDatabaseParameters(error)
   }
 } satisfies LoggerConfig;
