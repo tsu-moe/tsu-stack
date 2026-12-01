@@ -11,6 +11,7 @@
     "build": "vp run -r build",
     "deploy": "vp run -r deploy",
     "i18n:ensure": "node -e \"const { existsSync } = require('node:fs'); if (['messages/_index.js', 'messages.js', 'registry.js', 'runtime.js', 'server.js'].some((file) => !existsSync('packages/i18n/src/paraglide/' + file))) require('node:child_process').execSync('vp run --filter @tsu-stack/i18n build', { stdio: 'inherit' })\"",
+    "postinstall": "vp run i18n:ensure",
     "prepare": "vp config",
     "release": "node tools/create-tsu-stack/scripts/release.mjs",
     "deps": "vpx taze@21.3.0 -Ilwr --maturity-period 3",
