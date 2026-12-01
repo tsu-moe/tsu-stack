@@ -88,7 +88,7 @@ Generated projects include the `sync-template` skill. Use `$sync-template` with 
 
 ### Running PostgreSQL variants with Docker locally
 
-To run the apps and PostgreSQL in Docker, copy the environment example and set the values for your deployment. Use `vp run docker:up:build` when you need to rebuild the images.
+To run the apps and PostgreSQL in Docker, copy the environment example and set the values for your deployment. Compose builds the database URL from `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB`. Use `vp run docker:up:build` when you need to rebuild the images.
 
 ```bash
 cp .env.docker.example .env.docker # And set environment variables as needed
