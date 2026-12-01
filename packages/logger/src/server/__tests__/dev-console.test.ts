@@ -12,6 +12,7 @@ it("renders separate client branches while delivering the structured event to th
   const app = new Hono();
   app.post("/_logs/ingest", honoLogIngestionMiddleware());
   const clientTimestamp = "2026-01-01T00:00:00.000Z";
+  const commitHash = "a".repeat(40);
   const client = {
     event: "ui.route.failed",
     level: "error",
@@ -28,7 +29,7 @@ it("renders separate client branches while delivering the structured event to th
   };
 
   try {
-    initLogger({ env: { service: "server", environment: "development" }, drain });
+    initLogger({ env: { service: "server", environment: "development", commitHash }, drain });
     const response = await app.request("/_logs/ingest", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -48,7 +49,8 @@ it("renders separate client branches while delivering the structured event to th
       "  │  │  └─ stack:\n  │  │     assets/dashboard-abcdefgh.js:15:9\n  │  │     assets/router-ijklmnop.js:43:8"
     );
     expect(output).toContain("  │  ├─ componentStack:\n  │  │  at MatchInner\n  │  │  at Dashboard");
-    expect(output).toContain("  └─ source: client");
+    expect(output).toMatch(/^  [├└]─ source: client$/m);
+    expect(output).toContain("commitHash: " + commitHash);
     expect(drain).toHaveBeenCalledExactlyOnceWith({
       event: expect.objectContaining({ client: { ...client, clientTimestamp }, source: "client" })
     });
