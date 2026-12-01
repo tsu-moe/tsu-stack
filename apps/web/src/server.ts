@@ -1,9 +1,10 @@
-import handler from "@tanstack/react-start/server-entry";
+import { createStartHandler, defaultStreamHandler } from "@tanstack/react-start/server";
 
 import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
 import { ENV_WEB_SERVER } from "@tsu-stack/env/web/server";
 import { paraglideMiddleware } from "@tsu-stack/i18n/server";
 import { LOG_SERVICES, REQUEST_LOG_SAMPLING, initLogger } from "@tsu-stack/logger/server";
+import { getTanstackStartRequestLogger } from "@tsu-stack/logger/server/tanstack-start";
 
 initLogger({
   env: {
@@ -14,9 +15,18 @@ initLogger({
   sampling: REQUEST_LOG_SAMPLING
 });
 
+const handleRequest = createStartHandler((context) => {
+  const { matches } = context.router.state;
+  const failure = matches.find((match) => match.status === "error");
+  const logger = getTanstackStartRequestLogger();
+  logger.set({ route: failure?.fullPath ?? matches.at(-1)?.fullPath });
+  if (failure) logger.error(failure.error);
+  return defaultStreamHandler(context);
+});
+
 export default {
   async fetch(req: Request): Promise<Response> {
-    const response = await paraglideMiddleware(req, () => handler.fetch(req));
+    const response = await paraglideMiddleware(req, () => handleRequest(req));
     const headers = new Headers(response.headers);
     headers.set("X-Content-Type-Options", "nosniff");
     headers.set("Referrer-Policy", "strict-origin-when-cross-origin");

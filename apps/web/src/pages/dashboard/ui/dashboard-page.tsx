@@ -1,12 +1,12 @@
 import { DashboardShell } from "./dashboard-shell";
-import { DashboardSkeleton } from "./dashboard-skeleton";
+import { ErrorTestingCard } from "./error-testing-card";
 import { PrivateDataCard } from "./private-data-card";
 
 export function DashboardPage() {
   return (
     <DashboardShell>
       <PrivateDataCard />
-      <DashboardSkeleton />
+      <ErrorTestingCard />
     </DashboardShell>
   );
 }

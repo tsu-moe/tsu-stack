@@ -8,7 +8,7 @@ import { openAPI } from "better-auth/plugins";
 import { db } from "@tsu-stack/db";
 import * as schema from "@tsu-stack/db/schema";
 import { ENV_SERVER } from "@tsu-stack/env/server";
-import { log } from "@tsu-stack/logger/server";
+import { createLogger, log } from "@tsu-stack/logger/server";
 
 import { authAuditHooks } from "#@/server/libs/auth-audit.lib";
 import { type OpenApiEndpoints } from "#@/server/types/openapi.type";
@@ -22,9 +22,20 @@ export const auth = betterAuth({
   databaseHooks: authAuditHooks,
   logger: {
     level: "warn",
-    log(level) {
+    log(level, _message, ...args) {
       if (level === "warn") log.warn({ event: "auth.provider.warned" });
-      if (level === "error") log.error({ event: "auth.provider.failed" });
+      if (level !== "error") return;
+
+      const error = args.find((arg) => arg instanceof Error);
+      if (!error) {
+        log.error({ event: "auth.provider.failed" });
+        return;
+      }
+
+      const logger = createLogger({ operation: "auth.handle" });
+      logger.error(error);
+      logger.outcome("auth.provider.failed");
+      logger.emit();
     }
   },
   database: drizzleAdapter(db, {

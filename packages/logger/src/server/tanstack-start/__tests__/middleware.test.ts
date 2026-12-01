@@ -89,8 +89,10 @@ describe("tanstackStartRequestLoggerMiddleware", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("emits one request event with the response status and no forwarded IP metadata", async () => {
+    const traceId = "0af7651916cd43dd8448eb211c80319c";
     const request = new Request("https://example.com/web/dashboard", {
       headers: {
+        traceparent: "00-" + traceId + "-b7ad6b7169203331-01",
         "x-forwarded-for": "198.51.100.10",
         "x-request-id": "request-123"
       }
@@ -105,11 +107,12 @@ describe("tanstackStartRequestLoggerMiddleware", () => {
     expect(createRequestLogger).toHaveBeenCalledOnce();
     expect(createRequestLogger).toHaveBeenCalledWith({
       method: "GET",
-      path: "/web/dashboard",
       requestId: "request-123"
     });
     expect(requestLogger.set).toHaveBeenCalledWith({
-      hostname: "example.com"
+      hostname: "example.com",
+      operation: "web.handle-request",
+      traceId
     });
     expect(requestLogger.emit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ status: 418 }));
     expect(response.status).toBe(418);

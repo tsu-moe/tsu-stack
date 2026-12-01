@@ -137,6 +137,14 @@ For Dockerfile builds, configure the public URLs at build time and runtime. Set 
 
 For a Worker deployment, start with the [PostgreSQL Worker](https://github.com/tsu-moe/tsu-stack/tree/variant/merged-cloudflare) or [D1 Worker](https://github.com/tsu-moe/tsu-stack/tree/variant/merged-cloudflare-d1) template. Each includes the appropriate adapter, database access, environment bindings, and client-IP handling.
 
+### Browser source maps
+
+The web build archives hidden browser source maps under `apps/web/.cache/browser-source-maps/<git-sha>/<build-directory>/`. Retain the archive from the same build as the deployed assets in restricted storage. Match the Git SHA and hashed JavaScript filename to find the map.
+
+The Coolify Compose build places the archive at `/usr/local/share/tsu-stack/browser-source-maps.tar.gz` in the web container. Use `docker cp` on the deployment host to save it before removing the image. For an archive labeled `unversioned`, record the exact Git SHA from the Coolify deployment.
+
+For a Workers variant using `generatePrivateSourceMaps()`, retain the archive from the build job that produces the Wrangler deployment output. Keep the archive outside the Workers asset directory.
+
 ### Dokploy
 
 [Dokploy](https://dokploy.com) can deploy the merged application with `apps/web/Dockerfile` and the repository root as its build context. Use the `production` target, expose port `3000`, and route both the web URL and API subpath to this one service.

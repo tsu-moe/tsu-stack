@@ -1,32 +1,14 @@
 import { type ErrorComponentProps } from "@tanstack/react-router";
 import { Home, RefreshCw } from "lucide-react";
-import { useEffect } from "react";
 
 import { m } from "@tsu-stack/i18n/messages";
 import { Link } from "@tsu-stack/i18n/tanstack-start/components/link";
-import { log } from "@tsu-stack/logger/client";
 import { Button } from "@tsu-stack/ui/components/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@tsu-stack/ui/components/empty";
 
 import { CenteredLayout } from "@/shared/ui/centered-layout";
 
-const lastLoggedAt = new WeakMap<Error, number>();
-const ERROR_LOG_INTERVAL_MS = 30_000;
-
-export function DefaultErrorPage({ error, reset }: ErrorComponentProps) {
-  useEffect(() => {
-    if (!(error instanceof Error)) return;
-    const now = Date.now();
-    const lastLog = lastLoggedAt.get(error);
-    if (lastLog !== undefined && now - lastLog < ERROR_LOG_INTERVAL_MS) return;
-    lastLoggedAt.set(error, now);
-
-    log.error({
-      event: "ui.error.caught",
-      error: { name: error.name }
-    });
-  }, [error]);
-
+export function DefaultErrorPage({ reset }: ErrorComponentProps) {
   const handleRefresh = () => {
     reset();
   };
