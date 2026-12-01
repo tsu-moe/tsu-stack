@@ -25,7 +25,12 @@ export function buildNextSteps(input: NextStepsInput, platform = process.platfor
   ];
 
   if (input.variant === "cloudflare-d1" && input.setup !== "cloudflare") {
-    commands.push("", "OPTIONAL:", "vp exec wrangler login", "# Follow .github/README.md for remote setup");
+    commands.push(
+      "",
+      "OPTIONAL:",
+      "vp exec --filter ./apps/web -- wrangler login",
+      "# Follow .github/README.md for remote setup"
+    );
   }
 
   return commands.join("\n");
