@@ -115,7 +115,8 @@ it("keeps named outcomes and leaves excluded routes able to use the scoped logge
 describe("honoLogIngestionMiddleware", () => {
   beforeEach(() => drain.mockClear());
 
-  it("keeps client severity separate and sanitizes an untrusted diagnostic again", async () => {
+  it("redacts nested diagnostics submitted directly to ingestion and keeps client severity separate", async () => {
+    const key = "sk_live_" + "a".repeat(24);
     const response = await app.request("/_logs/ingest", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -125,13 +126,14 @@ describe("honoLogIngestionMiddleware", () => {
           mechanism: "react-boundary",
           error: {
             name: "TypeError",
-            code: "UNEXPECTED_ERROR",
-            message: "private-message@example.test",
-            stack: "at view (https://example.test/private-segment/assets/index-abcdefgh.js?token=private-query:8:10)"
+            message: "Could not verify private-message@example.test",
+            stack:
+              "at view (https://example.test/assets/index-abcdefgh.js?token=private-query:8:10)\n" +
+              "at load (https://example.test/assets/index-abcdefgh.js:4:1) " +
+              key
           },
           componentStack:
-            "at Dashboard (https://example.test/private-segment/assets/index-abcdefgh.js?token=private-query:22:5)\n" +
-            "    at Parent",
+            "at Dashboard (https://example.test/assets/index-abcdefgh.js?token=private-query:22:5)\n" + "    at Parent",
           level: "fatal",
           route: "/{-$locale}/sign-in/",
           version: "a".repeat(40),
@@ -151,11 +153,12 @@ describe("honoLogIngestionMiddleware", () => {
           environment: "production",
           error: {
             name: "TypeError",
-            code: "UNEXPECTED_ERROR",
-            message: "Unexpected exception",
-            stack: "assets/index-abcdefgh.js:8:10"
+            message: "Could not verify p***@***.test",
+            stack:
+              "at view (https://example.test/assets/index-abcdefgh.js?[REDACTED]:8:10)\n" +
+              "at load (https://example.test/assets/index-abcdefgh.js:4:1) sk_live_***"
           },
-          componentStack: "at Dashboard (assets/index-abcdefgh.js:22:5)\nat Parent",
+          componentStack: "at Dashboard (https://example.test/assets/index-abcdefgh.js?[REDACTED]:22:5)\n    at Parent",
           event: "ui.render.failed",
           level: "fatal",
           mechanism: "react-boundary",
@@ -167,7 +170,9 @@ describe("honoLogIngestionMiddleware", () => {
       })
     });
     expect(drain.mock.calls[0]?.[0]?.event).not.toHaveProperty("audit");
-    expect(JSON.stringify(drain.mock.calls)).not.toMatch(/private-query|private-segment|private-message|forged/);
+    const emitted = JSON.stringify(drain.mock.calls);
+    expect(emitted).not.toMatch(/private-query|private-message|forged/);
+    expect(emitted).not.toContain(key);
   });
 
   it("rejects a chunked body larger than 64 KiB", async () => {
@@ -224,9 +229,17 @@ describe("honoLogIngestionMiddleware", () => {
       headers: { "content-type": "application/json" },
       body: JSON.stringify([payload(), { event: { level: "info" } }])
     });
+    const oversizedEvent = await app.request("/_logs/ingest", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify([
+        payload({ mechanism: "window-error", error: { name: "Error", message: "x".repeat(4096) } })
+      ])
+    });
 
     expect(oversizedBatch.status).toBe(422);
     expect(invalidEvent.status).toBe(422);
+    expect(oversizedEvent.status).toBe(422);
     expect(drain).not.toHaveBeenCalled();
   });
 

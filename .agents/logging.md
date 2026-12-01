@@ -1,24 +1,14 @@
 # Logging
 
-## Required for every application
+Pass the original exception to the logger at the boundary that owns the failure. Preserve useful diagnostic messages and stack traces. Never include sensitive data in exceptions or logging context. Prefer evlog's native redaction and sampling.
 
-- Import `@tsu-stack/logger/client` in the browser and `@tsu-stack/logger/server` on the server. Use framework adapters under `/server/hono` and `/server/tanstack-start`. The package root provides request ID utilities.
-- Let the adapter emit one structured event per request. Use `logger.set(fields)` to add an operation such as `order.fulfill`, a matched route template, and relevant opaque IDs or safe state. Use lowercase dot-separated names and hyphens within segments.
-- Report unexpected errors once at the boundary that owns the failure. Preserve bounded, sanitized diagnostic messages and useful stack frames. Include stable error codes when available. Use safe messages and structured context when exception text may contain private data.
-- Use ERROR for unexpected failures, WARN for actionable degradation, INFO for meaningful outcomes, and DEBUG for investigation. Use `logger.outcome(event, fields)` for terminal results that must survive sampling.
-- Retain unexpected request failures, slow requests, named outcomes, and audits. Retain actionable 4xx responses as appropriate. Sample routine requests and expected business rejections.
-- Validate inbound `X-Request-Id`, generate one when missing or invalid, echo the effective ID, and propagate it across related calls. Attach a request ID to browser telemetry when you know which request caused the failure.
-- Log small, allowlisted fields. Exclude credentials, tokens, cookies, bodies, raw request paths and queries, and user or session objects. Keep production logs restricted to authorized operators.
+- Use `@tsu-stack/logger/client` in the browser and `@tsu-stack/logger/server` on the server. Let the request adapters emit one wide event per request. Add the operation, matched route template, and relevant opaque IDs with `logger.set(fields)`. Use lowercase dot-separated operation and event names, with hyphens within segments.
+- Use ERROR for unexpected failures, WARN for actionable degradation, INFO for meaningful outcomes, and DEBUG for investigation. Use `logger.outcome(event, fields)` for terminal outcomes that must survive sampling.
+- Exclude credentials, personal data, bodies, raw request URLs, and session objects. Redaction is a safety net. Propagate validated request IDs and W3C Trace Context on calls across service boundaries.
 
 ## Required when applicable
 
-- For browser error boundaries and caught action failures, use the existing error logging API with event, mechanism, original error, and matched route when available. Capture unhandled errors and rejections at browser startup. Exclude cancellations, validation failures, and expected business rejections. Validate and sanitize browser reports at ingestion. Treat browser telemetry as untrusted input, never as authoritative audit or security evidence. Use `client.level` and `client.version` for browser investigations.
-- For background jobs and work outside a request, create a standalone logger and emit one event when the operation ends. Include a job ID or originating request ID when relevant.
-- For accountable actions, use `logger.audit(...)` or standalone `audit(...)` with a verified actor, action, target, and outcome. Record success after commit. Keep audit records separate from ordinary incident context. Browser events cannot produce audit records.
-- For critical business outcomes and external service failures, attach the operation, safe reason or error code, and relevant record ID or retry attempt. Record important terminal results with `outcome()`.
-- When requests cross service boundaries or an upstream trace exists, preserve and propagate W3C Trace Context (`traceparent`). A tracing backend is not required.
-- For bundled production frontends, retain the map archive from the deployed build in restricted storage. Match the frontend Git SHA and the logged hashed asset name, then resolve the line and column. See [Browser source maps](../.github/README.md#browser-source-maps).
-
-## Optional advanced capabilities
-
-Introduce distributed tracing infrastructure, error fingerprinting and aggregation, custom sampling, telemetry pipelines, metrics, observability integrations, or shared error catalogs only when an application has a demonstrated need.
+- Report unexpected browser failures with the original error, mechanism, and matched route when available. Keep the React component hierarchy separate from the JavaScript stack. Exclude cancellations and expected business failures. Use `client.level` and `client.version` when investigating untrusted browser reports.
+- In background jobs, emit one standalone wide event with the job ID or originating request ID when available.
+- Record accountable actions with `logger.audit(...)` or `audit(...)`, using a verified actor, action, target, and outcome. Record success after commit. Browser reports cannot create audit records.
+- Keep deployed frontend source maps in restricted storage. Resolve frames using the frontend release SHA, hashed asset name, line, and column. See [Browser source maps](../.github/README.md#browser-source-maps).

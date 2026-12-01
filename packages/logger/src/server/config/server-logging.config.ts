@@ -1,7 +1,7 @@
 import { auditRedactPreset, type LoggerConfig } from "evlog";
 
 import { LOG_SERVICES } from "#@/shared/constants/log-services.constant";
-import { sanitizeError } from "#@/shared/lib/diagnostics.lib";
+import { DIAGNOSTIC_REDACTION } from "#@/shared/lib/diagnostic-redaction.lib";
 
 /**
  * Shared request sampling for Hono and TanStack Start. Keeps responses with
@@ -28,6 +28,10 @@ const DEFAULT_REDACT_PATHS = [
   "body",
   "confirmPassword",
   "cookies",
+  "error.**.data",
+  "error.**.internal",
+  "error.data",
+  "error.internal",
   "headers",
   "idToken",
   "requestBody",
@@ -42,28 +46,7 @@ export const DEFAULT_SERVER_LOGGER_CONFIG = {
     service: LOG_SERVICES.DEFAULT
   },
   redact: {
-    transform(event) {
-      const { error } = event;
-      if (!error || typeof error !== "object" || !("message" in error || "stack" in error)) return;
-
-      const cause =
-        "cause" in error && error.cause && typeof error.cause === "object" ? sanitizeError(error.cause) : undefined;
-      event.error = { ...sanitizeError(error), cause };
-      event.event ??=
-        typeof event.operation === "string" ? event.operation + ".failed" : "application.unexpected.failed";
-    },
-    paths: DEFAULT_REDACT_PATHS,
-    builtins: [
-      "secrets",
-      "email",
-      "phone",
-      "ipv4",
-      "creditCard",
-      "jwt",
-      "bearer",
-      "urlPassword",
-      "apiKeys",
-      "privateKey"
-    ]
+    ...DIAGNOSTIC_REDACTION,
+    paths: DEFAULT_REDACT_PATHS
   }
 } satisfies LoggerConfig;
