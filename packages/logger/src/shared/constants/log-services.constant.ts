@@ -1,15 +1,4 @@
-/**
- * Stable service names used in evlog events.
- *
- * Naming convention:
- * - `web__server`: TanStack Start / web SSR logs
- * - `web__client`: browser logs sent through the Hono ingest endpoint
- * - `server`: standalone Hono server logs
- * - `default`: fallback when a service is not explicitly selected
- *
- * Import these from the relevant logger facade:
- * `@tsu-stack/logger/client` or `@tsu-stack/logger/server`.
- */
+/** Stable service names for the `env.service` logger option. */
 export const LOG_SERVICES = Object.freeze({
   DEFAULT: "default",
   SERVER: "server",

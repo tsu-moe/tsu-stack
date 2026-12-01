@@ -29,14 +29,10 @@ function createQueryClient() {
 let browserQueryClient: QueryClient | undefined;
 
 // On the server, create a new queryClient per-request to prevent credential leaking between SSR requests
-// On the client, use the globally-available browserQueryClient to preserve cache
-// See: https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr#initial-setup
 function getQueryClient() {
   if (environmentManager.isServer()) {
-    // Server: always make a new query client for each request to prevent leaking data between requests
     return createQueryClient();
   }
-  // Browser: make a new query client if we don't already have one
   // This is very important, so we don't re-make a new client if React
   // suspends during the initial render. This may not be needed if we
   // have a suspense boundary BELOW the creation of the query client

@@ -10,8 +10,6 @@ export * from "drizzle-orm/sql";
 
 export function createDb(dbClient: AnyD1Database = env.DB) {
   return drizzle(dbClient, {
-    // `defineRelationsPart()` must be merged after the main `defineRelations()` config.
-    // https://orm.drizzle.team/docs/relations-v2#relations-parts
     relations: { ...relations, ...authRelations }
   });
 }

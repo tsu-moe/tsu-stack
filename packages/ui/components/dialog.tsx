@@ -8,7 +8,6 @@ import { Button } from "@tsu-stack/ui/components/button";
 import { ScrollArea, ScrollAreaContent } from "@tsu-stack/ui/components/scroll-area";
 import { cn } from "@tsu-stack/ui/lib/utils";
 
-/** Whether the popup or the viewport owns vertical scrolling. */
 type DialogScroll = "inside" | "outside";
 type DialogOverlay = "blur" | "brightness" | "transparent";
 
@@ -31,10 +30,6 @@ const DialogConfigContext = React.createContext<DialogConfigContextValue>({
 const DialogScrollContext = React.createContext<DialogScroll>("inside");
 
 type DialogStackContextValue = {
-  /**
-   * The shared, untransformed top offset for every popup in one nested stack.
-   * `null` retains normal centering until the active popup is measured.
-   */
   offset: number | null;
   setActivePopup: (popup: HTMLElement) => void;
 };
@@ -198,8 +193,6 @@ function DialogViewport({
         {scroll === "outside" ? (
           <ScrollArea
             className={cn("size-full", modal !== true && "[&_[data-slot=scroll-area-scrollbar]]:pointer-events-auto")}
-            // Keep the scroll port fixed to the viewport; the content wrapper
-            // below owns the growable centering box for tall dialogs.
             viewportClassName="h-full flex-none"
           >
             <ScrollAreaContent
@@ -278,8 +271,6 @@ function DialogContent({
   const updateStackOffset = React.useCallback(() => {
     const popup = popupRef.current;
 
-    // Anchor the stack while the active popup is entering so every level
-    // starts its transition from the same untransformed center position.
     if (!popup || window.getComputedStyle(popup).getPropertyValue("--nested-dialogs").trim() !== "0") {
       return;
     }
@@ -314,8 +305,6 @@ function DialogContent({
     resizeObserver.observe(popup);
     window.addEventListener("resize", scheduleStackOffsetUpdate);
     viewport?.addEventListener("resize", scheduleStackOffsetUpdate);
-    // Base UI attaches the portal after this layout effect. Measure on the
-    // following frame so the popup can resolve its owning viewport.
     const mountAnimationFrame = window.requestAnimationFrame(() => {
       scheduleStackOffsetUpdate();
     });

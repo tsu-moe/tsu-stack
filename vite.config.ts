@@ -133,11 +133,8 @@ export default defineConfig({
           ]
         }
       ],
-      // Rules from the original `vp create` default ruleset
       "vite-plus/prefer-vite-plus-imports": "error",
-      // Tanstack Router rules, ref: https://tanstack.com/router/latest/docs/eslint/eslint-plugin-router
       "eslint-tanstack-router/create-route-property-order": "error",
-      // Tanstack Query rules, ref: https://tanstack.com/query/latest/docs/eslint/eslint-plugin-query
       "eslint-tanstack-query/exhaustive-deps": "error",
       "eslint-tanstack-query/no-rest-destructuring": "error",
       "eslint-tanstack-query/stable-query-client": "error",
@@ -147,7 +144,6 @@ export default defineConfig({
       "eslint-tanstack-query/mutation-property-order": "error",
       "eslint-tanstack-query/prefer-query-options": "warn",
 
-      // Recommended rules (from LintRulePreset.Recommended)
       // ref: https://github.com/TheAlexLichter/oxlint-react-compiler-rules/issues/1
       "react-hooks-js/rules-of-hooks": "error",
       "react-hooks-js/component-hook-factories": "error",
@@ -166,10 +162,8 @@ export default defineConfig({
       "react-hooks-js/unsupported-syntax": "error",
       "react-hooks-js/use-memo": "error",
 
-      // Recommended-latest rules (from LintRulePreset.RecommendedLatest)
       "react-hooks-js/void-use-memo": "error",
 
-      // Off rules (LintRulePreset.Off) - not enabled by default
       "react-hooks-js/capitalized-calls": "off",
       "react-hooks-js/fbt": "off",
       "react-hooks-js/hooks": "off",

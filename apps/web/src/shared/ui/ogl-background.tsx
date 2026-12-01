@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef } from "react";
 
 import { type mountOglBackground } from "@/shared/lib/ogl-background-renderer";
 
-// Keep one stopped renderer available between the hero and desktop auth routes.
 let parkedBackground: ReturnType<typeof mountOglBackground>;
 
 function loadOglBackgroundRenderer() {

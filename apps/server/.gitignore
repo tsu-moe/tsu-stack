@@ -1,10 +1,8 @@
-# prod
 dist/
 /build
 /out/
 .output
 
-# dev
 .yarn/
 !.yarn/patches
 !.yarn/plugins
@@ -23,19 +21,16 @@ dist/
 prisma/generated/
 
 
-# deps
 node_modules/
 /node_modules
 /.pnp
 .pnp.*
 
-# env
 .env*
 .env.production
 !.env.example
 .dev.vars
 
-# logs
 logs/
 *.log
 npm-debug.log*
@@ -44,13 +39,10 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-# misc
 .DS_Store
 *.pem
 
-# local db
 *.db*
 
-# typescript
 *.tsbuildinfo
 next-env.d.ts

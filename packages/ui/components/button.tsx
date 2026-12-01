@@ -143,7 +143,6 @@ function Button({
       }
     : undefined;
 
-  // Base UI treats Space as activation for non-native buttons. Links use Enter.
   const linkBehavior: Pick<BaseButtonProps, "nativeButton" | "role" | "onKeyDown" | "onKeyUp"> | undefined = nativeLink
     ? {
         nativeButton: false,

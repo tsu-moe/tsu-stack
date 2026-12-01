@@ -17,7 +17,6 @@ function getThemeInitializerScript(storageKey = "theme", defaultTheme = "dark") 
 
 const themeInitializerScript = getThemeInitializerScript();
 
-/** Applies the saved theme before stylesheets can paint the document. */
 export function ThemeInitializer() {
   return <script dangerouslySetInnerHTML={{ __html: themeInitializerScript }} />;
 }

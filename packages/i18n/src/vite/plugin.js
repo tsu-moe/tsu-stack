@@ -22,14 +22,12 @@ export function paraglideVitePlugin(options) {
   const { basePath, outdir, ...pluginOptions } = options ?? {};
   const normalizedBasePath = basePath?.replace(BASE_PATH_REGEX, "") ?? "";
   const basePathKey = createHash("sha256").update(normalizedBasePath).digest("hex").slice(0, 16);
-  // Keep Vite's base-specific runtime separate from the CLI output and other app mounts.
   const generatedPath = resolve(outdir ?? resolve(I18N_ROOT, ".cache/paraglide", basePathKey)).replaceAll("\\", "/");
 
   const settingsPath = resolve(I18N_ROOT, "project.inlang/settings.json");
   const settings = JSON.parse(readFileSync(settingsPath, "utf-8"));
   const { baseLocale, locales } = settings;
 
-  // IMPORTANT: Non-base locales (more specific) must come BEFORE base locale (less specific)
   const localized = locales
     .filter((locale) => locale !== baseLocale)
     .map((locale) => [
@@ -71,7 +69,6 @@ export function paraglideVitePlugin(options) {
         const missingEntry = ["messages", "runtime", "server"].some(
           (entry) => !existsSync(resolve(generatedPath, `${entry}.js`))
         );
-        // Cloudflare can scan SSR dependencies before Paraglide's buildStart hook runs.
         if (missingEntry) {
           await compile({
             isDevelopment: String(!config.isProduction),

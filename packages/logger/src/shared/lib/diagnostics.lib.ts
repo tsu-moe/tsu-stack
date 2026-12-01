@@ -28,9 +28,7 @@ export function readErrorDiagnostic(error: unknown): z.output<typeof ErrorDiagno
           ...((typeof code === "string" || (typeof code === "number" && Number.isFinite(code))) && { code })
         };
       }
-    } catch {
-      // An arbitrary thrown object can expose throwing getters.
-    }
+    } catch {}
   }
   return { name: "Error", message: "A non-Error value was thrown" };
 }

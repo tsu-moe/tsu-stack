@@ -8,12 +8,10 @@
   ],
   "ignorePatterns": ["**/*.generated.ts", "packages/i18n/src/paraglide/**", "**/*.d.ts", "**/*.gen.*"],
   "ignoreDependencies": [
-    // Type definitions and other packages that are not directly imported, but used
     "@types/node",
     "@dotenvx/dotenvx",
     // Required for React Compiler, https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#react-compiler
     "oxc-transform-react",
-    // Linting packages that are not directly imported, but used
     "@tanstack/eslint-plugin-query",
     "@tanstack/eslint-plugin-router",
     "eslint-plugin-fsd-lint",
@@ -30,7 +28,6 @@
     "unused-files": "error",
     "unused-exports": "warn",
     "unused-types": "off",
-    // Opt-in API hygiene check; default is "off"
     "private-type-leaks": "off",
     "unresolved-imports": "error"
   },

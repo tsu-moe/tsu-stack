@@ -34,7 +34,7 @@ function boundText(value: unknown, bytes: number) {
   if (value.length <= bytes && fits(value)) return value;
 
   let prefix = "";
-  let remaining = bytes - 5; // JSON quotes and the UTF-8 ellipsis.
+  let remaining = bytes - 5;
   for (const character of value) {
     remaining -= encoder.encode(JSON.stringify(character)).byteLength - 2;
     if (remaining < 0) break;
@@ -126,7 +126,6 @@ function browserFailure(level: "error" | "fatal", input: BrowserLogInput | Brows
     browserLog(level)(input);
     return;
   }
-  // The core evlog serializer can compact browser stacks in a runtime without process.
   const error = readErrorDiagnostic(input.error);
   if (error.name === "AbortError") return;
   const result = BrowserDiagnosticFieldsSchema.safeParse({
