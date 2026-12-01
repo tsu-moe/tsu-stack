@@ -44,7 +44,6 @@ const DEFAULT_REDACT_PATHS = [
 const AUTH_REQUEST_URL = /^(Invalid (?:origin|callbackURL|redirectURL|errorCallbackURL|newUserCallbackURL)): [\s\S]*$/u;
 
 function redactDatabaseParameters(error: unknown) {
-  // Drizzle duplicates bound values in the exception message and the stack header.
   for (let depth = 0; depth < 4 && error && typeof error === "object"; depth++) {
     const diagnostic = error as { name?: unknown; message?: unknown; stack?: unknown; cause?: unknown };
     const { name, message, stack } = diagnostic;

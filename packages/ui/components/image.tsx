@@ -33,7 +33,6 @@ type ImageProps = OhImageProps & {
   placeholder?: ImagePlaceholder;
 };
 
-// Omit the injected base URL props from the consumer-facing type since we want to inject our own
 export type WrapperImageProps = DistributiveOmit<ImageProps, "siteBaseUrl" | "imgProxyBaseUrl" | "imgProxySignature">;
 
 export function Image(rawProps: ImageProps) {
@@ -47,7 +46,6 @@ export function Image(rawProps: ImageProps) {
     ...props
   } = rawProps;
 
-  // Bundled candidates already use the application's configured asset paths.
   if (props.srcSet) return <ImageWithPlaceholder {...props} placeholder={placeholder} />;
 
   const { src: imageSource } = rawProps;

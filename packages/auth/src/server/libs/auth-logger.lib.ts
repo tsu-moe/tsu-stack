@@ -7,7 +7,6 @@ export const authLogger = {
   log(level, message: unknown, ...args: unknown[]) {
     if (level !== "warn" && level !== "error") return;
 
-    // Better Auth can put an exception in either the message slot or the trailing arguments.
     const error = message instanceof Error ? message : args.find((arg) => arg instanceof Error);
     log[level]({
       event: level === "warn" ? "auth.provider.warned" : "auth.provider.failed",

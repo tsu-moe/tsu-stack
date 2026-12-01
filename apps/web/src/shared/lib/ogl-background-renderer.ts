@@ -127,7 +127,6 @@ export function mountOglBackground(container: HTMLDivElement) {
   }
 
   function updateResolution() {
-    // OGL sizes the drawing buffer. CSS keeps the canvas fitted to the panel.
     canvas.style.removeProperty("width");
     canvas.style.removeProperty("height");
     resolution.value[0] = renderer.gl.drawingBufferWidth;

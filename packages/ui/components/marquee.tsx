@@ -9,13 +9,7 @@ type MarqueeProps = React.ComponentPropsWithoutRef<"div"> & {
    * Duration of one complete loop, in seconds. Lower values move faster.
    */
   speed?: number;
-  /**
-   * Direction in which the content travels.
-   */
   direction?: "left" | "right";
-  /**
-   * Pause the loop while the pointer is over the marquee.
-   */
   pauseOnHover?: boolean;
   /**
    * Gap between items and repeated content groups. Accepts a CSS length or a

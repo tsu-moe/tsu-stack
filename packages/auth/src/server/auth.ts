@@ -42,11 +42,9 @@ export const auth = betterAuth({
       sameSite: "lax"
     },
     database: {
-      // https://www.better-auth.com/docs/adapters/drizzle#joins
       joins: true
     },
     ipAddress: {
-      // The Node server derives this from the socket and configured trusted proxy chain.
       ipAddressHeaders: ["x-tsu-client-ip"]
     }
   },
@@ -62,7 +60,5 @@ export const auth = betterAuth({
   }
 });
 
-// Better Auth exposes this endpoint at runtime, but currently omits it from the
-// inferred `auth.api` type: https://github.com/better-auth/better-auth/issues/8688
 export const generateAuthOpenApiSchema = (auth.api as typeof auth.api & Pick<OpenApiEndpoints, "generateOpenAPISchema">)
   .generateOpenAPISchema;

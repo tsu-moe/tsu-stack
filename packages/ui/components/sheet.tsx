@@ -51,8 +51,6 @@ const sheetShadowDirections: Record<SheetSide, [number, number]> = {
   top: [0, 1]
 };
 
-// Logarithmic scaling keeps the generator finite for every positive level while
-// the superlinear dimensions preserve a subtle low-elevation curve.
 function createShadow(direction: [number, number], level: SheetShadowLevel) {
   const normalizedLevel = Number.isFinite(level) ? Math.max(1, level) : 1;
   const scale = Math.log2(normalizedLevel);

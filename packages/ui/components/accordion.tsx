@@ -123,7 +123,6 @@ function AccordionItem({ className, value, disabled = false, ...props }: Accordi
         data-value={itemValue}
         name={name}
         open={open}
-        // The browser may update `open` before React hydrates.
         suppressHydrationWarning
         className={cn(
           "motion-safe:transition-[margin,border-radius,border] motion-safe:duration-250 motion-safe:ease-[cubic-bezier(0.16,1,0.3,1)]",

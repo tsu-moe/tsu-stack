@@ -1,6 +1,5 @@
 /* from https://github.com/gridatek/tailwind-typography/tree/main */
 @theme static {
-  /* Required theme variables for tw-prose */
   --tw-prose-body: var(--color-neutral-300);
   --tw-prose-headings: var(--color-white);
   --tw-prose-lead: var(--color-neutral-500);
@@ -21,7 +20,6 @@
   --tw-prose-th-borders: var(--color-neutral-700);
   --tw-prose-td-borders: var(--color-neutral-800);
 
-  /* Light theme variables (for prose-invert) */
   --tw-prose-invert-body: var(--color-neutral-700);
   --tw-prose-invert-headings: var(--color-black);
   --tw-prose-invert-lead: var(--color-neutral-500);

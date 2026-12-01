@@ -51,7 +51,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Run the production smoke on the target branch's template.
         source-branch: ["${{ github.base_ref || github.ref_name }}"]
         variant:
           - ${{ fromJSON('{"main":"separate","variant/merged":"merged","variant/merged-cloudflare":"cloudflare","variant/merged-cloudflare-d1":"cloudflare-d1"}')[github.base_ref || github.ref_name] }}

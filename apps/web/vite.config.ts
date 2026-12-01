@@ -20,9 +20,8 @@ import { type FileRouteTypes } from "@/routeTree.gen";
 const WEB_BASE_PATH = new URL(ENV_WEB_ISOMORPHIC.VITE_WEB_URL).pathname;
 
 /**
- * IMPORTANT: We define this explicitly here instead of crawling from the root (/) because
- * crawling can sometimes miss i18n routes that are not directly linked from the root.
- * We type it as FileRouteTypes['fullPaths'][] since prerender needs to have the `/` suffix or else we will get `Error: redirect count exceeded` on build.
+ * List localized entry paths explicitly because crawling can miss them.
+ * Preserve each path's trailing slash to avoid prerender redirect loops.
  */
 const ROUTES_TO_PRERENDER: FileRouteTypes["fullPaths"][] = [
   "/{-$locale}/",
@@ -41,7 +40,6 @@ const PAGES_PRERENDER_CONFIG = [
       prerender: { enabled: true }
     };
   }),
-  // Prerender all locales with their locale prefix (including base locale since the prefix is removed on the client via router)
   ...locales.flatMap((loc) =>
     ROUTES_TO_PRERENDER.map((path) => {
       return {
@@ -105,14 +103,11 @@ export default defineConfig({
       pages: PAGES_PRERENDER_CONFIG,
       prerender: {
         enabled: true,
-        // Only prerender paths defined in the PAGES_PRERENDER_CONFIG object
         autoStaticPathsDiscovery: false,
-        // Disable crawling to avoid missing i18n routes, we are explicitly defining them in PAGES_PRERENDER_CONFIG
         crawlLinks: false
       },
       server: {
         build: {
-          // Don't allow changing of process.env.NODE_ENV at runtime
           staticNodeEnv: true
         }
       }

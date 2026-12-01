@@ -19,8 +19,6 @@ const client = postgres(ENV_SERVER.DATABASE_URL);
 
 export const db = drizzle({
   client,
-  // `defineRelationsPart()` must be merged after the main `defineRelations()` config.
-  // https://orm.drizzle.team/docs/relations-v2#relations-parts
   relations: { ...relations, ...authRelations }
 });
 
@@ -36,9 +34,9 @@ export async function checkIsDbReady(): Promise<boolean> {
 let migrationFnCalled = false;
 
 /**
- * Runs pending database migrations on startup.
- * Safe to call every time the server starts since Drizzle tracks applied migrations
- * in the __drizzle_migrations table and skips anything already applied.
+ * Applies pending migrations once per production process and skips builds.
+ * Place the `migrations` directory beside the server entry point.
+ * Throws if the migrator still fails after retrying.
  */
 export async function migrateDatabase(): Promise<void> {
   if (migrationFnCalled || ENV_SERVER.IS_BUILD || ENV_SERVER.NODE_ENV !== "production") {
@@ -47,7 +45,6 @@ export async function migrateDatabase(): Promise<void> {
 
   migrationFnCalled = true;
   const log = createLogger({ operation: "database.migrate" });
-  // The build places migrations beside the entry point. Nitro may load this code from an SSR chunk.
   const migrationsFolder = join(dirname(process.argv[1] ?? import.meta.filename), "migrations");
 
   for (let attempt = 1; attempt <= MIGRATION_MAX_ATTEMPTS; attempt++) {
