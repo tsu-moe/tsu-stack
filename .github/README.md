@@ -51,7 +51,6 @@
 - [Environment variables](#environment-variables)
   - [Server](#server)
   - [Web](#web)
-- [Merging server to web app](#merging-server-to-web-app)
 - [Contributing](#contributing)
 - [Acknowledgements](#acknowledgements)
 - [License](#license)
@@ -194,14 +193,6 @@ vp run deploy
 
 Connect your repository to Workers Builds and select the branch with the Worker variant. Set the build and deploy commands, build variables, and Worker runtime secrets in Cloudflare. See the [Workers Builds configuration guide](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/).
 
-### Browser source maps
-
-The web build archives hidden browser source maps under `apps/web/.cache/browser-source-maps/<git-sha>/<build-directory>/`. Retain the archive from the build that produced the deployed assets. Store it with restricted access. Match the Git SHA and hashed JavaScript filename to find the map. If the archive is labeled `unversioned`, record the Git SHA of the deployed build.
-
-- If you deploy with the supplied Coolify Compose file, the web image uses the `coolify-with-source-maps` target. Use `docker cp` on the deployment host to save `/usr/local/share/tsu-stack/browser-source-maps.tar.gz` from the web container before removing it.
-- For other Dockerfile deployments with restricted image access, opt into `coolify-with-source-maps` if your platform supports selecting a target. If you deploy the `production` target, export `/tmp/browser-source-maps.tar.gz` from the builder during the same build and retain it separately.
-- For Workers, retain the archive in the build job that produces the Wrangler deployment output. Keep it outside the Worker asset directory.
-
 ### Dokploy
 
 Use the included Dockerfiles to deploy the web app and API on [Dokploy](https://dokploy.com).
@@ -250,14 +241,6 @@ Run the standalone API in `apps/server` on Node.js, such as in a container, on a
 | `DATABASE_URL`            | Yes for PostgreSQL | -       | PostgreSQL connection string.                                                                          |
 | `VITE_IMGPROXY_URL`       | No                 | -       | URL of your [imgproxy](https://hub.docker.com/r/darthsim/imgproxy/) container for image optimization.  |
 | `VITE_IMGPROXY_SIGNATURE` | No                 | `_`     | imgproxy signature path segment. If your setup requires it, use `insecure` or a precomputed signature. |
-
-## Merging server to web app
-
-Use the [`merged` variant](https://github.com/tsu-moe/tsu-stack/tree/variant/merged) to run the web app and API in one Node.js process. The Start server route forwards `GET`, `OPTIONS`, and `POST` to Hono. It normalizes Nitro's request wrapper so Hono can read streamed request bodies. The app includes PostgreSQL migrations. See the [Start server route](https://github.com/tsu-moe/tsu-stack/blob/variant/merged/apps/web/src/routes/server/%24.ts).
-
-Keep both public URLs on the same origin and include the web app's base path in the API URL. Set production database and auth credentials at runtime. The Docker build reads the example environment for validation and prerendering.
-
-Use the `separate` variant if you need to deploy or scale the web and API apps independently.
 
 ## Contributing
 
