@@ -41,6 +41,8 @@ const DEFAULT_REDACT_PATHS = [
   "tracestate"
 ];
 
+const AUTH_REQUEST_URL = /^(Invalid (?:origin|callbackURL|redirectURL|errorCallbackURL|newUserCallbackURL)): [\s\S]*$/u;
+
 function redactDatabaseParameters(error: unknown) {
   // Drizzle duplicates bound values in the exception message and the stack header.
   for (let depth = 0; depth < 4 && error && typeof error === "object"; depth++) {
@@ -65,6 +67,11 @@ export const DEFAULT_SERVER_LOGGER_CONFIG = {
   redact: {
     ...DIAGNOSTIC_REDACTION,
     paths: DEFAULT_REDACT_PATHS,
-    transform: ({ error }) => redactDatabaseParameters(error)
+    transform(event) {
+      if (event.operation === "auth.handle" && typeof event.message === "string") {
+        event.message = event.message.replace(AUTH_REQUEST_URL, "$1");
+      }
+      redactDatabaseParameters(event.error);
+    }
   }
 } satisfies LoggerConfig;

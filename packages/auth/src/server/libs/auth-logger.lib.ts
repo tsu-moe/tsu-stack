@@ -2,9 +2,6 @@ import { type BetterAuthOptions } from "better-auth";
 
 import { log } from "@tsu-stack/logger/server";
 
-const REQUEST_URL_DIAGNOSTIC =
-  /^(Invalid (?:origin|callbackURL|redirectURL|errorCallbackURL|newUserCallbackURL)): [\s\S]*$/u;
-
 export const authLogger = {
   level: "warn",
   log(level, message: unknown, ...args: unknown[]) {
@@ -15,7 +12,7 @@ export const authLogger = {
     log[level]({
       event: level === "warn" ? "auth.provider.warned" : "auth.provider.failed",
       operation: "auth.handle",
-      ...(typeof message === "string" && { message: message.replace(REQUEST_URL_DIAGNOSTIC, "$1") }),
+      ...(typeof message === "string" && { message }),
       ...(error && { error })
     });
   }
