@@ -1,7 +1,9 @@
+import { matchQuery } from "@tanstack/react-query";
 import { type ErrorRouteComponent } from "@tanstack/react-router";
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 
+import { authQueryKeys } from "@tsu-stack/auth/tanstack-start";
 import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
 import { m } from "@tsu-stack/i18n/messages";
 import { initLog, log } from "@tsu-stack/logger/client";
@@ -65,6 +67,10 @@ export function getRouter() {
   setupRouterSsrQueryIntegration({
     router,
     queryClient,
+    dehydrateOptions: {
+      shouldDehydrateQuery: (query) =>
+        query.state.data !== null || !matchQuery({ queryKey: authQueryKeys.user, exact: true }, query)
+    },
     handleRedirects: true,
     // Since we have our own QueryClientProvider implementation, we need to disable the default one from the integration
     wrapQueryClient: false
