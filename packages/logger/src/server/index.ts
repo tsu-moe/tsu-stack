@@ -12,7 +12,6 @@ import {
 } from "evlog";
 
 import { DEFAULT_SERVER_LOGGER_CONFIG } from "#@/server/config/server-logging.config";
-import { devConsole } from "#@/server/libs/dev-console.lib";
 import {
   logSafely,
   normalizeAudit,
@@ -51,11 +50,11 @@ export function initLogger(config: LoggerConfig = {}) {
   }
 
   const loggerConfig = defu(config, DEFAULT_SERVER_LOGGER_CONFIG) as LoggerConfig;
-  if (loggerConfig.env?.environment === "development" && loggerConfig.pretty !== false && !loggerConfig.silent) {
-    loggerConfig.silent = true;
-    loggerConfig.plugins = [...(loggerConfig.plugins ?? []), devConsole];
-  }
-  initEvlogLogger(loggerConfig);
+  const environment = loggerConfig.env?.environment;
+  initEvlogLogger({
+    ...loggerConfig,
+    pretty: loggerConfig.pretty ?? (environment === "production" ? false : undefined)
+  });
   isInitialized = true;
 }
 
