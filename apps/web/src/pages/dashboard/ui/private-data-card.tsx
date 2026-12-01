@@ -3,6 +3,7 @@ import { ClientOnly } from "@tanstack/react-router";
 import { useAuth } from "@tsu-stack/auth/tanstack-start";
 import { m } from "@tsu-stack/i18n/messages";
 import { Card, CardContent, CardHeader, CardTitle } from "@tsu-stack/ui/components/card";
+import { Skeleton } from "@tsu-stack/ui/components/skeleton";
 
 import { useGetPrivateDataQuery } from "@/pages/dashboard/api/get-private-data.query";
 
@@ -22,7 +23,7 @@ export function PrivateDataCard() {
 }
 
 function PrivateDataLoading() {
-  return <output className="text-sm text-muted-foreground">{m.dashboard_page__checking()}</output>;
+  return <Skeleton aria-label={m.ui__loading()} className="block h-[140px] w-full" rounded="md" />;
 }
 
 function PrivateDataResult() {
@@ -40,7 +41,7 @@ function PrivateDataResult() {
   if (!data) return <PrivateDataLoading />;
 
   return (
-    <pre className="overflow-x-auto rounded-md bg-muted p-3 text-sm">
+    <pre className="h-[140px] overflow-auto rounded-md bg-muted p-3 text-sm/4">
       <code>{JSON.stringify(data, null, 2)}</code>
     </pre>
   );

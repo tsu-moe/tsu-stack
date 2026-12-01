@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { z } from "zod";
 
 import { m } from "@tsu-stack/i18n/messages";
 
@@ -9,6 +10,20 @@ import { DashboardPage } from "@/pages/dashboard";
 import { appConfig } from "@/config/app.config";
 
 export const Route = createFileRoute("/{-$locale}/(root-layout)/(auth)/dashboard/")({
+  validateSearch: z.object({
+    testError: z.enum(["not-found", "slow-error"]).optional().catch(undefined)
+  }),
+  loaderDeps: ({ search }) => {
+    return { testError: search.testError };
+  },
+  loader: async ({ abortController, deps: { testError } }) => {
+    if (testError === "not-found") throw notFound();
+
+    if (testError === "slow-error") {
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+      if (!abortController.signal.aborted) throw new Error("Test error from the dashboard loader");
+    }
+  },
   head: ({ params }) =>
     generateAppSeo({
       alternates: {
