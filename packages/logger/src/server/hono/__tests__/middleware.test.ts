@@ -1,33 +1,30 @@
 import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { honoLogIngestionMiddleware, honoLoggerMiddleware } from "#@/server/hono/index";
+import { honoLogIngestionMiddleware, honoLoggerMiddleware, type HonoLogVariables } from "#@/server/hono/index";
 import { initLogger, REQUEST_LOG_SAMPLING } from "#@/server/index";
 
 const drain = vi.fn();
-initLogger({ drain, sampling: REQUEST_LOG_SAMPLING, silent: true });
+initLogger({
+  drain,
+  env: { environment: "production", service: "server" },
+  sampling: REQUEST_LOG_SAMPLING,
+  silent: true
+});
 
 const app = new Hono();
 app.post("/_logs/ingest", honoLogIngestionMiddleware());
 
-function payload(
-  event: {
-    audit?: { action: string; actor: { type: string; id: string }; outcome: string };
-    error?: { name: string; stack: string };
-    level?: string;
-    note?: string;
-    route?: string;
-    version?: string;
-    status?: number;
-    user?: { id: string };
-  } = {}
-) {
+function payload(event = {}) {
   return {
     event: {
-      environment: "test",
-      level: "info",
-      service: "web",
+      environment: "production",
+      event: "ui.render.failed",
+      level: "warn",
+      service: "web__client",
       timestamp: "2026-01-01T00:00:00.000Z",
+      version: "a".repeat(40),
       ...event
     }
   };
@@ -37,8 +34,10 @@ it("retains route templates and keeps raw path parameters out of request logs", 
   drain.mockClear();
   const routes = new Hono();
   routes.use("/*", honoLoggerMiddleware());
-  routes.get("/accounts/:id", (c) => c.body(null, 400));
-  routes.get("/auth/*", (c) => c.body(null, 400));
+  routes.get("/accounts/:id", (c) => c.body(null, 429));
+  routes.get("/auth/*", (c) => c.body(null, 429));
+  const traceId = "0af7651916cd43dd8448eb211c80319c";
+  const traceparent = "00-" + traceId + "-b7ad6b7169203331-01";
 
   const cases = [
     ["/accounts/private-account-id", "/accounts/:id"],
@@ -49,32 +48,87 @@ it("retains route templates and keeps raw path parameters out of request logs", 
       headers: {
         "x-request-id": "test-request-id",
         referer: "https://example.test/reset-password/private-referrer-token",
-        "x-reset-token": "private-header-token"
+        "x-reset-token": "private-header-token",
+        traceparent
       }
     });
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(429);
     expect(drain).toHaveBeenLastCalledWith({
-      event: expect.objectContaining({ path: template, route: template, status: 400 }),
+      event: expect.objectContaining({ path: template, route: template, status: 429, traceId }),
       request: { method: "GET", path: template, requestId: "test-request-id" },
       headers: { "x-request-id": "test-request-id" }
     });
   }
   expect(JSON.stringify(drain.mock.calls)).not.toMatch(
-    /private-account-id|private-reset-token|private-referrer-token|private-header-token/
+    /private-account-id|private-reset-token|private-referrer-token|private-header-token|b7ad6b7169203331/
+  );
+});
+
+it("forwards valid trace context, strips malformed context, and samples expected responses", async () => {
+  drain.mockClear();
+  const routes = new Hono();
+  const traceparent = "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01";
+  routes.use("/*", honoLoggerMiddleware());
+  routes.get("/pass", (c) =>
+    c.json({
+      traceparent: c.req.header("traceparent") ?? null,
+      tracestate: c.req.header("tracestate") ?? null
+    })
+  );
+  routes.get("/declined", () => {
+    throw new HTTPException(403);
+  });
+  const valid = await routes.request("/pass", { headers: { traceparent } });
+  const malformed = await routes.request("/pass", {
+    headers: { traceparent: "invalid", tracestate: "vendor=private" }
+  });
+  const denied = await routes.request("/declined");
+  expect(await valid.json()).toEqual({ traceparent, tracestate: null });
+  expect(await malformed.json()).toEqual({ traceparent: null, tracestate: null });
+  expect(denied.status).toBe(403);
+  expect(drain).not.toHaveBeenCalled();
+});
+
+it("keeps named outcomes and leaves excluded routes able to use the scoped logger", async () => {
+  drain.mockClear();
+  const routes = new Hono<HonoLogVariables>();
+  routes.use("/*", honoLoggerMiddleware({ exclude: ["/probe"] }));
+  routes.get("/probe", (c) => {
+    c.get("log").outcome("probe.completed");
+    return c.body(null, 204);
+  });
+  routes.post("/orders", (c) => {
+    c.get("log").outcome("order.created", { order: { id: "order-1" } });
+    return c.body(null, 201);
+  });
+  const probe = await routes.request("/probe", { headers: { "X-Request-Id": "probe-1" } });
+  expect(probe.status).toBe(204);
+  expect(probe.headers.get("X-Request-Id")).toBe("probe-1");
+  expect((await routes.request("/orders", { method: "POST" })).status).toBe(201);
+  expect(drain).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({
+      event: expect.objectContaining({ event: "order.created", status: 201, order: { id: "order-1" } })
+    })
   );
 });
 
 describe("honoLogIngestionMiddleware", () => {
   beforeEach(() => drain.mockClear());
 
-  it("keeps client severity separate and strips client audit fields and raw diagnostics", async () => {
+  it("keeps client severity separate and sanitizes an untrusted diagnostic again", async () => {
     const response = await app.request("/_logs/ingest", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify([
         payload({
           audit: { action: "user.create", actor: { type: "user", id: "forged" }, outcome: "success" },
-          error: { name: "TypeError", stack: "untrusted content" },
+          mechanism: "react-boundary",
+          error: {
+            name: "TypeError",
+            code: "UNEXPECTED_ERROR",
+            message: "private-message@example.test",
+            stack: "at view (https://example.test/private-segment/assets/index-abcdefgh.js?token=private-query:8:10)"
+          },
           level: "fatal",
           route: "/{-$locale}/sign-in/",
           version: "a".repeat(40),
@@ -91,18 +145,25 @@ describe("honoLogIngestionMiddleware", () => {
         source: "client",
         client: {
           clientTimestamp: "2026-01-01T00:00:00.000Z",
-          environment: "test",
-          error: { name: "TypeError" },
+          environment: "production",
+          error: {
+            name: "TypeError",
+            code: "UNEXPECTED_ERROR",
+            message: "Unexpected exception",
+            stack: "assets/index-abcdefgh.js:8:10"
+          },
+          event: "ui.render.failed",
           level: "fatal",
-          service: "web",
+          mechanism: "react-boundary",
+          service: "web__client",
           route: "/{-$locale}/sign-in/",
           version: "a".repeat(40),
-          status: 200,
-          user: { id: "forged" }
+          status: 200
         }
       })
     });
     expect(drain.mock.calls[0]?.[0]?.event).not.toHaveProperty("audit");
+    expect(JSON.stringify(drain.mock.calls)).not.toMatch(/private-query|private-segment|private-message|forged/);
   });
 
   it("rejects a chunked body larger than 64 KiB", async () => {
@@ -152,7 +213,7 @@ describe("honoLogIngestionMiddleware", () => {
     const oversizedBatch = await app.request("/_logs/ingest", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(Array.from({ length: 51 }, () => payload()))
+      body: JSON.stringify(Array.from({ length: 16 }, () => payload()))
     });
     const invalidEvent = await app.request("/_logs/ingest", {
       method: "POST",
@@ -162,6 +223,32 @@ describe("honoLogIngestionMiddleware", () => {
 
     expect(oversizedBatch.status).toBe(422);
     expect(invalidEvent.status).toBe(422);
+    expect(drain).not.toHaveBeenCalled();
+  });
+
+  it.each([undefined, "local-dev"])(
+    "accepts production telemetry without a usable release SHA (%s)",
+    async (version) => {
+      const response = await app.request("/_logs/ingest", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify([payload({ version })])
+      });
+      expect(response.status).toBe(204);
+      expect(drain).toHaveBeenCalledExactlyOnceWith({
+        event: expect.objectContaining({ client: expect.objectContaining({ environment: "production" }) })
+      });
+      expect(drain.mock.calls[0]?.[0]?.event.client.version).toBeUndefined();
+    }
+  );
+
+  it("acknowledges routine client events without emitting them", async () => {
+    const response = await app.request("/_logs/ingest", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify([payload({ level: "info" })])
+    });
+    expect(response.status).toBe(204);
     expect(drain).not.toHaveBeenCalled();
   });
 });

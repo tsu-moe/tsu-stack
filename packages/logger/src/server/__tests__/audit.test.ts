@@ -56,34 +56,51 @@ it("preserves the request body and emits one audit with its replacement request 
 
 it("redacts exception text and causes in standalone and Hono events", async () => {
   const privateText = "synthetic private diagnostic\nprivate parameter";
-  const error = new TypeError(privateText, { cause: new Error(privateText) });
+  const message = "Cannot read properties of undefined (reading 'map')";
+  const error = new TypeError(message, { cause: new Error(privateText) });
   const logger = createLogger({ operation: "user.sync" });
   logger.error(error);
   const event = logger.emit();
   expect(event).toMatchObject({
     level: "error",
     operation: "user.sync",
-    error: { name: "TypeError", stack: expect.stringContaining("audit.test.ts") }
+    event: "user.sync.failed",
+    error: {
+      name: "TypeError",
+      message,
+      stack: expect.stringContaining("audit.test.ts"),
+      cause: { message: "Unexpected exception" }
+    }
   });
   expect(JSON.stringify(event)).not.toMatch(/synthetic private diagnostic|private parameter/);
 
   const app = new Hono<HonoLogVariables>();
   app.use("/*", honoLoggerMiddleware());
   app.onError((_error, c) => c.body(null, 500));
-  app.get("/failure", () => {
+  app.get("/failure/:id", (c) => {
+    c.get("log").set({
+      operation: "user.sync",
+      requestBody: { payload: "private-body-fixture" },
+      authorization: "private-credential-fixture"
+    });
     throw error;
   });
-  expect((await app.request("/failure")).status).toBe(500);
+  const response = await app.request("/failure/private-id", { headers: { "x-request-id": "failure-request" } });
+  expect(response.status).toBe(500);
+  expect(response.headers.get("x-request-id")).toBe("failure-request");
   expect(drain).toHaveBeenCalledTimes(2);
   expect(drain).toHaveBeenLastCalledWith(
     expect.objectContaining({
       event: expect.objectContaining({
         level: "error",
-        path: "/failure",
+        route: "/failure/:id",
+        requestId: "failure-request",
         status: 500,
-        error: expect.objectContaining({ name: "TypeError" })
+        error: expect.objectContaining({ name: "TypeError", message })
       })
     })
   );
-  expect(JSON.stringify(drain.mock.calls)).not.toMatch(/synthetic private diagnostic|private parameter/);
+  expect(JSON.stringify(drain.mock.calls)).not.toMatch(
+    /synthetic private diagnostic|private parameter|private-id|private-body-fixture|private-credential-fixture/
+  );
 });

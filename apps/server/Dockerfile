@@ -49,4 +49,4 @@ ENV PORT=5000
 HEALTHCHECK --interval=10s --timeout=3s --retries=3 \
   CMD wget -qO- http://127.0.0.1:${PORT}$(echo ${VITE_SERVER_URL} | sed 's|^http[s]*://[^/]*||' | sed 's|/$||')/health/live || exit 1
 
-CMD ["node", "/app/.output/index.mjs", "--hostname", "0.0.0.0"]
+CMD ["node", "--enable-source-maps", "/app/.output/index.mjs", "--hostname", "0.0.0.0"]

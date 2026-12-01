@@ -4,41 +4,17 @@ import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query
 
 import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
 import { m } from "@tsu-stack/i18n/messages";
-import { LOG_SERVICES, initLog } from "@tsu-stack/logger/client";
+import { initLog, log } from "@tsu-stack/logger/client";
 import { Spinner } from "@tsu-stack/ui/components/spinner";
 
-import { LoggerProvider } from "@/shared/providers/logger-provider";
 import { QueryClientProvider, getQueryClient } from "@/shared/providers/query-client.provider";
 
 import { DefaultNotFoundPage } from "@/pages/default-not-found";
 
+import { appConfig } from "@/config/app.config";
 import { routeTree } from "@/routeTree.gen";
 
-declare const __BUILD_SOURCE_COMMIT__: string;
-
 const browserLogEndpoint = `${ENV_WEB_ISOMORPHIC.VITE_SERVER_URL.replace(/\/$/, "")}/_logs/ingest`;
-
-initLog({
-  batchedTransport: {
-    drain: {
-      credentials: "include",
-      endpoint: browserLogEndpoint
-    },
-    pipeline: {
-      batch: {
-        intervalMs: 2000,
-        size: 25
-      },
-      retry: {
-        maxAttempts: 3
-      }
-    }
-  },
-  console: false,
-  environment: import.meta.env.MODE,
-  version: __BUILD_SOURCE_COMMIT__,
-  service: LOG_SERVICES.WEB_CLIENT
-});
 
 export function getRouter() {
   const queryClient = getQueryClient();
@@ -52,6 +28,16 @@ export function getRouter() {
     defaultErrorComponent: (({ error }) => {
       throw error;
     }) satisfies ErrorRouteComponent,
+    defaultOnCatch: (error, { componentStack }) => {
+      const failedMatch = router.state.matches.find((match) => match.status === "error" && match.error === error);
+      log.error({
+        error,
+        event: failedMatch ? "ui.route.failed" : "ui.render.failed",
+        mechanism: failedMatch ? "router-boundary" : "react-boundary",
+        route: failedMatch?.fullPath ?? router.state.matches.at(-1)?.fullPath,
+        componentStack: componentStack ?? undefined
+      });
+    },
     defaultNotFoundComponent: DefaultNotFoundPage,
     defaultPendingComponent: () => (
       <Spinner className="fixed inset-0 m-auto flex items-center justify-center" label={m.ui__loading()} />
@@ -65,13 +51,16 @@ export function getRouter() {
     context: { queryClient },
     routeTree,
     scrollRestoration: true,
-    Wrap: ({ children }) => (
-      <QueryClientProvider client={queryClient}>
-        <LoggerProvider>{children}</LoggerProvider>
-      </QueryClientProvider>
-    )
+    Wrap: ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   });
 
+  initLog({
+    batchedTransport: { drain: { endpoint: browserLogEndpoint } },
+    console: false,
+    environment: import.meta.env.PROD ? "production" : "development",
+    version: appConfig.site.version,
+    getRoute: () => router.state.matches.at(-1)?.fullPath
+  });
   // Required when setting up React Query with SSR, see: https://tanstack.com/router/v1/docs/integrations/query
   setupRouterSsrQueryIntegration({
     router,

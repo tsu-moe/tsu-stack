@@ -3,7 +3,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { authClient } from "@tsu-stack/auth/react";
 import { refetchAndWaitForAuthUser } from "@tsu-stack/auth/tanstack-start";
 import { m } from "@tsu-stack/i18n/messages";
+import { log } from "@tsu-stack/logger/client";
 import { toast } from "@tsu-stack/ui/components/toast";
+
+const rejectedSignUp = new Error("Email sign-up failed");
 
 export function useSignUpMutation(onSuccess: () => Promise<void>) {
   const queryClient = useQueryClient();
@@ -13,12 +16,15 @@ export function useSignUpMutation(onSuccess: () => Promise<void>) {
       const result = await authClient.signUp.email(values);
 
       if (!result.data) {
-        throw new Error("Email sign-up failed");
+        throw rejectedSignUp;
       }
 
       return result;
     },
-    onError: () => {
+    onError: (error) => {
+      if (error !== rejectedSignUp) {
+        log.error({ error, event: "auth.sign-up.failed", mechanism: "event-handler" });
+      }
       toast.error({ title: m.auth__sign_up_failed() });
     },
     onSuccess: async () => {

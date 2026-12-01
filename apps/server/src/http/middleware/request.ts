@@ -8,8 +8,8 @@ import { secureHeaders } from "hono/secure-headers";
 import { type ContentfulStatusCode } from "hono/utils/http-status";
 
 import { ENV_SERVER } from "@tsu-stack/env/server";
-import { REQUEST_ID_HEADER } from "@tsu-stack/logger";
-import { createLogger, isEvlogError, parseError } from "@tsu-stack/logger/server";
+import { readTraceContext, REQUEST_ID_HEADER, resolveRequestId, TRACEPARENT_HEADER } from "@tsu-stack/logger";
+import { createRequestLogger, isEvlogError, parseError } from "@tsu-stack/logger/server";
 import { honoLoggerMiddleware } from "@tsu-stack/logger/server/hono";
 
 import { clientIpMiddleware } from "#@/http/libs/client-ip.lib";
@@ -29,7 +29,14 @@ export function registerRequestMiddleware(app: Hono<ServerAppEnv>) {
   app.use(
     "/*",
     cors({
-      allowHeaders: ["Content-Type", "Authorization", REQUEST_ID_HEADER, "X-Evlog-Source"],
+      allowHeaders: [
+        "Content-Type",
+        "Authorization",
+        REQUEST_ID_HEADER,
+        TRACEPARENT_HEADER,
+        "tracestate",
+        "X-Evlog-Source"
+      ],
       allowMethods: ["GET", "POST", "OPTIONS"],
       credentials: true,
       exposeHeaders: [REQUEST_ID_HEADER],
@@ -61,18 +68,22 @@ export function registerRequestMiddleware(app: Hono<ServerAppEnv>) {
 }
 
 export const handleRequestError: ErrorHandler<ServerAppEnv> = (error, c) => {
-  if (!c.get("log") && !(error instanceof HTTPException && error.status < 500)) {
-    const logger = createLogger();
+  const knownError = error instanceof HTTPException || isEvlogError(error);
+  const parsed = knownError ? parseError(error) : undefined;
+  if (!c.get("log") && !c.req.path.endsWith("/_logs/ingest") && (!parsed || parsed.status >= 500)) {
+    const requestId = c.get("requestId") ?? resolveRequestId(c.req.raw.headers);
+    c.header(REQUEST_ID_HEADER, requestId);
+    const logger = createRequestLogger({ requestId, method: c.req.method, operation: "http.handle-request" });
+    const trace = readTraceContext(c.req.raw.headers);
+    if (trace) logger.set({ traceId: trace.traceId });
     logger.error(error);
     logger.outcome("http.request.failed");
     logger.emit();
   }
 
-  if (!(error instanceof HTTPException) && !isEvlogError(error)) {
-    return c.json({ message: "Internal Server Error" }, 500);
+  if (!parsed || parsed.status >= 500) {
+    return c.json({ message: "Internal Server Error" }, (parsed?.status ?? 500) as ContentfulStatusCode);
   }
-
-  const parsed = parseError(error);
 
   return c.json(
     {

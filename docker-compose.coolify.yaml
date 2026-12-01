@@ -53,6 +53,7 @@ services:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
+      target: coolify-with-source-maps
       args:
         - "SOURCE_COMMIT=${SOURCE_COMMIT}"
         - "VITE_SERVER_URL=${SERVICE_URL_SERVER}"
