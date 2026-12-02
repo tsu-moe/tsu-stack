@@ -13,6 +13,7 @@ type ProjectIdentity = {
   description?: string;
   repositoryUrl?: string;
   documentationUrl?: string;
+  cliReferenceUrl?: string;
   supportUrl?: string;
   supportEmail?: string;
   publisher?: JsonLdPublisher;
@@ -23,7 +24,8 @@ type ProjectIdentity = {
 export const projectIdentity: ProjectIdentity = {
   name: "tsu!stack",
   repositoryUrl: "https://github.com/tsu-moe/tsu-stack",
-  documentationUrl: "https://github.com/tsu-moe/tsu-stack/blob/main/tools/create-tsu-stack/README.md",
+  documentationUrl: "https://github.com/tsu-moe/tsu-stack",
+  cliReferenceUrl: "https://github.com/tsu-moe/tsu-stack/blob/main/tools/create-tsu-stack/README.md",
   publisher: { name: "tsu!moe", type: "Person", url: "https://github.com/tsu-moe" },
   publishedLegalPages: true,
   contentSignals: { "ai-train": "no", search: "yes", "ai-input": "yes" }

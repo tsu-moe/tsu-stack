@@ -45,14 +45,12 @@ type MarqueeMetrics = {
   copyCount: number;
   distance: number;
   isOverflowing: boolean;
-  measured: boolean;
 };
 
 const defaultMetrics: MarqueeMetrics = {
-  copyCount: 2,
+  copyCount: 1,
   distance: 0,
-  isOverflowing: false,
-  measured: false
+  isOverflowing: false
 };
 
 const MARQUEE_STYLES = `
@@ -154,6 +152,7 @@ const Marquee = React.forwardRef<HTMLDivElement, MarqueeProps>(function Marquee(
   const firstGroupRef = React.useRef<HTMLDivElement | null>(null);
   const secondGroupRef = React.useRef<HTMLDivElement | null>(null);
   const [metrics, setMetrics] = React.useState(defaultMetrics);
+  const hasSecondGroup = metrics.copyCount > 1;
   const gapValue = getCssLength(gap);
   const duration = `${Math.max(0.1, speed)}s`;
 
@@ -170,39 +169,41 @@ const Marquee = React.forwardRef<HTMLDivElement, MarqueeProps>(function Marquee(
     [forwardedRef]
   );
 
-  const measure = React.useCallback(() => {
-    const viewport = viewportRef.current;
-    const firstGroup = firstGroupRef.current;
-    const secondGroup = secondGroupRef.current;
+  const measure = React.useCallback(
+    (reducedMotion: boolean) => {
+      const viewport = viewportRef.current;
+      const firstGroup = firstGroupRef.current;
+      const secondGroup = secondGroupRef.current;
 
-    if (!viewport || !firstGroup || !secondGroup) {
-      return;
-    }
-
-    const firstRect = firstGroup.getBoundingClientRect();
-    const secondRect = secondGroup.getBoundingClientRect();
-    const distance = Math.max(1, Math.ceil(secondRect.left - firstRect.left));
-    const isOverflowing = firstRect.width > viewport.clientWidth + 1;
-    const copyCount = onlyOnOverflow ? 2 : Math.max(2, Math.ceil(viewport.clientWidth / distance) + 2);
-
-    setMetrics((current) => {
-      if (
-        current.copyCount === copyCount &&
-        current.distance === distance &&
-        current.isOverflowing === isOverflowing &&
-        current.measured
-      ) {
-        return current;
+      if (!viewport || !firstGroup) {
+        return;
       }
 
-      return {
-        copyCount,
-        distance,
-        isOverflowing,
-        measured: true
-      };
-    });
-  }, [onlyOnOverflow]);
+      const firstRect = firstGroup.getBoundingClientRect();
+      const isOverflowing = firstRect.width > viewport.clientWidth + 1;
+      const canAnimate = !reducedMotion && firstRect.width > 0 && (!onlyOnOverflow || isOverflowing);
+      const distance =
+        canAnimate && secondGroup
+          ? Math.max(1, Math.ceil(secondGroup.getBoundingClientRect().left - firstRect.left))
+          : 0;
+      let copyCount = 1;
+      if (canAnimate) {
+        copyCount = onlyOnOverflow || distance === 0 ? 2 : Math.max(2, Math.ceil(viewport.clientWidth / distance) + 2);
+      }
+
+      setMetrics((current) => {
+        if (
+          current.copyCount === copyCount &&
+          current.distance === distance &&
+          current.isOverflowing === isOverflowing
+        ) {
+          return current;
+        }
+        return { copyCount, distance, isOverflowing };
+      });
+    },
+    [onlyOnOverflow]
+  );
 
   React.useEffect(() => {
     const viewport = viewportRef.current;
@@ -212,14 +213,20 @@ const Marquee = React.forwardRef<HTMLDivElement, MarqueeProps>(function Marquee(
       return;
     }
 
-    const observer = new ResizeObserver(measure);
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateMetrics = () => measure(motionPreference.matches);
+    const observer = new ResizeObserver(updateMetrics);
     observer.observe(viewport);
     observer.observe(firstGroup);
+    motionPreference.addEventListener("change", updateMetrics);
 
-    return () => observer.disconnect();
-  }, [gapValue, measure]);
+    return () => {
+      observer.disconnect();
+      motionPreference.removeEventListener("change", updateMetrics);
+    };
+  }, [gapValue, hasSecondGroup, measure]);
 
-  const isAnimating = metrics.measured && (!onlyOnOverflow || metrics.isOverflowing);
+  const isAnimating = metrics.distance > 0 && (!onlyOnOverflow || metrics.isOverflowing);
   const marqueeStyle: MarqueeStyle = {
     ...style,
     "--marquee-distance": `${metrics.distance}px`,
@@ -249,6 +256,7 @@ const Marquee = React.forwardRef<HTMLDivElement, MarqueeProps>(function Marquee(
             className="flex shrink-0 items-center gap-[var(--marquee-gap)] whitespace-nowrap"
             data-copy={index > 0 ? "true" : undefined}
             data-slot="marquee-group"
+            inert={index > 0 ? true : undefined}
             key={index /* oxlint-disable-line react-doctor/no-array-index-as-key -- Copies have fixed positions. */}
             ref={index === 0 ? firstGroupRef : index === 1 ? secondGroupRef : undefined}
           >
