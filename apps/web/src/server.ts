@@ -11,8 +11,7 @@ import { createMarkdownPageRenderer } from "@tsu-stack/seo/discovery/markdown";
 import { getNotFoundMarkdownBlocks } from "@/pages/default-not-found";
 import { getHomeMarkdownBlocks } from "@/pages/home";
 
-import { appConfig } from "@/config/app.config";
-import { publicMarkdownPaths, type PublicMarkdownPath } from "@/config/public-markdown.config";
+import { appConfig, publicMarkdownPaths, type PublicMarkdownPath } from "@/config/app.config";
 
 const servePublicPage = createPageRepresentationHandler({
   basePath: appConfig.site.basePath,

@@ -5,12 +5,14 @@ import { BlurFade } from "@tsu-stack/ui/components/blur-fade";
 import { Button } from "@tsu-stack/ui/components/button";
 
 import { GithubIcon } from "@/shared/assets/icons/github-icon";
-import { repositoryUrl } from "@/shared/config/project-links.config";
 
 import { homeScrollReveal } from "@/pages/home/config/home-motion.config";
 import { getHomeFaq } from "@/pages/home/lib/home-faq.lib";
 
+import { githubRepositoryUrl, projectIdentity } from "@/config/app.config";
+
 export function FaqSection() {
+  const supportUrl = projectIdentity.supportUrl ?? (githubRepositoryUrl ? `${githubRepositoryUrl}/issues` : undefined);
   return (
     <section
       id="faq"
@@ -22,17 +24,19 @@ export function FaqSection() {
           {m.home_page__faq_title()}
         </h2>
         <p className="mt-4 max-w-md text-base leading-7 text-muted-foreground">{m.home_page__faq_description()}</p>
-        <Button
-          className="mt-4"
-          size="lg"
-          radius="full"
-          variant="outline"
-          nativeLink
-          render={<Link href={`${repositoryUrl}/issues`} />}
-        >
-          <GithubIcon data-icon="inline-start" aria-hidden="true" />
-          {m.home_page__faq_contact()}
-        </Button>
+        {supportUrl && (
+          <Button
+            className="mt-4"
+            size="lg"
+            radius="full"
+            variant="outline"
+            nativeLink
+            render={<Link href={supportUrl} />}
+          >
+            <GithubIcon data-icon="inline-start" aria-hidden="true" />
+            {m.home_page__faq_contact()}
+          </Button>
+        )}
       </BlurFade>
       <BlurFade {...homeScrollReveal} className="min-w-0">
         <Accordion variant="isolated-filled" defaultValue={["about"]}>

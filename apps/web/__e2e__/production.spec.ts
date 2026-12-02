@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 
 import { apiDiscoveryPaths } from "@tsu-stack/api/discovery";
 
-import { siteDiscovery, siteDiscoveryPaths } from "@/config/site-discovery.config";
+import { projectIdentity, siteDiscoveryPaths } from "@/config/app.config";
 
 test.describe("public HTML without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
@@ -37,6 +37,11 @@ test.describe("public HTML without JavaScript", () => {
     const response = await page.goto("./privacy-policy");
     expect(response?.ok()).toBe(true);
     await expect(page.getByRole("main")).toContainText(/\S/);
+    if (!projectIdentity.supportEmail) await expect(page.locator('main a[href^="mailto:"]')).toHaveCount(0);
+    if (!projectIdentity.publishedLegalPages) {
+      await expect(page.getByRole("main").getByRole("note")).toBeVisible();
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /\bnoindex\b/);
+    }
   });
 
   test("publishes structured site identity and the homepage FAQ in the HTML", async ({ page, baseURL }) => {
@@ -46,6 +51,7 @@ test.describe("public HTML without JavaScript", () => {
     const scripts = await page.locator('script[type="application/ld+json"]').allTextContents();
     const structuredData = scripts.map((script) => JSON.parse(script));
     const identity = structuredData.find((entry) => entry["@type"] === "WebSite");
+    const description = (await page.locator("main h1 + p").textContent())?.trim();
     expect(name).toMatch(/\S/);
     expect(identity).toMatchObject({
       "@context": "https://schema.org",
@@ -53,7 +59,17 @@ test.describe("public HTML without JavaScript", () => {
       name,
       description: expect.stringMatching(/\S/)
     });
+    expect(identity.description).toBe(description);
     expect(new URL(identity.url).href.replace(/\/$/, "")).toBe(new URL(baseURL!).href.replace(/\/$/, ""));
+    const publisher = projectIdentity.publisher;
+    if (publisher) {
+      expect(structuredData.find((entry) => entry["@id"] === identity.publisher?.["@id"])).toMatchObject({
+        "@type": publisher.type,
+        name: publisher.name
+      });
+    } else {
+      expect(identity).not.toHaveProperty("publisher");
+    }
     const faqs = await page.locator("#faq details").evaluateAll((items) =>
       items.map((item) => {
         return {
@@ -87,7 +103,7 @@ test("publishes a sitemap discoverable through robots.txt", async ({ page, reque
   const robotsText = await robots.text();
   expect(robotsText).toMatch(/^User-agent:[ \t]*\S/im);
   const signals = Array.from(robotsText.matchAll(/^Content-Signal:[ \t]*(.+)$/gim), (entry) => entry[1]!);
-  if (siteDiscovery.contentSignals) {
+  if (projectIdentity.contentSignals) {
     expect(signals).toHaveLength(1);
     const declarations = signals[0]!.split(",").map((declaration) => declaration.trim());
     expect(declarations).toHaveLength(3);
@@ -177,6 +193,7 @@ test("negotiates Markdown and HTML for missing pages", async ({ request, baseURL
   expect(markdown.headers()["vary"]).toMatch(/(?:^|,)\s*Accept\s*(?:,|$)/i);
   const body = await markdown.text();
   expect(body).toMatch(/^# \S/m);
+  expect(body.split(/\r?\n\s*\r?\n/)[1]?.trim().length).toBeGreaterThanOrEqual(20);
   const urls = Array.from(body.matchAll(/\]\((https?:\/\/[^)]+)\)/g), (match) => new URL(match[1]!, baseURL));
   expect(urls.map((url) => url.href)).toEqual(
     expect.arrayContaining(
@@ -211,9 +228,14 @@ test("advertises an agent index with usable public links", async ({ page, reques
     body.matchAll(/\]\(((?:[^()\\]|\\.)*)\)/g),
     (entry) => new URL(entry[1]!.replace(/\\([()])/g, "$1"), indexUrl)
   );
-  expect(links.map((link) => link.href)).toEqual(
-    expect.arrayContaining([markdownUrl, new URL("privacy-policy", baseURL).href])
-  );
+  const locations = links.map((link) => link.href);
+  expect(locations).toContain(markdownUrl);
+  expect(locations).toContain(new URL("sitemap.xml", baseURL).href);
+  const privacyUrl = new URL("privacy-policy", baseURL).href;
+  if (projectIdentity.publishedLegalPages) expect(locations).toContain(privacyUrl);
+  else expect(locations).not.toContain(privacyUrl);
+  if (projectIdentity.repositoryUrl) expect(locations).toContain(new URL(projectIdentity.repositoryUrl).href);
+  expect(new Set(locations).size).toBe(locations.length);
   for (const link of links.filter((candidate) => candidate.origin === new URL(indexUrl).origin)) {
     await expect(await request.get(link.href)).toBeOK();
   }

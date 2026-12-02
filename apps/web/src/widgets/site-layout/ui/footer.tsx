@@ -8,16 +8,11 @@ import { Separator } from "@tsu-stack/ui/components/separator";
 import { cn } from "@tsu-stack/ui/lib/utils";
 
 import { GithubIcon } from "@/shared/assets/icons/github-icon";
-import { repositoryUrl } from "@/shared/config/project-links.config";
 import { Logo } from "@/shared/ui/logo";
 
-import {
-  authorProfileUrl,
-  getFooterExploreLinks,
-  getFooterProjectLinks
-} from "@/widgets/site-layout/config/footer-links.config";
+import { getFooterExploreLinks, getFooterProjectLinks } from "@/widgets/site-layout/config/footer-links.config";
 
-import { appConfig } from "@/config/app.config";
+import { projectIdentity } from "@/config/app.config";
 
 import { HomeNavigationLink } from "./home-navigation-link";
 
@@ -25,6 +20,9 @@ const footerLinkClass =
   "w-fit rounded-sm text-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring";
 
 export function Footer({ className, ...props }: ComponentProps<"footer">) {
+  const { publisher, repositoryUrl } = projectIdentity;
+  const projectLinks = getFooterProjectLinks();
+
   return (
     <footer className={cn("border-t bg-background", className)} {...props}>
       <div className="home-container pt-14">
@@ -48,18 +46,20 @@ export function Footer({ className, ...props }: ComponentProps<"footer">) {
                 ))}
               </ul>
             </div>
-            <div>
-              <h2 className="text-sm font-medium">{m.home_page__nav_project()}</h2>
-              <ul className="mt-4 grid gap-2.5">
-                {getFooterProjectLinks().map(({ label, href }) => (
-                  <li key={href}>
-                    <Link className={footerLinkClass} href={href}>
-                      {label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {projectLinks.length > 0 && (
+              <div>
+                <h2 className="text-sm font-medium">{m.home_page__nav_project()}</h2>
+                <ul className="mt-4 grid gap-2.5">
+                  {projectLinks.map(({ label, href }) => (
+                    <li key={href}>
+                      <Link className={footerLinkClass} href={href}>
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div>
               <h2 className="text-sm font-medium">{m.footer__legal()}</h2>
               <ul className="mt-4 grid gap-2.5">
@@ -77,29 +77,43 @@ export function Footer({ className, ...props }: ComponentProps<"footer">) {
             </div>
           </nav>
         </div>
-        <Separator aria-hidden="true" />
-        <div className="flex flex-wrap items-center justify-between gap-4 py-5">
-          <p className="inline-flex items-center gap-1 text-[13px] text-muted-foreground">
-            <span>{m.footer__built_by()}</span>
-            <Link
-              className="inline-flex items-center gap-1 rounded-sm font-medium text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
-              href={authorProfileUrl}
-            >
-              <Image width={32} height={32} alt="" className="size-4 rounded-full" src={`${authorProfileUrl}.png`} />
-              {appConfig.site.author}
-            </Link>
-          </p>
-          <Button
-            aria-label={m.footer__github()}
-            radius="full"
-            size="icon-sm"
-            variant="ghost"
-            nativeLink
-            render={<Link href={repositoryUrl} />}
-          >
-            <GithubIcon aria-hidden="true" />
-          </Button>
-        </div>
+        {(publisher ?? repositoryUrl) && (
+          <>
+            <Separator aria-hidden="true" />
+            <div className="flex flex-wrap items-center justify-between gap-4 py-5">
+              {publisher && (
+                <p className="inline-flex items-center gap-1 text-[13px] text-muted-foreground">
+                  <span>{m.footer__built_by()}</span>
+                  {publisher.url ? (
+                    <Link
+                      className="inline-flex items-center gap-1 rounded-sm font-medium text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                      href={publisher.url}
+                    >
+                      {publisher?.imageUrl && (
+                        <Image width={32} height={32} alt="" className="size-4 rounded-full" src={publisher.imageUrl} />
+                      )}
+                      {publisher.name}
+                    </Link>
+                  ) : (
+                    <span>{publisher.name}</span>
+                  )}
+                </p>
+              )}
+              {repositoryUrl && (
+                <Button
+                  aria-label={m.footer__github()}
+                  radius="full"
+                  size="icon-sm"
+                  variant="ghost"
+                  nativeLink
+                  render={<Link href={repositoryUrl} />}
+                >
+                  <GithubIcon aria-hidden="true" />
+                </Button>
+              )}
+            </div>
+          </>
+        )}
       </div>
     </footer>
   );

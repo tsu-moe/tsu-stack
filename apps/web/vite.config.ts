@@ -17,7 +17,7 @@ import { generatePrivateSourceMaps } from "@tsu-stack/vite-plus/generate-private
 
 import { type FileRouteTypes } from "@/routeTree.gen";
 
-import { siteDiscoveryPaths } from "./src/config/site-discovery.config";
+import { siteDiscoveryPaths } from "./src/config/app.config";
 
 const WEB_BASE_PATH = new URL(ENV_WEB_ISOMORPHIC.VITE_WEB_URL).pathname;
 

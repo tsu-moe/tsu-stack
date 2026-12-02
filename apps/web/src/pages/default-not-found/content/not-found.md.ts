@@ -3,8 +3,7 @@ import { m } from "@tsu-stack/i18n/messages";
 import { localizeUrl, type Locale } from "@tsu-stack/i18n/runtime";
 import { markdownHeading, markdownLink, markdownParagraph } from "@tsu-stack/seo/discovery";
 
-import { appConfig } from "@/config/app.config";
-import { siteDiscoveryPaths } from "@/config/site-discovery.config";
+import { appConfig, siteDiscoveryPaths } from "@/config/app.config";
 
 export function getNotFoundMarkdownBlocks(locale: Locale) {
   const options = { locale };

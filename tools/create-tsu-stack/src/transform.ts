@@ -237,11 +237,17 @@ export async function transformTemplate(
   await replaceInFile(join(root, ".github", "CONTRIBUTING.md"), (content) =>
     content.replace(/^## Scaffolding CLI[ \t]*\r?\n[\s\S]*?(?=^#{1,2}[ \t]|(?![\s\S]))/mu, "")
   );
-  await replaceInFile(join(root, "apps", "web", "src", "config", "app.config.ts"), (content) =>
-    content
-      .replace(/longName: "[^"]*tsu!stack"/u, () => `longName: ${JSON.stringify(input.displayName)}`)
-      .replace(/shortName: "tsu!stack"/u, () => `shortName: ${JSON.stringify(input.displayName)}`)
-  );
+  const identityBlock = /^(export const projectIdentity: ProjectIdentity = )\{[\s\S]*?^\};/mu;
+  let hasProjectIdentity = false;
+  await replaceInFile(join(root, "apps", "web", "src", "config", "app.config.ts"), (content) => {
+    hasProjectIdentity = identityBlock.test(content);
+    const name = JSON.stringify(input.displayName);
+    return hasProjectIdentity
+      ? content.replace(identityBlock, (_match, declaration: string) => `${declaration}{ name: ${name} };`)
+      : content
+          .replace(/longName: "[^"]*tsu!stack"/u, () => `longName: ${name}`)
+          .replace(/shortName: "tsu!stack"/u, () => `shortName: ${name}`);
+  });
   await replaceInFile(join(root, "packages", "i18n", "messages", "en.json"), (content) =>
     content.replaceAll("tsu-stack", () => displayNameInJson)
   );
@@ -252,11 +258,17 @@ export async function transformTemplate(
     join(root, "packages", "i18n", "src", "tanstack-start", "lib", "validate-navigate-to.ts"),
     (content) => content.replaceAll("http://tsu-stack.local", `http://${input.projectName}.local`)
   );
-  await replaceInFile(join(root, ".github", "README.md"), (content) =>
-    content
+  await replaceInFile(join(root, ".github", "README.md"), (content) => {
+    if (hasProjectIdentity) {
+      const start = content.indexOf("## Table of contents");
+      if (start === -1) return content;
+      const header = `<h1>${escapeHtml(input.displayName)}</h1>\n\nGenerated from [tsu!stack](${SOURCE_REPOSITORY}).\n\n`;
+      return header + content.slice(start);
+    }
+    return content
       .replace(">tsu!stack</a>", () => `>${escapeHtml(input.displayName)}</a>`)
-      .replace('alt="tsu!stack Logo"', () => `alt="${escapeHtml(input.displayName)} Logo"`)
-  );
+      .replace('alt="tsu!stack Logo"', () => `alt="${escapeHtml(input.displayName)} Logo"`);
+  });
 
   if (variant.transformHook.mergedLocalServer) {
     await replaceInFile(join(root, "packages", "env", ".env.example"), (content) =>

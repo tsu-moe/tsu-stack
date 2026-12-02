@@ -30,10 +30,6 @@ const template: ResolvedTemplate = {
 async function fixture(): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "create-tsu-stack-transform-"));
   onTestFinished(() => rm(root, { force: true, recursive: true }));
-  const discoveryConfig = await readFile(
-    new URL("../../../../apps/web/src/config/site-discovery.config.ts", import.meta.url),
-    "utf8"
-  );
   const files: Record<string, string> = {
     ".github/CONTRIBUTING.md":
       "# Contributing\n\n## Commit Conventions\n\nUse Conventional Commits.\n\n" +
@@ -44,7 +40,9 @@ async function fixture(): Promise<string> {
     ".github/workflows/release.yml": "template package release",
     "AGENTS.md": "# tsu-stack\nUse @tsu-stack/core.\n\n- [Scaffolding CLI](.agents/cli.md).\n",
     "apps/web/src/config/app.config.ts": 'export const app = { longName: "The tsu!stack", shortName: "tsu!stack" }',
-    "apps/web/src/config/site-discovery.config.ts": discoveryConfig,
+    "apps/web/src/config/site-discovery.config.ts":
+      'export const siteDiscovery: SiteDiscoveryConfig = {\n  contentSignals: { search: "yes" }\n};\n' +
+      'export const siteDiscoveryPaths = { robots: "/robots.txt" };\n',
     "apps/web/wrangler.jsonc":
       '{\n  // Worker identity\n  "name": "tsu-stack",\n  "d1_databases": [{ "binding": "DB", "database_name": "tsu-stack-db", "database_id": "00000000-0000-0000-0000-000000000000" }]\n}\n',
     "docker-compose.yaml": "name: tsu-stack\nvolumes:\n  tsu-stack-data:\n",
@@ -66,6 +64,33 @@ async function fixture(): Promise<string> {
 }
 
 describe("template identity transformation", () => {
+  it("writes only the generated app name into the project identity", async () => {
+    const root = await fixture();
+    const identityPath = join(root, "apps/web/src/config/app.config.ts");
+    const templateIdentity = await readFile(
+      new URL("../../../../apps/web/src/config/app.config.ts", import.meta.url),
+      "utf8"
+    );
+    await writeFile(identityPath, templateIdentity);
+    const readmePath = join(root, ".github/README.md");
+    await writeFile(readmePath, "# Template branding\n\n## Table of contents\n\nProject setup\n");
+    const displayName = 'Project "Name" $&';
+    await transformTemplate(root, { ...input, displayName }, template, "1.2.3");
+
+    const identity = await readFile(identityPath, "utf8");
+    const nameLiteral = identity.match(/export const projectIdentity: ProjectIdentity = \{\s*name: (.+?)\s*\};/)?.[1];
+    expect([JSON.stringify(displayName), `'${displayName}'`]).toContain(nameLiteral);
+    expect(identity).not.toContain("https://github.com/tsu-moe/");
+    expect(identity).not.toContain("publishedLegalPages: true");
+    expect(identity).not.toContain('"ai-train": "no"');
+    expect(identity).toContain('sitemap: "/sitemap.xml"');
+    const readme = await readFile(readmePath, "utf8");
+    expect(readme).toContain("<h1>Project &quot;Name&quot; $&amp;</h1>");
+    expect(readme).toContain("Generated from [tsu!stack]");
+    expect(readme).toContain("Project setup");
+    expect(readme).not.toContain("Template branding");
+  });
+
   it("rewrites the allowlisted project identity and records provenance", async () => {
     const root = await fixture();
     await transformTemplate(root, input, template, "1.2.3");
