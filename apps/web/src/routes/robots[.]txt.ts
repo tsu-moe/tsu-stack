@@ -1,23 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { resolvePublicAssetUrl } from "@tsu-stack/core/assets";
-import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
+import { createRobotsResponse } from "@tsu-stack/seo/discovery";
+
+import { appConfig } from "@/config/app.config";
 
 export const Route = createFileRoute("/robots.txt")({
   server: {
     handlers: {
-      GET: () => {
-        const robotsTxt = `User-agent: *
-Allow: /
-Sitemap: ${resolvePublicAssetUrl(ENV_WEB_ISOMORPHIC.VITE_WEB_URL, "/sitemap.xml")}
-`;
-
-        return new Response(robotsTxt, {
-          headers: {
-            "Content-Type": "text/plain; charset=utf-8"
-          }
-        });
-      }
+      GET: () =>
+        createRobotsResponse({
+          contentSignals: appConfig.site.discovery.contentSignals,
+          sitemapUrl: resolvePublicAssetUrl(appConfig.site.url, "/sitemap.xml")
+        })
     }
   }
 });

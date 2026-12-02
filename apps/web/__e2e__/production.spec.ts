@@ -2,6 +2,8 @@ import { readdir } from "node:fs/promises";
 
 import { expect, test } from "@playwright/test";
 
+import { siteDiscovery } from "@/config/site-discovery.config";
+
 test.describe("public HTML without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
@@ -75,6 +77,60 @@ test.describe("public HTML without JavaScript", () => {
       })
     });
   });
+});
+
+test("publishes a sitemap discoverable through robots.txt", async ({ page, request, baseURL }) => {
+  const robots = await request.get("./robots.txt");
+  await expect(robots).toBeOK();
+  expect(robots.headers()["content-type"]).toContain("text/plain");
+  const robotsText = await robots.text();
+  expect(robotsText).toMatch(/^User-agent:[ \t]*\S/im);
+  const signals = Array.from(robotsText.matchAll(/^Content-Signal:[ \t]*(.+)$/gim), (entry) => entry[1]!);
+  if (siteDiscovery.contentSignals) {
+    expect(signals).toHaveLength(1);
+    const declarations = signals[0]!.split(",").map((declaration) => declaration.trim());
+    expect(declarations).toHaveLength(3);
+    expect(declarations).toEqual(
+      expect.arrayContaining(
+        ["ai-train", "search", "ai-input"].map((name) => expect.stringMatching(new RegExp(`^${name}=(yes|no)$`)))
+      )
+    );
+  }
+  const sitemap = new URL("./sitemap.xml", baseURL);
+  const sitemapReferences = Array.from(robotsText.matchAll(/^Sitemap:[ \t]*(\S+)/gim), (entry) => entry[1]);
+  expect(sitemapReferences).toContain(sitemap.href);
+
+  const response = await request.get(sitemap.href);
+  await expect(response).toBeOK();
+  expect(response.headers()["content-type"]).toContain("application/xml");
+  const entries = await page.evaluate(
+    (source) => {
+      const document = new DOMParser().parseFromString(source, "application/xml");
+      const namespace = "http://www.sitemaps.org/schemas/sitemap/0.9";
+      if (document.documentElement.localName !== "urlset" || document.documentElement.namespaceURI !== namespace) {
+        return [];
+      }
+      return Array.from(document.getElementsByTagNameNS(namespace, "url"), (entry) => {
+        return {
+          location: entry.getElementsByTagNameNS(namespace, "loc")[0]?.textContent,
+          lastModified: entry.getElementsByTagNameNS(namespace, "lastmod")[0]?.textContent
+        };
+      });
+    },
+    await response.text()
+  );
+  expect(entries.length).toBeGreaterThan(0);
+  expect(new Set(entries.map(({ location }) => location)).size).toBe(entries.length);
+  const mount = new URL("./", baseURL).pathname.replace(/\/$/, "");
+  for (const { location, lastModified } of entries) {
+    const url = new URL(location!);
+    expect(url.origin).toBe(sitemap.origin);
+    expect(`${url.pathname}/`.startsWith(`${mount}/`)).toBe(true);
+    if (lastModified !== undefined) {
+      expect(lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(new Date(lastModified!).toISOString().slice(0, 10)).toBe(lastModified);
+    }
+  }
 });
 
 test("negotiates homepage HTML and Markdown at the same URL", async ({ request }) => {

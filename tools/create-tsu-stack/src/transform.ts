@@ -159,6 +159,9 @@ export async function transformTemplate(
   await remove(join(root, "packages", "api", "src", "routers", "private", "__tests__", "index.test.ts"));
   await remove(join(root, "packages", "api", "src", "server", "routers", "private", "__tests__", "index.test.ts"));
   await remove(join(root, "pnpm-lock.yaml"));
+  await replaceInFile(join(root, "apps", "web", "src", "config", "site-discovery.config.ts"), (content) =>
+    content.replace(/^(export const siteDiscovery: SiteDiscoveryConfig = )\{[\s\S]*?^\};/mu, "$1{};")
+  );
   await replaceInFile(join(root, "pnpm-workspace.yaml"), (content) => content.replace(RELEASE_DEPENDENCY_OVERRIDE, ""));
   await replaceInFile(join(root, ".fallowrc.jsonc"), (content) =>
     content.includes(PARAGLIDE_FALLOW_IGNORE)
