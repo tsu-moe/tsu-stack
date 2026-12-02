@@ -1,5 +1,5 @@
 import { type SitemapDate, type SitemapEntry } from "#@/discovery/types/sitemap.type";
-import { resolveRelativePathToAbsoluteUrl } from "#@/shared/utils/resolve-relative-path-to-absolute-url.util";
+import { resolveCanonicalPageUrl } from "#@/shared/utils/resolve-canonical-page-url.util";
 
 type SitemapOptions = {
   baseUrl: string;
@@ -13,9 +13,7 @@ type SitemapOptions = {
 export function createSitemapResponse({ baseUrl, basePath, entries, changeFrequency, priority }: SitemapOptions) {
   const locations = new Map<string, SitemapDate | undefined>();
   for (const { path, lastModified } of entries) {
-    const url = new URL(resolveRelativePathToAbsoluteUrl(path, { baseUrl, basePath }));
-    url.pathname = url.pathname.replace(/\/{2,}/g, "/").replace(/\/$/, "");
-    const location = url.href.replace(/\/$/, "");
+    const location = resolveCanonicalPageUrl(path, { baseUrl, basePath });
     if (!locations.get(location)) locations.set(location, lastModified);
   }
   const urls = Array.from(locations, ([location, date]) =>

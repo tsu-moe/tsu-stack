@@ -131,6 +131,8 @@ test("publishes a sitemap discoverable through robots.txt", async ({ page, reque
       expect(lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(new Date(lastModified!).toISOString().slice(0, 10)).toBe(lastModified);
     }
+    await page.goto(url.href);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", url.href);
   }
 });
 

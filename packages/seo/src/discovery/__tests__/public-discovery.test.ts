@@ -11,6 +11,7 @@ import {
   type SitemapDate
 } from "#@/discovery/index";
 import { createLlmsTextResponse, createMarkdownPageRenderer } from "#@/discovery/markdown/index";
+import { generateTanStackStartSeo } from "#@/index";
 
 const pageConfig = { baseLocale: "und", locales: [] } as const;
 
@@ -174,6 +175,16 @@ it("emits a deduplicated sitemap with optional dates and escaped URLs", async ()
   expect(xml).toContain("<loc>https://example.test/web/faq</loc>");
   expect(xml).toContain("first=1&amp;second=2</loc>");
   expect(xml.match(/<lastmod>[^<]+<\/lastmod>/g)).toEqual(["<lastmod>2026-11-28</lastmod>"]);
+});
+
+it.each([undefined, "/web/"])("publishes the canonical homepage URL for mount %s", async (basePath) => {
+  const site = { baseUrl: "https://example.test", basePath, defaultTitle: "Example" };
+  const head = generateTanStackStartSeo({ site, alternates: { canonicalPath: "/" } });
+  const canonical = head.links?.find((link) => link.rel === "canonical")?.href;
+  expect(canonical).toBe(basePath ? "https://example.test/web/" : "https://example.test/");
+
+  const response = createSitemapResponse({ ...site, entries: [{ path: "/" }] });
+  expect(await response.text()).toContain(`<loc>${canonical}</loc>`);
 });
 
 it("validates actual calendar dates without requiring a time zone", () => {
