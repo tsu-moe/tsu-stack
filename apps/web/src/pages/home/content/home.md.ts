@@ -2,8 +2,6 @@ import { m } from "@tsu-stack/i18n/messages";
 import { type Locale } from "@tsu-stack/i18n/runtime";
 import { markdownCode, markdownHeading, markdownLink, markdownParagraph } from "@tsu-stack/seo/discovery";
 
-import { getProjectDescription } from "@/shared/lib/project-description.lib";
-
 import { setupSteps } from "@/pages/home/config/setup-steps.config";
 import { getHomeFaq } from "@/pages/home/lib/home-faq.lib";
 
@@ -11,10 +9,10 @@ import { projectIdentity } from "@/config/app.config";
 
 export function getHomeMarkdownBlocks(locale: Locale) {
   const options = { locale };
-  const { documentationUrl, cliReferenceUrl, repositoryUrl } = projectIdentity;
+  const { description, documentationUrl, cliReferenceUrl, repositoryUrl } = projectIdentity;
   return [
     markdownHeading(1, m.home_page__hero_title(undefined, options)),
-    markdownParagraph(getProjectDescription(locale)),
+    markdownParagraph(description ?? m.home_page__hero_description(undefined, options)),
     ...(documentationUrl
       ? [markdownParagraph(markdownLink(m.home_page__cta_documentation(undefined, options), documentationUrl))]
       : []),
