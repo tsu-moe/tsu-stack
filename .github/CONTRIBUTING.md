@@ -19,7 +19,7 @@ vp run test:unit
 vp run pack:check
 ```
 
-See [`.agents/cli.md`](../.agents/cli.md) for template compatibility, smoke coverage, adding variants, first-publication bootstrap, trusted-publisher configuration, and release recovery.
+See [the CLI maintainer guide](../tools/create-tsu-stack/MAINTAINING.md) for template compatibility, smoke coverage, adding variants, first-publication bootstrap, trusted-publisher configuration, and release recovery.
 
 The [scaffold workflow](workflows/ci.yml) verifies generated builds and public endpoints. Use its fixture settings to run [production smoke tests](../.agents/testing.md#production-smoke) for the variant you change. The merged Node suite also checks migration packaging.
 
@@ -27,7 +27,7 @@ Maintainers release the package from a clean, current `main` with `vp run releas
 
 ## Browser tests
 
-The starter smoke checks that the entry page serves HTML. If your app starts on a different route, set `PLAYWRIGHT_ENTRY_PATH` to a path relative to the web base URL, such as `welcome`. Use role-based locators for tests you add for your app's workflows.
+The entry smoke checks that the configured entry page serves HTML. If your app starts on a different route, set `PLAYWRIGHT_ENTRY_PATH` to a path relative to the web base URL, such as `welcome`. Use role-based locators for tests you add for your app's workflows.
 
 ## Pull Request Process
 
