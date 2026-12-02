@@ -63,6 +63,7 @@ services:
         - "VITE_WEB_URL=${VITE_WEB_URL:-http://localhost:3000}"
         - "VITE_IMGPROXY_URL=${VITE_IMGPROXY_URL:-}"
         - "VITE_IMGPROXY_SIGNATURE=${VITE_IMGPROXY_SIGNATURE:-_}"
+        - "ENABLE_OPEN_API_DOCS=${ENABLE_OPEN_API_DOCS:-false}"
     environment:
       - "VITE_SERVER_URL=${VITE_SERVER_URL:-http://localhost:5000}"
       - "VITE_WEB_URL=${VITE_WEB_URL:-http://localhost:3000}"

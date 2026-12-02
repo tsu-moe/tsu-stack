@@ -2,6 +2,8 @@ import { readdir } from "node:fs/promises";
 
 import { expect, test } from "@playwright/test";
 
+import { apiDiscoveryPaths } from "@tsu-stack/api/discovery";
+
 import { siteDiscovery, siteDiscoveryPaths } from "@/config/site-discovery.config";
 
 test.describe("public HTML without JavaScript", () => {
@@ -212,6 +214,27 @@ test("advertises an agent index with usable public links", async ({ page, reques
   );
   for (const link of links.filter((candidate) => candidate.origin === new URL(indexUrl).origin)) {
     await expect(await request.get(link.href)).toBeOK();
+  }
+});
+
+test("advertises OpenAPI and its reference only when the API enables them", async ({ page, request }) => {
+  const api = process.env.VITE_SERVER_URL!.replace(/\/$/, "");
+  const docsUrl = `${api}${apiDiscoveryPaths.reference}`;
+  const specUrl = `${api}${apiDiscoveryPaths.specification}`;
+  const spec = await request.get(specUrl);
+  const enabled = spec.status() === 200;
+  expect(spec.status()).toBe(enabled ? 200 : 404);
+
+  await page.goto("./");
+  const docsLinks = page.locator(`a[href="${docsUrl}"]`);
+  const index = await request.get("./llms.txt");
+  const indexText = await index.text();
+  if (enabled) {
+    expect(await docsLinks.count()).toBeGreaterThan(0);
+    expect(indexText).toContain(`](${specUrl})`);
+  } else {
+    await expect(docsLinks).toHaveCount(0);
+    expect(indexText).not.toContain(specUrl);
   }
 });
 

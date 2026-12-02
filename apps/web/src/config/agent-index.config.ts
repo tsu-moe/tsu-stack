@@ -3,6 +3,8 @@ import { m } from "@tsu-stack/i18n/messages";
 import { type NavigateTo } from "@tsu-stack/i18n/tanstack-start/types";
 import { getMarkdownPath } from "@tsu-stack/seo/discovery";
 
+import { apiLinks } from "@/shared/config/project-links.config";
+
 import { appConfig } from "@/config/app.config";
 import { publicMarkdownPaths } from "@/config/public-markdown.config";
 
@@ -23,7 +25,8 @@ export const agentIndexContent = {
       {
         title: m.footer__privacy_policy(undefined, options),
         url: resolvePublicAssetUrl(url, "/privacy-policy" satisfies NavigateTo)
-      }
+      },
+      ...(apiLinks ? [{ title: "OpenAPI", url: apiLinks.spec }] : [])
     ]
   }
 };

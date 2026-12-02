@@ -16,7 +16,7 @@ import {
 
 import { m } from "@tsu-stack/i18n/messages";
 
-import { apiDocsUrl, repositoryUrl, scaffoldingUrl } from "@/shared/config/project-links.config";
+import { apiLinks, repositoryUrl, scaffoldingUrl } from "@/shared/config/project-links.config";
 
 import { type LinkItemType } from "@/widgets/site-layout/types";
 
@@ -98,7 +98,7 @@ export function getHomeNavigation() {
   };
 
   const directLinks = [
-    { label: m.navbar__api_docs(), href: apiDocsUrl },
+    ...(apiLinks ? [{ label: m.navbar__api_docs(), href: apiLinks.docs }] : []),
     { label: m.footer__github(), href: repositoryUrl }
   ];
 

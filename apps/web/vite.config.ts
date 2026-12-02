@@ -84,6 +84,7 @@ export default defineConfig({
     port: 3000
   },
   define: {
+    __BUILD_ENABLE_OPEN_API_DOCS__: JSON.stringify(ENV_WEB_SERVER.ENABLE_OPEN_API_DOCS),
     __BUILD_SOURCE_COMMIT__: JSON.stringify(ENV_WEB_SERVER.SOURCE_COMMIT)
   },
   plugins: [

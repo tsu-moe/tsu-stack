@@ -6,6 +6,7 @@
   },
   "exports": {
     "./client/tanstack-start": "./src/client/tanstack-start/index.ts",
+    "./discovery": "./src/discovery/index.ts",
     "./server": "./src/server/index.ts"
   },
   "scripts": {

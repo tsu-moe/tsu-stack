@@ -229,7 +229,7 @@ Run the standalone API in `apps/server` on Node.js, such as in a container, on a
 | `BETTER_AUTH_SECRET`          | Yes                | -       | Shared production secret for the web app and API. Generate it with `vp run auth:secret`.                                     |
 | `BETTER_AUTH_TRUSTED_PROXIES` | No                 | -       | Exact IPs or narrow CIDRs of proxies that append `X-Forwarded-For`, separated by commas. Leave empty for direct connections. |
 | `DATABASE_URL`                | Yes for PostgreSQL | -       | PostgreSQL connection string.                                                                                                |
-| `ENABLE_OPEN_API_DOCS`        | No                 | `false` | Enables the OpenAPI `/docs` endpoint.                                                                                        |
+| `ENABLE_OPEN_API_DOCS`        | No                 | `false` | Publishes `/openapi.json` and `/docs` under the API base path. Use the same value when building the web app.                 |
 
 ### Web
 
