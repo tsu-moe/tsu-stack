@@ -1,6 +1,6 @@
 # Media storage and uploads
 
-The starter has no object-storage implementation. Use these defaults when adding it and revise this guide in the same change to record the actual SDK, env, capabilities, limits, visibility, delete policy, and stable ownership boundaries.
+Use these defaults when adding object storage. Record the chosen SDK, env, capabilities, limits, visibility, delete policy, and ownership here when introducing the integration.
 
 ## Ownership and contracts
 

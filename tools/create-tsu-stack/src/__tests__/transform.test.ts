@@ -156,6 +156,29 @@ describe("template identity transformation", () => {
     expect(await readFile(agentsPath, "utf8")).toBe("# Moon Garden\r\n\r\n- [Testing](.agents/testing.md).\r\n");
   });
 
+  it("keeps neutral project conventions and removes upstream-only fixtures", async () => {
+    const root = await fixture();
+    const agentsPath = join(root, "AGENTS.md");
+    const conventions = "# Project conventions\n\n- [Testing](.agents/testing.md).\n";
+    await writeFile(agentsPath, conventions, "utf8");
+    for (const maintainerPath of [
+      ".agents/cli.md",
+      "apps/web/__e2e__/production.starter-content.spec.ts",
+      "tools/create-tsu-stack/MAINTAINING.md"
+    ]) {
+      const file = join(root, maintainerPath);
+      await mkdir(dirname(file), { recursive: true });
+      await writeFile(file, "Maintainer only", "utf8");
+    }
+
+    await transformTemplate(root, input, template, "1.2.3");
+
+    expect(await readFile(agentsPath, "utf8")).toBe(conventions);
+    expect(await pathExists(join(root, ".agents/cli.md"))).toBe(false);
+    expect(await pathExists(join(root, "apps/web/__e2e__/production.starter-content.spec.ts"))).toBe(false);
+    expect(await pathExists(join(root, "tools/create-tsu-stack"))).toBe(false);
+  });
+
   it("quotes replay command arguments for a POSIX shell", () => {
     const command = buildReproducibleCommand(
       {

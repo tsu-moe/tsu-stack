@@ -4,14 +4,14 @@ The web app adapts Feature-Sliced Design to TanStack Start. Start a screen or us
 
 ## Choose a layer
 
-| Web layer   | Use it for                                                                  | Example                                                           |
-| ----------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `routes/`   | Metadata, guards, search validation, loader wiring, and rendering the owner | Render a dashboard page from its route.                           |
-| `pages/`    | A screen and everything it alone owns                                       | Keep a dashboard-only sidebar and search in its page.             |
-| `widgets/`  | Reusable composed sections or layouts                                       | Share a header and footer across public pages.                    |
-| `features/` | Reusable user actions or capabilities                                       | The account menu handles sign-out on both the site and dashboard. |
-| `entities/` | A domain concept shared across independent capabilities                     | A user summary used by account and team features.                 |
-| `shared/`   | App-wide building blocks and infrastructure                                 | Share a centering layout across error screens.                    |
+| Web layer   | Use it for                                                                  | Example                                                |
+| ----------- | --------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `routes/`   | Metadata, guards, search validation, loader wiring, and rendering the owner | Render the settings page from its route.               |
+| `pages/`    | A screen and everything it alone owns                                       | Keep settings-only navigation and search in that page. |
+| `widgets/`  | Reusable composed sections or layouts                                       | Share a header and footer across public pages.         |
+| `features/` | Reusable user actions or capabilities                                       | Share account actions across independent layouts.      |
+| `entities/` | A domain concept shared across independent capabilities                     | A user summary used by account and team features.      |
+| `shared/`   | App-wide building blocks and infrastructure                                 | Share a centering layout across error screens.         |
 
 Use `shared/` for pieces independent of a product workflow. Move a primitive to the workspace UI package when it can serve multiple apps without router, env, locale, or analytics dependencies.
 
@@ -27,7 +27,7 @@ Create segments as needed. Use `ui/` for components, `api/` for remote requests 
 - Keep single-use types with their consumer and form schemas in the owning slice’s `types/` segment.
 - Keep business state with its owner. When a store must coordinate across domains, keep typed Zustand `*.slice.ts` creators with those domains and compose them in `shared/stores/`.
 - Keep media in the owner’s `assets/` directory and move it to the closest common owner as reuse grows. Use `public/img/<purpose>/` for broadly used images that need a public URL. Preserve established manifest, favicon, and Open Graph paths.
-- Use `content/*.md.ts`, `content/*.md`, or `content/*.mdx` for Markdown content. Use `.md.ts` when TypeScript supplies the Markdown content. For separate translations, put the locale before the suffix, as in `home.de.md.ts`.
+- Use `content/*.md.ts`, `content/*.md`, or `content/*.mdx` for Markdown content. Use `.md.ts` when TypeScript supplies the Markdown content. For separate translations, put the locale before the suffix, as in `guide.de.md.ts`.
 
 Keep app-wide settings in the app's top-level `config/` segment. Let the owning route define route metadata and keep page-specific inputs in the slice's `config/` or `content/`. Derive dependent values with the owner's `lib/` or workspace package. Bootstrap entry points at the source root compose slice entries and package APIs.
 
