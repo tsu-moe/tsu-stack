@@ -54,6 +54,18 @@ test.describe("public HTML without JavaScript", () => {
     await expect(main.locator("#faq")).toContainText(scaffoldCommand);
   });
 
+  test("serves one copy of each homepage marquee without JavaScript", async ({ page }) => {
+    const response = await page.goto("./");
+    expect(response?.ok()).toBe(true);
+    await expect(page.locator("#stack ul > li").first()).toBeAttached();
+    await expect(page.locator("#testimonials blockquote").first()).toBeAttached();
+    const marquees = page.locator('#stack [data-slot="marquee"], #testimonials [data-slot="marquee"]');
+    for (const marquee of await marquees.all()) {
+      await expect(marquee.locator('[data-slot="marquee-group"]')).toHaveCount(1);
+      await expect(marquee.locator('[data-copy="true"]')).toHaveCount(0);
+    }
+  });
+
   test("serves the privacy policy as HTML", async ({ page }) => {
     const response = await page.goto("./privacy-policy");
     expect(response?.ok()).toBe(true);
@@ -115,6 +127,37 @@ test.describe("public HTML without JavaScript", () => {
       })
     });
   });
+});
+
+test("hydrates the homepage marquees and respects reduced motion", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("./");
+
+  const marquees = page.locator('#stack [data-slot="marquee"], #testimonials [data-slot="marquee"]');
+  await expect(marquees.first()).toBeAttached();
+  const rows = await marquees.all();
+  for (const marquee of rows) {
+    await marquee.scrollIntoViewIfNeeded();
+    await expect(marquee).toHaveAttribute("data-animating", "true");
+    const direction = await marquee.getAttribute("data-direction");
+    await expect(marquee.locator('[data-slot="marquee-track"]')).toHaveCSS("animation-name", `tw-marquee-${direction}`);
+    await expect(marquee.locator('[data-copy="true"][aria-hidden="true"][inert]').first()).toBeAttached();
+    await expect(marquee.locator('[data-copy="true"]:not([aria-hidden="true"][inert])')).toHaveCount(0);
+  }
+
+  const last = marquees.last();
+  await last.hover();
+  await expect(last.locator('[data-slot="marquee-track"]')).toHaveCSS("animation-play-state", "paused");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const marquee of rows) {
+    await expect(marquee).toHaveAttribute("data-animating", "false");
+    await expect(marquee.locator('[data-slot="marquee-group"]')).toHaveCount(1);
+    await expect(marquee.locator('[data-slot="marquee-track"]')).toHaveCSS("animation-name", "none");
+  }
+  expect(errors).toEqual([]);
 });
 
 test("publishes a sitemap discoverable through robots.txt", async ({ page, request, baseURL }) => {
