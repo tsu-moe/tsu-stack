@@ -12,5 +12,6 @@ Ask about agent guidance only when the requested work conflicts with an existing
 - Follow the [code comment policy](.agents/comments.md) when editing source.
 - [Workflow](.agents/workflow.md) for skills, verification, and operational approvals.
 - [Testing](.agents/testing.md) for test selection and assertion quality.
+- [Route SEO and agent discovery](.agents/seo.md) for public pages, metadata, and API discovery.
 - [Implementation guides](.agents/end-to-end-features.md) for web, API, and platform work.
 - [Scaffolding CLI](.agents/cli.md).
