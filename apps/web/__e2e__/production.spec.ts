@@ -312,21 +312,44 @@ test("advertises an agent index with usable public links", async ({ page, reques
   }
 });
 
-test("advertises OpenAPI and its reference only when the API enables them", async ({ page, request }) => {
+test("serves and advertises OpenAPI only when the fixture enables it", async ({ page, request }) => {
   const api = process.env.VITE_SERVER_URL!.replace(/\/$/, "");
+  const enabled = process.env.ENABLE_OPEN_API_DOCS === "true";
   const docsUrl = `${api}${apiDiscoveryPaths.reference}`;
   const specUrl = `${api}${apiDiscoveryPaths.specification}`;
-  const spec = await request.get(specUrl);
-  const enabled = spec.status() === 200;
-  expect(spec.status()).toBe(enabled ? 200 : 404);
+  const legacyUrl = `${api}${apiDiscoveryPaths.legacySpecification}`;
+  const [docs, spec, legacy] = await Promise.all(
+    [docsUrl, specUrl, legacyUrl].map((url) => request.get(url, { maxRedirects: 0 }))
+  );
+  for (const response of [docs, spec, legacy]) {
+    expect(response.status()).toBe(enabled ? 200 : 404);
+  }
 
   await page.goto("./");
   const docsLinks = page.locator(`a[href="${docsUrl}"]`);
   const index = await request.get("./llms.txt");
+  await expect(index).toBeOK();
   const indexText = await index.text();
   if (enabled) {
-    expect(await docsLinks.count()).toBeGreaterThan(0);
-    expect(indexText).toContain(`](${specUrl})`);
+    expect(docs.headers()["content-type"]).toMatch(/^text\/html\b/);
+    expect(spec.headers()["content-type"]).toMatch(/^application\/json\b/);
+    expect(legacy.headers()["content-type"]).toMatch(/^application\/json\b/);
+    const document = await spec.json();
+    expect(document).toMatchObject({
+      openapi: expect.stringMatching(/^3\.1\.\d+$/),
+      servers: [{ url: api }],
+      components: {
+        securitySchemes: { authCookie: { type: "apiKey", in: "cookie", name: expect.stringMatching(/\S/) } }
+      },
+      paths: {
+        "/health/live": { get: { operationId: "health.live" } },
+        "/health/ready": { get: { operationId: "health.ready" } },
+        "/private/data": { get: { operationId: "private.data", security: [{ authCookie: [] }] } }
+      }
+    });
+    expect(await legacy.json()).toEqual(document);
+    await expect(docsLinks.first()).toBeAttached();
+    expect(indexText).toContain(`[OpenAPI](${specUrl})`);
   } else {
     await expect(docsLinks).toHaveCount(0);
     expect(indexText).not.toContain(specUrl);
