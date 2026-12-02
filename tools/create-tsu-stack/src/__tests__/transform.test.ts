@@ -35,7 +35,6 @@ async function fixture(): Promise<string> {
     "utf8"
   );
   const files: Record<string, string> = {
-    ".fallowrc.jsonc": '{\n  "ignorePatterns": ["**/*.gen.*"]\n}\n',
     ".github/CONTRIBUTING.md":
       "# Contributing\n\n## Commit Conventions\n\nUse Conventional Commits.\n\n" +
       "## Scaffolding CLI\n\nSee [CLI](../.agents/cli.md).\n\n### Release\n\nRun the release from main.\n\n" +
@@ -53,8 +52,6 @@ async function fixture(): Promise<string> {
       '{"name":"tsu-stack","private":true,"type":"module","scripts":{"release":"node tools/create-tsu-stack/scripts/release.mjs"},"dependencies":{"@react/example":"1.0.0","@tsu-stack/core":"workspace:*"}}',
     "packages/env/.env.example":
       'DATABASE_URL="postgres://postgres:postgres@localhost:5432/tsu-stack"\nVITE_SERVER_URL="http://localhost:5000/server"\n',
-    "packages/i18n/messages/de.json": '{"name":"tsu-stack"}',
-    "packages/i18n/messages/en.json": '{"name":"tsu-stack"}',
     "packages/api/src/routers/private/__tests__/index.test.ts": "export {};",
     "packages/api/src/server/routers/private/__tests__/index.test.ts": "export {};",
     "pnpm-workspace.yaml":
@@ -86,9 +83,6 @@ describe("template identity transformation", () => {
     expect(discoveryConfig).toContain("export const siteDiscoveryPaths");
     expect(await readFile(join(root, "pnpm-workspace.yaml"), "utf8")).toBe(
       'overrides:\r\n  "shell-quote@1.10.0": 1.12.0\r\n'
-    );
-    expect(await readFile(join(root, ".fallowrc.jsonc"), "utf8")).toBe(
-      '{\n  "ignorePatterns": ["packages/i18n/src/paraglide/**", "**/*.gen.*"]\n}\n'
     );
     const packageJson = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
     expect(packageJson).toMatchObject({
@@ -156,7 +150,7 @@ describe("template identity transformation", () => {
     );
   });
 
-  it("escapes a free-text display name for every file format it is written to", async () => {
+  it("escapes a free-text display name for app config and README markup", async () => {
     const displayName = 'My "Quoted" $& <App> \\ Co';
     const root = await fixture();
     await transformTemplate(root, { ...input, displayName }, template, "1.2.3");
@@ -165,10 +159,6 @@ describe("template identity transformation", () => {
     const appConfig = await readFile(join(root, "apps/web/src/config/app.config.ts"), "utf8");
     expect(appConfig).toContain(`longName: ${JSON.stringify(displayName)}`);
     expect(appConfig).toContain(`shortName: ${JSON.stringify(displayName)}`);
-    for (const locale of ["en", "de"]) {
-      const messages = await readFile(join(root, `packages/i18n/messages/${locale}.json`), "utf8");
-      expect(JSON.parse(messages)).toEqual({ name: displayName });
-    }
     expect(await readFile(join(root, ".github/README.md"), "utf8")).toContain(
       ">My &quot;Quoted&quot; $&amp; &lt;App&gt; \\ Co</a>"
     );

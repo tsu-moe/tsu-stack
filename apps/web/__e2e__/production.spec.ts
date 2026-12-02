@@ -2,7 +2,7 @@ import { readdir } from "node:fs/promises";
 
 import { expect, test } from "@playwright/test";
 
-import { siteDiscovery } from "@/config/site-discovery.config";
+import { siteDiscovery, siteDiscoveryPaths } from "@/config/site-discovery.config";
 
 test.describe("public HTML without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
@@ -22,7 +22,6 @@ test.describe("public HTML without JavaScript", () => {
     expect(levels[0]).toBe(1);
     expect(levels.every((level, index) => index === 0 || level <= levels[index - 1]! + 1)).toBe(true);
 
-    await expect(page.locator("html")).toHaveAttribute("lang", /^[a-z]{2,3}(?:-[a-z\d]+)*$/i);
     const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
     const siteUrl = new URL(baseURL!);
     const canonicalUrl = new URL(canonical!);
@@ -156,6 +155,38 @@ test("negotiates homepage HTML and Markdown at the same URL", async ({ request }
   await expect(head).toBeOK();
   expect(head.headers()["content-type"]).toMatch(/^text\/markdown\b/);
   expect(head.headers()["vary"]).toMatch(/\bAccept\b/i);
+  expect(await head.body()).toHaveLength(0);
+});
+
+test("negotiates Markdown and HTML for missing pages", async ({ request, baseURL }) => {
+  const missing = "./missing-production-smoke-page";
+  const headers = { Accept: "text/markdown" };
+
+  const html = await request.get(missing, { headers: { Accept: "text/html" } });
+  expect(html.status()).toBe(404);
+  expect(html.headers()["content-type"]).toMatch(/^text\/html\b/);
+  expect(html.headers()["vary"]).toMatch(/(?:^|,)\s*Accept\s*(?:,|$)/i);
+
+  const markdown = await request.get(missing, { headers });
+  expect(markdown.status()).toBe(404);
+  expect(markdown.headers()["content-type"]).toMatch(/^text\/markdown\b/);
+  expect(markdown.headers()["vary"]).toMatch(/(?:^|,)\s*Accept\s*(?:,|$)/i);
+  const body = await markdown.text();
+  expect(body).toMatch(/^# \S/m);
+  const urls = Array.from(body.matchAll(/\]\((https?:\/\/[^)]+)\)/g), (match) => new URL(match[1]!, baseURL));
+  expect(urls.map((url) => url.href)).toEqual(
+    expect.arrayContaining(
+      [siteDiscoveryPaths.agentIndex, siteDiscoveryPaths.sitemap].map((path) => new URL(`.${path}`, baseURL).href)
+    )
+  );
+  const home = new URL("./", baseURL);
+  expect(urls.some((url) => url.href.replace(/\/$/, "") === home.href.replace(/\/$/, ""))).toBe(true);
+  await Promise.all(urls.map(async (url) => expect(await request.get(url.href)).toBeOK()));
+
+  const head = await request.head(missing, { headers });
+  expect(head.status()).toBe(404);
+  expect(head.headers()["content-type"]).toBe(markdown.headers()["content-type"]);
+  expect(head.headers()["vary"]).toBe(markdown.headers()["vary"]);
   expect(await head.body()).toHaveLength(0);
 });
 

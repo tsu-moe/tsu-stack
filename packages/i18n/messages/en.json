@@ -72,6 +72,8 @@
   "error_404__description_line_1": "The page you're looking for might have been",
   "error_404__description_line_2": "moved or doesn't exist.",
   "error_404__go_home": "Go Home",
+  "error_404__agent_index": "Agent index",
+  "error_404__sitemap": "Sitemap",
   "error_500__title": "500",
   "error_500__description_line_1": "An unexpected error has occurred.",
   "error_500__description_line_2": "Please try refreshing the page, or go back home.",

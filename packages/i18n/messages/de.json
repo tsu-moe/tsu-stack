@@ -72,6 +72,8 @@
   "error_404__description_line_1": "Die gesuchte Seite wurde möglicherweise",
   "error_404__description_line_2": "verschoben oder existiert nicht.",
   "error_404__go_home": "Zur Startseite",
+  "error_404__agent_index": "Index für KI-Agenten",
+  "error_404__sitemap": "Sitemap",
   "error_500__title": "500",
   "error_500__description_line_1": "Ein unerwarteter Fehler ist aufgetreten.",
   "error_500__description_line_2": "Bitte aktualisieren Sie die Seite oder kehren Sie zur Startseite zurück.",

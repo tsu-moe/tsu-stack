@@ -30,7 +30,7 @@ it("preserves existing response cookies while forwarding every refreshed auth co
 
   const entry = createServerEntry({
     fetch: async () => {
-      setCookie("locale", "de", { path: "/" });
+      setCookie("theme", "dark", { path: "/" });
       const result = await getUser();
       const response = Response.json(result);
       for (const cookie of getResponseHeaders().getSetCookie()) {
@@ -48,7 +48,7 @@ it("preserves existing response cookies while forwarding every refreshed auth co
   expect(await response.json()).toEqual(user);
   expect(response.headers.getSetCookie()).toEqual(
     expect.arrayContaining([
-      "locale=de; Path=/",
+      "theme=dark; Path=/",
       "session=refreshed; Path=/; HttpOnly",
       "session-cache=refreshed; Path=/; HttpOnly"
     ])
