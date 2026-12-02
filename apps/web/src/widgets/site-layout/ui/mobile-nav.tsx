@@ -77,11 +77,11 @@ export function MobileNav({ showGuestActions }: { showGuestActions: boolean }) {
                 <AccordionItem key={id} value={id} className="border-0">
                   <AccordionTrigger
                     indicatorType="chevron"
-                    className="rounded-md px-4 py-2 text-lg text-muted-foreground hover:no-underline"
+                    className="rounded-md py-2 text-lg text-muted-foreground hover:no-underline"
                   >
                     {title}
                   </AccordionTrigger>
-                  <AccordionContent className="px-4 py-2">
+                  <AccordionContent className="py-2">
                     <div className="grid gap-1">
                       {items.map(({ href, icon, label }) => (
                         <NavLinkItem key={href} href={href} icon={icon} label={label} onClick={close} />

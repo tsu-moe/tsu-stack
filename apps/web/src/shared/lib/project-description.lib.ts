@@ -4,5 +4,5 @@ import { type Locale } from "@tsu-stack/i18n/runtime";
 import { projectIdentity } from "@/config/app.config";
 
 export function getProjectDescription(locale?: Locale) {
-  return projectIdentity.description ?? m.home_page__hero_description({ siteName: projectIdentity.name }, { locale });
+  return projectIdentity.description ?? m.site__project_description({ siteName: projectIdentity.name }, { locale });
 }
