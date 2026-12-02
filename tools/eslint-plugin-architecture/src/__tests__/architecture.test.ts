@@ -29,10 +29,12 @@ function fixture(files: Record<string, string>, run: (root: string) => void) {
 function lint(root: string, rules: OxlintConfig["rules"], paths = ["."]) {
   const config = join(root, ".oxlintrc.json");
   writeFileSync(config, JSON.stringify({ jsPlugins: [{ name: "architecture", specifier: plugin }], rules }));
-  const result = spawnSync(process.execPath, [oxlint, "--config", config, "--format", "agent", ...paths], {
-    cwd: root,
-    encoding: "utf8"
-  });
+  const result = spawnSync(
+    process.execPath,
+    [oxlint, "--threads=1", "--config", config, "--format", "agent", ...paths],
+    { cwd: root, encoding: "utf8", timeout: 25_000 }
+  );
+  if (result.error) throw result.error;
   return { status: result.status, output: result.stdout + result.stderr };
 }
 
