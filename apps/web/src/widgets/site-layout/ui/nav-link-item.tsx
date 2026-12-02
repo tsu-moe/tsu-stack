@@ -14,7 +14,7 @@ export function NavLinkItem({
   return (
     <HomeNavigationLink
       className={cn(
-        "flex items-center gap-3 rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring active:bg-accent",
+        "flex items-center gap-3 rounded-md py-1.5 text-sm font-medium text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring active:bg-accent",
         className
       )}
       href={href}
