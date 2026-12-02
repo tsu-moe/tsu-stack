@@ -84,7 +84,14 @@ export function MobileNav({ showGuestActions }: { showGuestActions: boolean }) {
                   <AccordionContent className="py-2">
                     <div className="grid gap-1">
                       {items.map(({ href, icon, label }) => (
-                        <NavLinkItem key={href} href={href} icon={icon} label={label} onClick={close} />
+                        <NavLinkItem
+                          key={href}
+                          href={href}
+                          icon={icon}
+                          label={label}
+                          onClick={close}
+                          className="px-3"
+                        />
                       ))}
                     </div>
                   </AccordionContent>
@@ -92,7 +99,7 @@ export function MobileNav({ showGuestActions }: { showGuestActions: boolean }) {
               ))}
             </Accordion>
             {directLinks.map(({ href, label }) => (
-              <NavLinkItem key={href} href={href} label={label} onClick={close} className="px-4 py-2 text-lg" />
+              <NavLinkItem key={href} href={href} label={label} onClick={close} className="py-2 text-lg" />
             ))}
             {showGuestActions && (
               <Button
