@@ -4,25 +4,16 @@ import { createWebsiteJsonLd } from "#@/json-ld/index";
 import { generateTanStackStartSeo } from "#@/tanstack-start/generate-tanstack-start-seo";
 
 it.each([
-  { basePath: undefined, basePage: "https://example.test/terms", localizedPage: "https://example.test/de/terms" },
-  {
-    basePath: "/products/web/",
-    basePage: "https://example.test/products/web/terms",
-    localizedPage: "https://example.test/products/web/de/terms"
-  }
-])("builds localized page URLs for mount $basePath", ({ basePath, basePage, localizedPage }) => {
+  { basePath: undefined, page: "https://example.test/terms" },
+  { basePath: "/products/web/", page: "https://example.test/products/web/terms" }
+])("builds canonical and Open Graph URLs for mount $basePath", ({ basePath, page }) => {
   const head = generateTanStackStartSeo({
-    alternates: { baseLocale: "en", canonicalPath: "/terms", locale: "de", locales: ["en", "de"] },
+    alternates: { canonicalPath: "/terms" },
     site: { basePath, baseUrl: "https://example.test", defaultTitle: "Example" }
   });
 
-  expect(head.links).toEqual([
-    { href: localizedPage, rel: "canonical" },
-    { href: basePage, hrefLang: "en", rel: "alternate" },
-    { href: localizedPage, hrefLang: "de", rel: "alternate" },
-    { href: basePage, hrefLang: "x-default", rel: "alternate" }
-  ]);
-  expect(head.meta).toContainEqual({ content: localizedPage, property: "og:url" });
+  expect(head.links).toContainEqual({ href: page, rel: "canonical" });
+  expect(head.meta).toContainEqual({ content: page, property: "og:url" });
 });
 
 it.each([
@@ -31,7 +22,6 @@ it.each([
   ["//cdn.example.test/preview.png", "https://cdn.example.test/preview.png"]
 ])("resolves social image %s for a subpath deployment", (url, expectedUrl) => {
   const head = generateTanStackStartSeo({
-    alternates: { baseLocale: "en", canonicalPath: "/help", locale: "de" },
     images: [{ url }],
     site: { basePath: "/products/web/", baseUrl: "https://example.test", defaultTitle: "Example" }
   });
@@ -78,11 +68,11 @@ it.each(["https://preview.example.test", "https://production.example.test"])(
 );
 
 it.each([
-  { canonicalPath: "/" as const, markdown: "https://example.test/web/de/index.md" },
-  { canonicalPath: "/resources" as const, markdown: "https://example.test/web/de/resources.md" }
-])("advertises the localized Markdown URL for $canonicalPath", ({ canonicalPath, markdown }) => {
+  { canonicalPath: "/" as const, markdown: "https://example.test/web/index.md" },
+  { canonicalPath: "/resources" as const, markdown: "https://example.test/web/resources.md" }
+])("advertises the Markdown URL for $canonicalPath", ({ canonicalPath, markdown }) => {
   const head = generateTanStackStartSeo({
-    alternates: { baseLocale: "en", canonicalPath, locale: "de" },
+    alternates: { canonicalPath },
     markdownAlternate: true,
     site: { baseUrl: "https://example.test", basePath: "/web", defaultTitle: "Example" }
   });

@@ -7,11 +7,13 @@ import { Button } from "@tsu-stack/ui/components/button";
 
 import { LogoIcon } from "@/shared/assets/brand/logo-icon";
 import { GithubIcon } from "@/shared/assets/icons/github-icon";
-import { repositoryUrl, scaffoldingUrl } from "@/shared/config/project-links.config";
 
 import { homeScrollReveal } from "@/pages/home/config/home-motion.config";
 
+import { projectIdentity } from "@/config/app.config";
+
 export function StartSection() {
+  const { documentationUrl, repositoryUrl } = projectIdentity;
   return (
     <section aria-labelledby="home-start-title" className="text-center">
       <div className="relative isolate overflow-hidden rounded-2xl bg-muted/50 px-5 py-14 sm:py-20">
@@ -31,13 +33,27 @@ export function StartSection() {
           </p>
         </BlurFade>
         <BlurFade {...homeScrollReveal} delay={0.1} className="mt-6 flex flex-wrap justify-center gap-3">
-          <Button radius="full" size="lg" nativeLink render={<Link href={scaffoldingUrl} />}>
-            {m.home_page__cta_documentation()} <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
+          <Button
+            radius="full"
+            size="lg"
+            nativeLink
+            render={
+              documentationUrl ? (
+                <Link href={documentationUrl} />
+              ) : (
+                <a href="#request-path" aria-label={m.home_page__setup_link()} />
+              )
+            }
+          >
+            {documentationUrl ? m.home_page__cta_documentation() : m.home_page__setup_link()}
+            <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
           </Button>
-          <Button radius="full" size="lg" variant="outline" nativeLink render={<Link href={repositoryUrl} />}>
-            <GithubIcon data-icon="inline-start" aria-hidden="true" />
-            {m.home_page__cta_github()}
-          </Button>
+          {repositoryUrl && (
+            <Button radius="full" size="lg" variant="outline" nativeLink render={<Link href={repositoryUrl} />}>
+              <GithubIcon data-icon="inline-start" aria-hidden="true" />
+              {m.home_page__cta_github()}
+            </Button>
+          )}
         </BlurFade>
       </div>
     </section>

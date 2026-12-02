@@ -1,14 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { m } from "@tsu-stack/i18n/messages";
 import { sitemapDate } from "@tsu-stack/seo/discovery";
 import { createFaqJsonLd } from "@tsu-stack/seo/json-ld";
 
+import { getProjectDescription } from "@/shared/lib/project-description.lib";
 import { generateAppSeo } from "@/shared/lib/seo";
 
 import { getHomeFaq, HomePage } from "@/pages/home";
 
-import { publicMarkdownPaths } from "@/config/public-markdown.config";
+import { publicMarkdownPaths } from "@/config/app.config";
 
 export const Route = createFileRoute("/{-$locale}/(root-layout)/")({
   staticData: { sitemap: { lastModified: sitemapDate("2026-12-02") } },
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/{-$locale}/(root-layout)/")({
         canonicalPath: publicMarkdownPaths.home,
         locale: params.locale
       },
-      description: m.home_page__hero_description(),
+      description: getProjectDescription(),
       jsonLd: [createFaqJsonLd(getHomeFaq())]
     }),
   component: HomePage

@@ -1,9 +1,8 @@
-import { appConfig } from "@/config/app.config";
+import { projectIdentity } from "@/config/app.config";
 
-export const SITE_NAME = appConfig.site.shortName;
-export const COMPANY_NAME = appConfig.site.author;
-export const CONTACT_EMAIL = appConfig.site.emailSupport;
-export const SERVER_LOCATION = appConfig.site.serverLocation;
+export const SITE_NAME = projectIdentity.name;
+export const COMPANY_NAME = projectIdentity.publisher?.name ?? SITE_NAME;
+export const CONTACT_EMAIL = projectIdentity.supportEmail;
 export const EFFECTIVE_DATE = "February 4, 2026";
 
 # Privacy Policy
@@ -78,14 +77,6 @@ You may request deletion of your data at any time.
 
 ---
 
-## 4. Data Transfer
-
-Your data may be processed in {SERVER_LOCATION} or other locations where our infrastructure or service providers operate.
-
-By using the Service, you consent to this transfer.
-
----
-
 ## 5. Sharing of Data
 
 We may share data only:
@@ -105,7 +96,7 @@ Depending on your location, you may have the right to:
 - Request deletion
 - Withdraw consent
 
-To exercise these rights, contact us at: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+{CONTACT_EMAIL && <p>To exercise these rights, contact us at: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>}
 
 ---
 
@@ -131,8 +122,8 @@ The Service is not intended for children under 13. We do not knowingly collect d
 
 We may update this Privacy Policy from time to time. Changes take effect when posted on this page.
 
----
+{CONTACT_EMAIL && <section>
 
-## 11. Contact
-
-If you have any questions about this Privacy Policy, contact us at: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+  <h2>Contact</h2>
+  <p>If you have any questions about this Privacy Policy, contact us at: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+</section>}

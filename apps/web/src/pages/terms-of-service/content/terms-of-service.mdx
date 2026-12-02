@@ -1,9 +1,8 @@
-import { appConfig } from "@/config/app.config";
+import { projectIdentity } from "@/config/app.config";
 
-export const SITE_NAME = appConfig.site.shortName;
-export const COMPANY_NAME = appConfig.site.author;
-export const CONTACT_EMAIL = appConfig.site.emailSupport;
-export const LEGAL_JURISDICTION_COUNTRY = appConfig.site.jurisdictionCountry.en;
+export const SITE_NAME = projectIdentity.name;
+export const COMPANY_NAME = projectIdentity.publisher?.name ?? SITE_NAME;
+export const CONTACT_EMAIL = projectIdentity.supportEmail;
 export const EFFECTIVE_DATE = "March 2, 2026";
 
 # Terms of Service
@@ -83,18 +82,12 @@ To the maximum extent permitted by law, {COMPANY_NAME} is not liable for:
 
 ---
 
-## 8. Governing Law
-
-These Terms are governed by the laws of {LEGAL_JURISDICTION_COUNTRY}. Any disputes arising from these Terms or the Service shall be subject to the exclusive jurisdiction of courts in {LEGAL_JURISDICTION_COUNTRY}.
-
----
-
 ## 9. Changes to Terms
 
 We may update these Terms from time to time. Changes take effect when posted on this page. Your continued use of the Service constitutes acceptance of the updated Terms.
 
----
+{CONTACT_EMAIL && <section>
 
-## 10. Contact
-
-If you have any questions about these Terms, email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+  <h2>Contact</h2>
+  <p>If you have any questions about these Terms, email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+</section>}

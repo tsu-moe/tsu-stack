@@ -1,20 +1,19 @@
 import { m } from "@tsu-stack/i18n/messages";
 
-import { apiDocsUrl, repositoryUrl } from "@/shared/config/project-links.config";
-
-export const authorProfileUrl = "https://github.com/tsu-moe";
+import { apiLinks, githubRepositoryUrl, projectIdentity } from "@/config/app.config";
 
 export function getFooterExploreLinks() {
   return [
     { label: m.home_page__setup_link(), href: "#request-path" },
     { label: m.navbar__faq(), href: "#faq" },
-    { label: m.navbar__api_docs(), href: apiDocsUrl }
+    ...(apiLinks ? [{ label: m.navbar__api_docs(), href: apiLinks.docs }] : [])
   ];
 }
 
 export function getFooterProjectLinks() {
+  const { repositoryUrl } = projectIdentity;
   return [
-    { label: m.footer__github(), href: repositoryUrl },
-    { label: m.navbar__releases(), href: `${repositoryUrl}/releases` }
+    ...(repositoryUrl ? [{ label: m.footer__github(), href: repositoryUrl }] : []),
+    ...(githubRepositoryUrl ? [{ label: m.navbar__releases(), href: `${githubRepositoryUrl}/releases` }] : [])
   ];
 }

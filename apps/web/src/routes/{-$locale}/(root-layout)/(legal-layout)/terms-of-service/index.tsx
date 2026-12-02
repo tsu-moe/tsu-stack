@@ -7,10 +7,10 @@ import { generateAppSeo } from "@/shared/lib/seo";
 
 import { TermsOfServicePage } from "@/pages/terms-of-service";
 
-import { appConfig } from "@/config/app.config";
+import { appConfig, projectIdentity } from "@/config/app.config";
 
 export const Route = createFileRoute("/{-$locale}/(root-layout)/(legal-layout)/terms-of-service/")({
-  staticData: { sitemap: { lastModified: sitemapDate("2026-11-28") } },
+  staticData: projectIdentity.publishedLegalPages ? { sitemap: { lastModified: sitemapDate("2026-12-02") } } : {},
   head: ({ params }) =>
     generateAppSeo({
       alternates: {
@@ -18,7 +18,8 @@ export const Route = createFileRoute("/{-$locale}/(root-layout)/(legal-layout)/t
         locale: params.locale
       },
       description: m.terms_of_service_page__seo_description({ siteName: appConfig.site.shortName }),
-      title: m.terms_of_service_page__seo_title()
+      title: m.terms_of_service_page__seo_title(),
+      robots: projectIdentity.publishedLegalPages ? undefined : { index: false, follow: false }
     }),
   component: TermsOfServiceRoute
 });

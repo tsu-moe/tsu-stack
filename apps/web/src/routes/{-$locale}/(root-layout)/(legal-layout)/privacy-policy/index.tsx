@@ -7,10 +7,10 @@ import { generateAppSeo } from "@/shared/lib/seo";
 
 import { PrivacyPolicyPage } from "@/pages/privacy-policy";
 
-import { appConfig } from "@/config/app.config";
+import { appConfig, projectIdentity } from "@/config/app.config";
 
 export const Route = createFileRoute("/{-$locale}/(root-layout)/(legal-layout)/privacy-policy/")({
-  staticData: { sitemap: { lastModified: sitemapDate("2026-11-28") } },
+  staticData: projectIdentity.publishedLegalPages ? { sitemap: { lastModified: sitemapDate("2026-12-02") } } : {},
   head: ({ params }) =>
     generateAppSeo({
       alternates: {
@@ -18,7 +18,8 @@ export const Route = createFileRoute("/{-$locale}/(root-layout)/(legal-layout)/p
         locale: params.locale
       },
       description: m.privacy_policy_page__seo_description({ siteName: appConfig.site.shortName }),
-      title: m.privacy_policy_page__seo_title()
+      title: m.privacy_policy_page__seo_title(),
+      robots: projectIdentity.publishedLegalPages ? undefined : { index: false, follow: false }
     }),
   component: PrivacyPolicyRoute
 });

@@ -11,25 +11,25 @@ import {
   type SitemapDate
 } from "#@/discovery/index";
 import { createLlmsTextResponse, createMarkdownPageRenderer } from "#@/discovery/markdown/index";
+import { generateTanStackStartSeo } from "#@/index";
 
-it("serves registered pages in both formats across a locale and mount", async () => {
+const pageConfig = { baseLocale: "und", locales: [] } as const;
+
+it("serves registered pages in both formats under a mount path", async () => {
   const handler = createPageRepresentationHandler({
+    ...pageConfig,
     basePath: "/web/",
-    baseLocale: "en",
-    locales: ["en", "de"],
     pages: {
-      "/": createMarkdownPageRenderer((locale) => [markdownHeading(1, `Home ${locale}`)]),
-      "/resources": createMarkdownPageRenderer(async (locale) => [markdownHeading(1, `Resources ${locale}`)])
+      "/resources": createMarkdownPageRenderer(() => [markdownHeading(1, "Resources")])
     }
   });
   const serveApp = async () => new Response("app response");
   const assets = { fetch: async () => new Response("prerendered HTML", { headers: { Vary: "Accept-Encoding" } }) };
-  const url = "https://example.test/web/de/resources";
+  const url = "https://example.test/web/resources";
   const headers = { Accept: "text/markdown" };
 
   const markdown = await handler(new Request(url, { headers }), serveApp, assets);
   const body = await markdown.text();
-  expect(markdown.headers.get("Content-Language")).toBe("de");
   expect(markdown.headers.get("Content-Type")).toContain("text/markdown");
   expect(markdown.headers.get("Vary")).toBe("Accept");
   expect(body).toMatch(/^# \S/);
@@ -44,52 +44,116 @@ it("serves registered pages in both formats across a locale and mount", async ()
   ).toBe("app response");
 });
 
+it("negotiates an HTML 404 for GET and HEAD inside the configured mount", async () => {
+  const handler = createPageRepresentationHandler({
+    ...pageConfig,
+    basePath: "/web",
+    pages: {},
+    renderNotFound: () => "# Missing page\n\n[Agent index](/web/llms.txt)"
+  });
+  const serveApp = async (request: Request) =>
+    request.headers.get("Accept") === "text/markdown"
+      ? Response.json({ error: "HTML required" }, { status: 406 })
+      : new Response("<h1>Missing page</h1>", {
+          status: 404,
+          headers: { "Content-Type": "text/html", Vary: "Accept-Encoding" }
+        });
+  const url = "https://example.test/web/missing";
+  const headers = { Accept: "text/markdown" };
+
+  const html = await handler(new Request(url, { headers: { Accept: "text/html" } }), serveApp);
+  expect(html.status).toBe(404);
+  expect(html.headers.get("Content-Type")).toBe("text/html");
+  expect(html.headers.get("Vary")).toBe("Accept-Encoding, Accept");
+  expect(await html.text()).toContain("<h1>");
+
+  const markdown = await handler(new Request(url, { headers }), serveApp);
+  expect(markdown.status).toBe(404);
+  expect(markdown.headers.get("Content-Type")).toContain("text/markdown");
+  expect(markdown.headers.get("Vary")).toBe("Accept-Encoding, Accept");
+  const body = await markdown.text();
+  expect(body).toMatch(/^# \S/);
+  expect(body).toContain("](/web/llms.txt)");
+
+  const head = await handler(new Request(url, { headers, method: "HEAD" }), serveApp);
+  expect(head.status).toBe(markdown.status);
+  expect(head.headers.get("Content-Type")).toBe(markdown.headers.get("Content-Type"));
+  expect(head.headers.get("Vary")).toBe(markdown.headers.get("Vary"));
+  expect(head.body).toBeNull();
+});
+
+it("keeps non-page responses and missing direct Markdown resources intact", async () => {
+  const handler = createPageRepresentationHandler({
+    ...pageConfig,
+    basePath: "/web",
+    pages: {},
+    renderNotFound: () => "# Missing page"
+  });
+  const serveApp = async (request: Request) => {
+    const { pathname } = new URL(request.url);
+    if (pathname.endsWith("/api")) return Response.json({ code: "NOT_FOUND" }, { status: 404 });
+    if (request.headers.get("Accept") === "text/html") {
+      const exists = pathname.endsWith("/page");
+      return new Response(exists ? "<h1>Existing page</h1>" : "<h1>Missing page</h1>", {
+        status: exists ? 200 : 404,
+        headers: { "Content-Type": "text/html" }
+      });
+    }
+    return new Response("Original response", { status: 406 });
+  };
+  const markdown = { Accept: "text/markdown" };
+  for (const [path, method] of [
+    ["/web/page", "GET"],
+    ["/web/missing.md", "GET"],
+    ["/outside", "GET"],
+    ["/web/missing", "POST"]
+  ]) {
+    const response = await handler(new Request(`https://example.test${path}`, { headers: markdown, method }), serveApp);
+    expect(response.status).toBe(406);
+    expect(await response.text()).toBe("Original response");
+  }
+  const api = await handler(new Request("https://example.test/web/api", { headers: markdown }), serveApp);
+  expect(api.status).toBe(404);
+  expect(await api.json()).toEqual({ code: "NOT_FOUND" });
+});
+
 it("lists Worker-first paths only for registered HTML pages", () => {
-  expect(getNegotiatedPagePaths("/web/", ["/", "/resources"], ["de"])).toEqual([
+  expect(getNegotiatedPagePaths("/web/", ["/", "/resources"], [])).toEqual([
     "/web",
     "/web/",
-    "/web/de",
-    "/web/de/",
     "/web/resources",
-    "/web/resources/",
-    "/web/de/resources",
-    "/web/de/resources/"
+    "/web/resources/"
   ]);
 });
 
 it("derives direct Markdown URLs from the registered page rather than a reserved request name", async () => {
-  const config = { baseLocale: "en", locales: ["en"] } as const;
   const render = () => "Markdown for the registered page";
-  const handler = createPageRepresentationHandler({ ...config, pages: { "/index": render } });
+  const handler = createPageRepresentationHandler({ ...pageConfig, pages: { "/index": render } });
   const response = await handler(new Request("https://example.test/index.md"), async () => new Response("Fallback"));
 
   expect(response.headers.get("Content-Type")).toContain("text/markdown");
   expect(await response.text()).toBe(render());
-  expect(() => createPageRepresentationHandler({ ...config, pages: { "/": render, "/index": render } })).toThrow(
+  expect(() => createPageRepresentationHandler({ ...pageConfig, pages: { "/": render, "/index": render } })).toThrow(
     "Conflicting page representations"
   );
 });
 
-it("publishes opted-in routes with shared, localized, or unknown dates", () => {
-  const sharedDate = sitemapDate("2024-02-29");
-  const revisedDate = sitemapDate("2024-03-15");
-  const localized = { en: sharedDate, de: revisedDate };
-  const entries = getIndexableSitemapEntries<"en" | "de">(
+it("publishes opted-in static routes with optional dates", () => {
+  const lastModified = sitemapDate("2024-02-29");
+  const entries = getIndexableSitemapEntries(
     [
-      { id: "/guide", path: "/guide", locale: "en", staticData: { sitemap: { lastModified: localized } } },
-      { id: "/guide", path: "/de/guide", locale: "de", staticData: { sitemap: { lastModified: localized } } },
-      { id: "/faq", path: "/de/faq", locale: "de", staticData: { sitemap: { lastModified: sharedDate } } },
-      { id: "/about", path: "/about", locale: "en", staticData: { sitemap: {} } },
-      { id: "/archive", path: "/archive", locale: "en" },
-      { id: "/(auth)/profile", path: "/profile", locale: "en", staticData: { sitemap: {} } },
-      { id: "/resource/$id", path: "/resource/$id", locale: "en", staticData: { sitemap: {} } }
-    ],
+      { id: "/guide", path: "/guide", staticData: { sitemap: { lastModified } } },
+      { id: "/about", path: "/about", staticData: { sitemap: {} } },
+      { id: "/archive", path: "/archive" },
+      { id: "/(auth)/profile", path: "/profile", staticData: { sitemap: {} } },
+      { id: "/resource/$id", path: "/resource/$id", staticData: { sitemap: {} } }
+    ].map((route) => {
+      return { ...route, locale: pageConfig.baseLocale };
+    }),
     ["(auth)"]
   );
   expect(entries).toEqual([
-    { path: "/guide", lastModified: sharedDate },
-    { path: "/de/guide", lastModified: revisedDate },
-    { path: "/de/faq", lastModified: sharedDate },
+    { path: "/guide", lastModified },
     { path: "/about", lastModified: undefined }
   ]);
 });
@@ -101,16 +165,26 @@ it("emits a deduplicated sitemap with optional dates and escaped URLs", async ()
     entries: [
       { path: "/resources" },
       { path: "/resources/", lastModified: sitemapDate("2026-11-28") },
-      { path: "/de/faq" },
+      { path: "/faq" },
       { path: "/search?first=1&second=2" }
     ]
   });
   const xml = await response.text();
   expect(response.headers.get("Content-Type")).toContain("application/xml");
   expect(xml.match(/<url>/g)).toHaveLength(3);
-  expect(xml).toContain("<loc>https://example.test/web/de/faq</loc>");
+  expect(xml).toContain("<loc>https://example.test/web/faq</loc>");
   expect(xml).toContain("first=1&amp;second=2</loc>");
   expect(xml.match(/<lastmod>[^<]+<\/lastmod>/g)).toEqual(["<lastmod>2026-11-28</lastmod>"]);
+});
+
+it.each([undefined, "/web/"])("publishes the canonical homepage URL for mount %s", async (basePath) => {
+  const site = { baseUrl: "https://example.test", basePath, defaultTitle: "Example" };
+  const head = generateTanStackStartSeo({ site, alternates: { canonicalPath: "/" } });
+  const canonical = head.links?.find((link) => link.rel === "canonical")?.href;
+  expect(canonical).toBe(basePath ? "https://example.test/web/" : "https://example.test/");
+
+  const response = createSitemapResponse({ ...site, entries: [{ path: "/" }] });
+  expect(await response.text()).toContain(`<loc>${canonical}</loc>`);
 });
 
 it("validates actual calendar dates without requiring a time zone", () => {
