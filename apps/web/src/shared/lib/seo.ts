@@ -2,6 +2,7 @@ import { resolvePublicAssetUrl } from "@tsu-stack/core/assets";
 import { m } from "@tsu-stack/i18n/messages";
 import { getLocale } from "@tsu-stack/i18n/runtime";
 import {
+  createWebsiteJsonLd,
   generateTanStackStartSeo,
   type GenerateTanStackStartSeoParams,
   type TanStackStartSeoAlternates,
@@ -9,6 +10,7 @@ import {
 } from "@tsu-stack/seo";
 
 import { appConfig } from "@/config/app.config";
+import { publicMarkdownPathList } from "@/config/public-markdown.config";
 
 const site = {
   applicationName: appConfig.site.shortName,
@@ -38,8 +40,21 @@ export function generateAppSeo({ alternates, ...options }: AppSeoOptions) {
     locale === appConfig.i18n.baseLocale
       ? site.defaultTitle
       : m.site__seo_title({ siteName: appConfig.site.shortName }, { locale });
+  const jsonLd = [...(options.jsonLd ?? [])];
+  if (options.includeDocumentMeta) {
+    const { shortName, url } = appConfig.site;
+    jsonLd.push(
+      createWebsiteJsonLd({
+        name: shortName,
+        url,
+        description: m.home_page__hero_description(undefined, { locale })
+      })
+    );
+  }
   return generateTanStackStartSeo({
     ...options,
+    jsonLd,
+    markdownAlternate: options.markdownAlternate ?? publicMarkdownPathList.includes(alternates?.canonicalPath ?? ""),
     alternates: alternates
       ? {
           ...alternates,

@@ -30,6 +30,10 @@ const template: ResolvedTemplate = {
 async function fixture(): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "create-tsu-stack-transform-"));
   onTestFinished(() => rm(root, { force: true, recursive: true }));
+  const discoveryConfig = await readFile(
+    new URL("../../../../apps/web/src/config/site-discovery.config.ts", import.meta.url),
+    "utf8"
+  );
   const files: Record<string, string> = {
     ".fallowrc.jsonc": '{\n  "ignorePatterns": ["**/*.gen.*"]\n}\n',
     ".github/CONTRIBUTING.md":
@@ -41,6 +45,7 @@ async function fixture(): Promise<string> {
     ".github/workflows/release.yml": "template package release",
     "AGENTS.md": "# tsu-stack\nUse @tsu-stack/core.\n\n- [Scaffolding CLI](.agents/cli.md).\n",
     "apps/web/src/config/app.config.ts": 'export const app = { longName: "The tsu!stack", shortName: "tsu!stack" }',
+    "apps/web/src/config/site-discovery.config.ts": discoveryConfig,
     "apps/web/wrangler.jsonc":
       '{\n  // Worker identity\n  "name": "tsu-stack",\n  "d1_databases": [{ "binding": "DB", "database_name": "tsu-stack-db", "database_id": "00000000-0000-0000-0000-000000000000" }]\n}\n',
     "docker-compose.yaml": "name: tsu-stack\nvolumes:\n  tsu-stack-data:\n",
@@ -76,6 +81,9 @@ describe("template identity transformation", () => {
         "## Pull Request Process\n\nOpen a pull request.\n"
     );
     expect(await pathExists(join(root, ".github/workflows/release.yml"))).toBe(false);
+    const discoveryConfig = await readFile(join(root, "apps/web/src/config/site-discovery.config.ts"), "utf8");
+    expect(discoveryConfig).toContain("export const siteDiscovery: SiteDiscoveryConfig = {};");
+    expect(discoveryConfig).toContain("export const siteDiscoveryPaths");
     expect(await readFile(join(root, "pnpm-workspace.yaml"), "utf8")).toBe(
       'overrides:\r\n  "shell-quote@1.10.0": 1.12.0\r\n'
     );

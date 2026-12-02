@@ -1,6 +1,6 @@
 import { m } from "@tsu-stack/i18n/messages";
 
-export const questions = [
+export const homeFaqEntries = [
   { id: "about", question: m.home_page__faq_about_question, answer: m.home_page__faq_about_answer },
   { id: "included", question: m.home_page__faq_included_question, answer: m.home_page__faq_included_answer },
   { id: "start", question: m.home_page__faq_start_question, answer: m.home_page__faq_start_answer },

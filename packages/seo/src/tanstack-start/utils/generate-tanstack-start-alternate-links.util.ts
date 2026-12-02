@@ -1,10 +1,10 @@
+import { resolveRelativePathToAbsoluteUrl } from "#@/shared/utils/resolve-relative-path-to-absolute-url.util";
 import {
   type TanStackStartSeoAlternates,
   type TanStackStartSeoLinkTag,
   type TanStackStartSeoSite
 } from "#@/tanstack-start/types/seo.type";
 import { getLocalizedCanonicalPath } from "#@/tanstack-start/utils/get-localized-canonical-path.util";
-import { resolveRelativePathToAbsoluteUrl } from "#@/tanstack-start/utils/resolve-relative-path-to-absolute-url.util";
 
 export function generateTanStackStartAlternateLinks({
   baseLocale,

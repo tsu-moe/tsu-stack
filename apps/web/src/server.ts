@@ -5,6 +5,22 @@ import { ENV_WEB_SERVER } from "@tsu-stack/env/web/server";
 import { paraglideMiddleware } from "@tsu-stack/i18n/server";
 import { LOG_SERVICES, REQUEST_LOG_SAMPLING, initLogger } from "@tsu-stack/logger/server";
 import { getTanstackStartRequestLogger } from "@tsu-stack/logger/server/tanstack-start";
+import { createPageRepresentationHandler } from "@tsu-stack/seo/discovery";
+import { createMarkdownPageRenderer } from "@tsu-stack/seo/discovery/markdown";
+
+import { getHomeMarkdownBlocks } from "@/pages/home";
+
+import { appConfig } from "@/config/app.config";
+import { publicMarkdownPaths, type PublicMarkdownPath } from "@/config/public-markdown.config";
+
+const servePublicPage = createPageRepresentationHandler({
+  basePath: appConfig.site.basePath,
+  baseLocale: appConfig.i18n.baseLocale,
+  locales: appConfig.i18n.locales,
+  pages: {
+    [publicMarkdownPaths.home]: createMarkdownPageRenderer(getHomeMarkdownBlocks)
+  } satisfies Record<PublicMarkdownPath, unknown>
+});
 
 initLogger({
   env: {
@@ -25,8 +41,8 @@ const handleRequest = createStartHandler((context) => {
 });
 
 export default {
-  async fetch(req: Request): Promise<Response> {
-    const response = await paraglideMiddleware(req, () => handleRequest(req));
+  async fetch(req: Request, env?: { ASSETS?: { fetch(request: Request): Promise<Response> } }): Promise<Response> {
+    const response = await servePublicPage(req, () => paraglideMiddleware(req, () => handleRequest(req)), env?.ASSETS);
     const headers = new Headers(response.headers);
     headers.set("X-Content-Type-Options", "nosniff");
     headers.set("Referrer-Policy", "strict-origin-when-cross-origin");

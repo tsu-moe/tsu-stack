@@ -11,7 +11,10 @@ type FolderSuffixProfile = {
 
 const profiles: FolderSuffixProfile[] = [
   { directory: "apps/server" },
-  { directory: "apps/web" },
+  {
+    directory: "apps/web",
+    folders: [...defaultFolderSuffixes, { pattern: "**/content/**", suffixes: [".md.ts", ".md", ".mdx"] }]
+  },
   { directory: "packages/api" },
   { directory: "packages/auth" },
   { directory: "packages/core" },

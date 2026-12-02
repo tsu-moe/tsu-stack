@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { m } from "@tsu-stack/i18n/messages";
+import { sitemapDate } from "@tsu-stack/seo/discovery";
 
 import { generateAppSeo } from "@/shared/lib/seo";
 
@@ -9,6 +10,7 @@ import { TermsOfServicePage } from "@/pages/terms-of-service";
 import { appConfig } from "@/config/app.config";
 
 export const Route = createFileRoute("/{-$locale}/(root-layout)/(legal-layout)/terms-of-service/")({
+  staticData: { sitemap: { lastModified: sitemapDate("2026-11-28") } },
   head: ({ params }) =>
     generateAppSeo({
       alternates: {

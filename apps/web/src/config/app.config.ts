@@ -1,7 +1,10 @@
 import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
 import { baseLocale, locales } from "@tsu-stack/i18n/runtime";
 
-const emailSupport = `support@${new URL(ENV_WEB_ISOMORPHIC.VITE_WEB_URL).host}`;
+import { siteDiscovery } from "@/config/site-discovery.config";
+
+const siteUrl = new URL(ENV_WEB_ISOMORPHIC.VITE_WEB_URL);
+const emailSupport = `support@${siteUrl.host}`;
 
 declare const __BUILD_SOURCE_COMMIT__: string;
 
@@ -13,8 +16,9 @@ export const appConfig = Object.freeze({
   },
   site: {
     author: "tsu!moe",
-    basePath: new URL(ENV_WEB_ISOMORPHIC.VITE_WEB_URL).pathname,
-    baseUrl: new URL(ENV_WEB_ISOMORPHIC.VITE_WEB_URL).origin,
+    basePath: siteUrl.pathname,
+    baseUrl: siteUrl.origin,
+    discovery: siteDiscovery,
     emailSupport,
     jurisdictionCountry: { en: "the Republic of the Philippines", de: "Republik der Philippinen" },
     longName: "Batteries-Included TanStack Start Monorepo Boilerplate Template | tsu!stack",

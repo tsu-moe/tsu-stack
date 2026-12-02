@@ -1,3 +1,6 @@
+import { getMarkdownPath } from "#@/discovery/utils/markdown-path.util";
+import { createJsonLdScript } from "#@/json-ld/utils/create-json-ld-script.util";
+import { resolveRelativePathToAbsoluteUrl } from "#@/shared/utils/resolve-relative-path-to-absolute-url.util";
 import {
   type GenerateTanStackStartSeoParams,
   type TanStackStartSeoHead,
@@ -8,13 +11,12 @@ import {
   formatTanStackStartRobotsContent,
   formatTanStackStartTitle,
   generateTanStackStartAlternateLinks,
-  isDefined,
-  resolveRelativePathToAbsoluteUrl
+  isDefined
 } from "#@/tanstack-start/utils/index";
 
 /**
  * Builds a TanStack Start route `head()` result with title, description, social
- * cards, optional robots directives, and caller-supplied JSON-LD scripts.
+ * cards, optional robots directives, and safely serialized `jsonLd` objects.
  * Pass `alternates` to emit canonical and localized alternate links. Set
  * `site.baseUrl` to the public origin and `site.basePath` to the deployment mount.
  * Keep `canonicalPath` relative to that mount with its locale prefix omitted.
@@ -51,6 +53,8 @@ export function generateTanStackStartSeo({
   description,
   images,
   includeDocumentMeta = false,
+  jsonLd,
+  markdownAlternate,
   openGraphType = "website",
   robots,
   scripts,
@@ -77,6 +81,11 @@ export function generateTanStackStartSeo({
       })
     : undefined;
   const canonicalUrl = links?.find((link) => link.rel === "canonical")?.href;
+  if (markdownAlternate && canonicalUrl) {
+    const markdownUrl = new URL(canonicalUrl);
+    markdownUrl.pathname = getMarkdownPath(markdownUrl.pathname, alternates?.canonicalPath === "/");
+    links?.push({ rel: "alternate", type: "text/markdown", href: markdownUrl.href });
+  }
   const robotsContent = robots ? formatTanStackStartRobotsContent(robots) : undefined;
   const primaryImage = resolvedImages?.[0];
 
@@ -198,9 +207,12 @@ export function generateTanStackStartSeo({
       : undefined
   ].filter(isDefined);
 
+  const structuredData = jsonLd?.filter(isDefined);
   return {
     links,
     meta,
-    scripts: scripts?.filter(isDefined)
+    scripts: structuredData?.length
+      ? [...(scripts?.filter(isDefined) ?? []), ...structuredData.map(createJsonLdScript)]
+      : scripts?.filter(isDefined)
   };
 }
