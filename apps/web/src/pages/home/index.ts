@@ -1,3 +1,3 @@
-export { getHomeFaq } from "./config/faq.config";
 export { getHomeMarkdownBlocks } from "./content/home.md";
+export { getHomeFaq } from "./lib/home-faq.lib";
 export { HomePage } from "./ui/home-page";

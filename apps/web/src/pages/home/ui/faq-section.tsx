@@ -7,8 +7,8 @@ import { Button } from "@tsu-stack/ui/components/button";
 import { GithubIcon } from "@/shared/assets/icons/github-icon";
 import { repositoryUrl } from "@/shared/config/project-links.config";
 
-import { getHomeFaq } from "@/pages/home/config/faq.config";
 import { homeScrollReveal } from "@/pages/home/config/home-motion.config";
+import { getHomeFaq } from "@/pages/home/lib/home-faq.lib";
 
 export function FaqSection() {
   return (

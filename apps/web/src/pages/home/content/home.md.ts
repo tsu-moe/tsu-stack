@@ -4,8 +4,8 @@ import { markdownCode, markdownHeading, markdownLink, markdownParagraph } from "
 
 import { repositoryUrl, scaffoldingUrl } from "@/shared/config/project-links.config";
 
-import { getHomeFaq } from "@/pages/home/config/faq.config";
 import { setupSteps } from "@/pages/home/config/setup-steps.config";
+import { getHomeFaq } from "@/pages/home/lib/home-faq.lib";
 
 export function getHomeMarkdownBlocks(locale: Locale) {
   const options = { locale };
@@ -19,12 +19,10 @@ export function getHomeMarkdownBlocks(locale: Locale) {
     ),
     markdownHeading(2, m.home_page__setup_journey_title(undefined, options)),
     markdownParagraph(m.home_page__setup_journey_subtitle(undefined, options)),
-    ...setupSteps.flatMap(({ title, description, lines }) => [
+    ...setupSteps.flatMap(({ title, description, command }) => [
       markdownHeading(3, title(undefined, options)),
       markdownParagraph(description(undefined, options)),
-      ...lines.flatMap(({ prompt, text: command }) =>
-        prompt === "$" && typeof command === "string" ? [markdownCode(command, "sh")] : []
-      )
+      ...(command ? [markdownCode(command, "sh")] : [])
     ]),
     markdownHeading(2, m.home_page__faq_title(undefined, options)),
     markdownParagraph(m.home_page__faq_description(undefined, options)),

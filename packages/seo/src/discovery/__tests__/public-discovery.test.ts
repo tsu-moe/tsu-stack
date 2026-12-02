@@ -1,12 +1,14 @@
-import { expect, it } from "vite-plus/test";
+import { expect, expectTypeOf, it } from "vite-plus/test";
 
 import {
   createPageRepresentationHandler,
   createRobotsResponse,
   createSitemapResponse,
-  getIndexableRoutePaths,
+  getIndexableSitemapEntries,
   getNegotiatedPagePaths,
-  markdownHeading
+  markdownHeading,
+  sitemapDate,
+  type SitemapDate
 } from "#@/discovery/index";
 import { createLlmsTextResponse, createMarkdownPageRenderer } from "#@/discovery/markdown/index";
 
@@ -55,22 +57,53 @@ it("lists Worker-first paths only for registered HTML pages", () => {
   ]);
 });
 
-it("emits a deduplicated sitemap with optional dates and escaped URLs", async () => {
-  const paths = getIndexableRoutePaths(
+it("derives direct Markdown URLs from the registered page rather than a reserved request name", async () => {
+  const config = { baseLocale: "en", locales: ["en"] } as const;
+  const render = () => "Markdown for the registered page";
+  const handler = createPageRepresentationHandler({ ...config, pages: { "/index": render } });
+  const response = await handler(new Request("https://example.test/index.md"), async () => new Response("Fallback"));
+
+  expect(response.headers.get("Content-Type")).toContain("text/markdown");
+  expect(await response.text()).toBe(render());
+  expect(() => createPageRepresentationHandler({ ...config, pages: { "/": render, "/index": render } })).toThrow(
+    "Conflicting page representations"
+  );
+});
+
+it("publishes opted-in routes with shared, localized, or unknown dates", () => {
+  const sharedDate = sitemapDate("2024-02-29");
+  const revisedDate = sitemapDate("2024-03-15");
+  const localized = { en: sharedDate, de: revisedDate };
+  const entries = getIndexableSitemapEntries<"en" | "de">(
     [
-      { id: "/resources", path: "/resources" },
-      { id: "/resources/", path: "/resources/" },
-      { id: "/de/faq", path: "/de/faq" },
-      { id: "/(auth)/profile", path: "/profile" },
-      { id: "/resource/$id", path: "/resource/$id" }
+      { id: "/guide", path: "/guide", locale: "en", staticData: { sitemap: { lastModified: localized } } },
+      { id: "/guide", path: "/de/guide", locale: "de", staticData: { sitemap: { lastModified: localized } } },
+      { id: "/faq", path: "/de/faq", locale: "de", staticData: { sitemap: { lastModified: sharedDate } } },
+      { id: "/about", path: "/about", locale: "en", staticData: { sitemap: {} } },
+      { id: "/archive", path: "/archive", locale: "en" },
+      { id: "/(auth)/profile", path: "/profile", locale: "en", staticData: { sitemap: {} } },
+      { id: "/resource/$id", path: "/resource/$id", locale: "en", staticData: { sitemap: {} } }
     ],
     ["(auth)"]
   );
+  expect(entries).toEqual([
+    { path: "/guide", lastModified: sharedDate },
+    { path: "/de/guide", lastModified: revisedDate },
+    { path: "/de/faq", lastModified: sharedDate },
+    { path: "/about", lastModified: undefined }
+  ]);
+});
+
+it("emits a deduplicated sitemap with optional dates and escaped URLs", async () => {
   const response = createSitemapResponse({
     baseUrl: "https://example.test",
     basePath: "/web/",
-    paths: [...paths, "/search?first=1&second=2"],
-    lastModified: { "/resources": "2026-11-28" }
+    entries: [
+      { path: "/resources" },
+      { path: "/resources/", lastModified: sitemapDate("2026-11-28") },
+      { path: "/de/faq" },
+      { path: "/search?first=1&second=2" }
+    ]
   });
   const xml = await response.text();
   expect(response.headers.get("Content-Type")).toContain("application/xml");
@@ -78,6 +111,16 @@ it("emits a deduplicated sitemap with optional dates and escaped URLs", async ()
   expect(xml).toContain("<loc>https://example.test/web/de/faq</loc>");
   expect(xml).toContain("first=1&amp;second=2</loc>");
   expect(xml.match(/<lastmod>[^<]+<\/lastmod>/g)).toEqual(["<lastmod>2026-11-28</lastmod>"]);
+});
+
+it("validates actual calendar dates without requiring a time zone", () => {
+  expectTypeOf<"2024-13-01">().not.toExtend<Parameters<typeof sitemapDate>[0]>();
+  expectTypeOf<"2024-02-00">().not.toExtend<Parameters<typeof sitemapDate>[0]>();
+  expectTypeOf<"2024-02-29">().not.toExtend<SitemapDate>();
+  expect(sitemapDate("2024-02-29")).toBe("2024-02-29");
+  expect(() => sitemapDate("2023-02-29")).toThrow(RangeError);
+  expect(() => sitemapDate("2024-04-31")).toThrow(RangeError);
+  expect(() => sitemapDate("202-01-01")).toThrow(RangeError);
 });
 
 it("publishes crawler preferences only when provided", async () => {

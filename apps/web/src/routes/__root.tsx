@@ -23,6 +23,7 @@ import { ThemeInitializer, ThemeProvider } from "@/shared/ui/theme-switcher";
 import { DefaultErrorPage } from "@/pages/default-error";
 
 import { appConfig } from "@/config/app.config";
+import { siteDiscoveryPaths } from "@/config/site-discovery.config";
 
 type RouterAppContext = {
   queryClient: QueryClient;
@@ -35,7 +36,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
     const { url } = appConfig.site;
     const rootSeo = generateAppSeo({ includeDocumentMeta: true });
     const faviconHref = resolvePublicAssetUrl(url, "/favicon.ico");
-    const sitemapHref = resolvePublicAssetUrl(url, "/sitemap.xml");
+    const sitemapHref = resolvePublicAssetUrl(url, siteDiscoveryPaths.sitemap);
 
     return {
       ...rootSeo,
@@ -50,7 +51,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
           rel: "sitemap",
           type: "application/xml"
         },
-        { href: resolvePublicAssetUrl(url, "/llms.txt"), rel: "describedby", type: "text/plain" },
+        { href: resolvePublicAssetUrl(url, siteDiscoveryPaths.agentIndex), rel: "describedby", type: "text/plain" },
         {
           rel: "preload",
           as: "font",

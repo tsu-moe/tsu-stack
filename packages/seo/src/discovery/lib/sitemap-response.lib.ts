@@ -1,31 +1,24 @@
+import { type SitemapDate, type SitemapEntry } from "#@/discovery/types/sitemap.type";
 import { resolveRelativePathToAbsoluteUrl } from "#@/shared/utils/resolve-relative-path-to-absolute-url.util";
 
 type SitemapOptions = {
   baseUrl: string;
   basePath?: string;
-  paths: readonly string[];
-  lastModified?: Readonly<Record<string, string | undefined>>;
+  entries: readonly SitemapEntry[];
   changeFrequency?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
   priority?: number;
 };
 
-/** Paths and modification dates are mount-relative, with locale prefixes where applicable. */
-export function createSitemapResponse({
-  baseUrl,
-  basePath,
-  paths,
-  lastModified,
-  changeFrequency,
-  priority
-}: SitemapOptions) {
-  const entries = new Map<string, string | undefined>();
-  for (const path of paths) {
+/** Entry paths are mount-relative and include locale prefixes where applicable. */
+export function createSitemapResponse({ baseUrl, basePath, entries, changeFrequency, priority }: SitemapOptions) {
+  const locations = new Map<string, SitemapDate | undefined>();
+  for (const { path, lastModified } of entries) {
     const url = new URL(resolveRelativePathToAbsoluteUrl(path, { baseUrl, basePath }));
     url.pathname = url.pathname.replace(/\/{2,}/g, "/").replace(/\/$/, "");
     const location = url.href.replace(/\/$/, "");
-    if (!entries.has(location)) entries.set(location, lastModified?.[path]);
+    if (!locations.get(location)) locations.set(location, lastModified);
   }
-  const urls = Array.from(entries, ([location, date]) =>
+  const urls = Array.from(locations, ([location, date]) =>
     [
       "  <url>",
       `    <loc>${escapeXml(location)}</loc>`,

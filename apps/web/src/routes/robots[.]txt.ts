@@ -4,6 +4,7 @@ import { resolvePublicAssetUrl } from "@tsu-stack/core/assets";
 import { createRobotsResponse } from "@tsu-stack/seo/discovery";
 
 import { appConfig } from "@/config/app.config";
+import { siteDiscoveryPaths } from "@/config/site-discovery.config";
 
 export const Route = createFileRoute("/robots.txt")({
   server: {
@@ -11,7 +12,7 @@ export const Route = createFileRoute("/robots.txt")({
       GET: () =>
         createRobotsResponse({
           contentSignals: appConfig.site.discovery.contentSignals,
-          sitemapUrl: resolvePublicAssetUrl(appConfig.site.url, "/sitemap.xml")
+          sitemapUrl: resolvePublicAssetUrl(appConfig.site.url, siteDiscoveryPaths.sitemap)
         })
     }
   }

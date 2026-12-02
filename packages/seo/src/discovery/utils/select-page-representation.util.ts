@@ -4,7 +4,6 @@ const MEDIA_RANGES = /(?:[^,"]|"(?:[^"\\]|\\.)*")+/g;
 const PARAMETERS = /(?:[^;"]|"(?:[^"\\]|\\.)*")+/g;
 const WEIGHT = /^(?:0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/;
 
-/** Prefers HTML by default and returns undefined when neither representation is acceptable. */
 export function selectPageRepresentation(accept: string | null): typeof HTML | typeof MARKDOWN | undefined {
   if (accept === null) return HTML;
 

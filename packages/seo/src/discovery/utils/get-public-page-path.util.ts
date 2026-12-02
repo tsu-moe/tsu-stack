@@ -1,4 +1,3 @@
-/** Resolves a path inside a mount, including a locale prefix and direct Markdown URL. */
 export function getPublicPagePath<Locale extends string>(
   pathname: string,
   mount: string,
@@ -11,11 +10,8 @@ export function getPublicPagePath<Locale extends string>(
 
   const [first, ...rest] = path.slice(basePath.length + 1).split("/");
   const locale = locales.find((item) => item === first);
-  const localizedPath = "/" + (locale ? rest : [first, ...rest]).join("/");
-  const direct = localizedPath.endsWith(".md");
   return {
-    direct,
     locale: locale ?? baseLocale,
-    path: localizedPath === "/index.md" ? "/" : direct ? localizedPath.slice(0, -3) : localizedPath
+    path: "/" + (locale ? rest : [first, ...rest]).join("/")
   };
 }

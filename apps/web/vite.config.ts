@@ -17,39 +17,30 @@ import { generatePrivateSourceMaps } from "@tsu-stack/vite-plus/generate-private
 
 import { type FileRouteTypes } from "@/routeTree.gen";
 
+import { siteDiscoveryPaths } from "./src/config/site-discovery.config";
+
 const WEB_BASE_PATH = new URL(ENV_WEB_ISOMORPHIC.VITE_WEB_URL).pathname;
 
 /**
  * List localized entry paths explicitly because crawling can miss them.
  * Preserve each path's trailing slash to avoid prerender redirect loops.
  */
-const ROUTES_TO_PRERENDER: FileRouteTypes["fullPaths"][] = [
+const LOCALIZED_ROUTES_TO_PRERENDER: FileRouteTypes["fullPaths"][] = [
   "/{-$locale}/",
   "/{-$locale}/create-an-account/",
   "/{-$locale}/sign-in/",
   "/{-$locale}/terms-of-service/",
-  "/{-$locale}/privacy-policy/",
-  "/sitemap.xml",
-  "/robots.txt",
-  "/llms.txt"
+  "/{-$locale}/privacy-policy/"
 ];
 
 const PAGES_PRERENDER_CONFIG = [
-  ...ROUTES_TO_PRERENDER.map((path) => {
-    return {
-      path: path.replace("{-$locale}/", ""),
-      prerender: { enabled: true }
-    };
-  }),
-  ...locales.flatMap((loc) =>
-    ROUTES_TO_PRERENDER.map((path) => {
-      return {
-        path: path.replace("{-$locale}", loc),
-        prerender: { enabled: true }
-      };
-    })
+  ...Object.values(siteDiscoveryPaths),
+  ...["", ...locales].flatMap((locale) =>
+    LOCALIZED_ROUTES_TO_PRERENDER.map((path) => path.replace("/{-$locale}", locale ? `/${locale}` : ""))
   )
-];
+].map((path) => {
+  return { path, prerender: { enabled: true } };
+});
 
 export default defineConfig({
   environments: {

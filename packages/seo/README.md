@@ -32,8 +32,9 @@ Build structured data with `createWebsiteJsonLd` and `createFaqJsonLd` from `@ts
 ## Public discovery
 
 - Use `@tsu-stack/seo/discovery` for robots and sitemap responses, Markdown block builders, and negotiation for registered public pages. Pass your app's mount and locales. On Workers, use `getNegotiatedPagePaths` for Worker-first routing and pass the asset binding to the request handler.
+- Use `sitemapDate("2026-11-28")` for a verified calendar date. Set `staticData.sitemap` on each indexable TanStack route and pass the localized routes to `getIndexableSitemapEntries`. Use a shared date or dates keyed by locale. An empty sitemap object includes the page with no modification date.
 - Use `@tsu-stack/seo/discovery/markdown` from server-only code to turn page blocks into registered Markdown renderers or build an `llms.txt` response.
-- Set `markdownAlternate: true` with the route's canonical settings to advertise the direct Markdown URL. The homepage uses `/index.md`. Other registered pages append `.md` to their path.
+- Set `markdownAlternate: true` with the route's canonical settings to advertise the direct Markdown URL. The homepage uses `/index.md`. Other registered pages append `.md` to their path. The handler rejects registrations that share an HTML or Markdown URL.
 
 ## Basic setup
 

@@ -1,4 +1,4 @@
-import { type AnyRoute } from "@tanstack/react-router";
+import { type AnyRoute, type StaticDataRouteOption } from "@tanstack/react-router";
 
 import { baseLocale, locales } from "#@/paraglide/runtime";
 import { type StripLocalePrefix } from "#@/tanstack-start/types/index";
@@ -9,6 +9,7 @@ type RouteNode = {
   id?: string;
   options?: {
     children?: Array<RouteNode> | Record<string, RouteNode>;
+    staticData?: StaticDataRouteOption;
   };
   path?: string;
 };
@@ -16,11 +17,13 @@ type RouteNode = {
 type BaseRouteInfo = {
   id: AnyRoute["id"];
   path: string;
+  staticData?: StaticDataRouteOption;
 };
 
 export type LocalizedRouteInfo = {
   id: AnyRoute["id"];
   locale: (typeof locales)[number];
+  staticData?: StaticDataRouteOption;
   /** Full path with trailing slash preserved */
   fullPath: string;
   /** Normalized path without trailing slash (except root '/') */
@@ -43,7 +46,8 @@ function getRouteTreePaths(routeTree: AnyRoute): Array<BaseRouteInfo> {
     const fullPath = route.fullPath ?? parentPath + (route.path ?? "");
     routes.push({
       id: route.id as AnyRoute["id"],
-      path: fullPath
+      path: fullPath,
+      staticData: route.options?.staticData
     });
 
     processChildren(route, fullPath);
@@ -106,6 +110,7 @@ export function getRouteTreePathsLocalized(routeTree: AnyRoute): Array<Localized
         fullPath,
         id: route.id,
         locale,
+        staticData: route.staticData,
         path: path as StripLocalePrefix<AnyRoute["to"]>
       });
     }

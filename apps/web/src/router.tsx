@@ -6,7 +6,9 @@ import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query
 import { authQueryKeys } from "@tsu-stack/auth/tanstack-start";
 import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
 import { m } from "@tsu-stack/i18n/messages";
+import { type Locale } from "@tsu-stack/i18n/runtime";
 import { initLog, log } from "@tsu-stack/logger/client";
+import { type SitemapRouteData } from "@tsu-stack/seo/discovery";
 import { Spinner } from "@tsu-stack/ui/components/spinner";
 
 import { QueryClientProvider, getQueryClient } from "@/shared/providers/query-client.provider";
@@ -78,5 +80,10 @@ declare module "@tanstack/react-router" {
   // oxlint-disable-next-line typescript/consistent-type-definitions -- TanStack Router merges this interface.
   interface Register {
     router: ReturnType<typeof getRouter>;
+  }
+
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- TanStack Router merges this interface.
+  interface StaticDataRouteOption {
+    sitemap?: SitemapRouteData<Locale>;
   }
 }

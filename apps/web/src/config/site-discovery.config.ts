@@ -1,8 +1,9 @@
 import { type ContentSignals } from "@tsu-stack/seo/discovery";
 
+import { type FileRouteTypes } from "@/routeTree.gen";
+
 type SiteDiscoveryConfig = {
   contentSignals?: ContentSignals;
-  sitemapLastModified?: Readonly<Record<`/${string}`, `${number}-${number}-${number}`>>;
 };
 
 export const siteDiscovery: SiteDiscoveryConfig = {
@@ -10,9 +11,17 @@ export const siteDiscovery: SiteDiscoveryConfig = {
     "ai-train": "no",
     search: "yes",
     "ai-input": "yes"
-  },
-  sitemapLastModified: {
-    "/privacy-policy": "2026-11-28",
-    "/de/privacy-policy": "2026-11-28"
   }
 };
+
+export const siteDiscoveryPaths = {
+  agentIndex: "/llms.txt",
+  robots: "/robots.txt",
+  sitemap: "/sitemap.xml"
+} as const satisfies Readonly<Record<string, FileRouteTypes["fullPaths"]>>;
+
+export const sitemapPolicy = {
+  excludedGroups: ["(auth)", "(guest)"],
+  changeFrequency: "weekly",
+  priority: 0.8
+} as const;
