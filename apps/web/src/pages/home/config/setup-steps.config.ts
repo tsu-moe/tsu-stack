@@ -1,4 +1,5 @@
 import { m } from "@tsu-stack/i18n/messages";
+import { type Locale } from "@tsu-stack/i18n/runtime";
 
 type TerminalCue = {
   text: string | (() => string);
@@ -51,18 +52,22 @@ const stackDetectionCues = stackOptions.reduceRight<TerminalCue[]>((cues, { id }
   return cues;
 }, []);
 
+const scaffoldCommand = "vpx create-tsu-stack@latest";
+
 export const setupSteps: readonly {
   id: string;
-  title: () => string;
-  description: () => string;
+  command?: string;
+  title: (inputs?: undefined, options?: { locale: Locale }) => string;
+  description: (inputs?: undefined, options?: { locale: Locale }) => string;
   lines: readonly TerminalLine[];
 }[] = [
   {
     id: "cli",
+    command: scaffoldCommand,
     title: m.home_page__setup_cli,
     description: m.home_page__setup_cli_description,
     lines: [
-      { text: "vpx create-tsu-stack@latest", from: 0.04, typeUntil: 0.4, prompt: "$" },
+      { text: scaffoldCommand, from: 0.04, typeUntil: 0.4, prompt: "$" },
       { text: m.home_page__setup_cli_directory_prompt, from: 0.5 },
       { text: "my-app", from: 0.62, typeUntil: 0.87, prompt: ">" }
     ]

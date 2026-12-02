@@ -5,7 +5,7 @@ TanStack Router owns params, validated search, guards, and navigation. TanStack 
 ## Routes
 
 - Place public app pages under the current optional locale and root layout. Pathless layout groups retain the public URL. Follow [Auth](auth.md) for protected and guest routes, [i18n](i18n.md) for navigation and copy, and [SEO](seo.md) for route metadata.
-- Regenerate the tracked route tree with the app’s TanStack Router generation when adding or moving routes. Check base and localized URLs. Keep existing prerender policy unless the route needs an explicit change.
+- Regenerate the tracked route tree when adding, moving, or deleting routes. Check base and localized URLs. Follow the [public page checklist](seo.md#add-change-or-delete-a-public-page) for typed references and discovery metadata. Keep existing prerender policy unless the route needs an explicit change.
 
 ## Reads
 

@@ -1,5 +1,6 @@
 import { expect, it } from "vite-plus/test";
 
+import { createWebsiteJsonLd } from "#@/json-ld/index";
 import { generateTanStackStartSeo } from "#@/tanstack-start/generate-tanstack-start-seo";
 
 it.each([
@@ -51,4 +52,39 @@ it("preserves a route's explicit crawler restrictions", () => {
       { content: "noindex, nofollow, noarchive", name: "googlebot" }
     ])
   );
+});
+
+it.each(["https://preview.example.test", "https://production.example.test"])(
+  "uses the active site URL and safely serializes the site identity on %s",
+  (baseUrl) => {
+    const identity = {
+      description: "Includes an example </script> delimiter.",
+      name: "Example",
+      url: `${baseUrl}/web`
+    };
+    const head = generateTanStackStartSeo({
+      jsonLd: [undefined, createWebsiteJsonLd(identity)],
+      site: { baseUrl, defaultTitle: "Example" }
+    });
+    expect(head.scripts).toHaveLength(1);
+    const script = head.scripts![0]!;
+    expect(script.type).toBe("application/ld+json");
+    expect(script.children).not.toContain("<");
+    expect(JSON.parse(script.children)).toMatchObject({
+      "@type": "WebSite",
+      ...identity
+    });
+  }
+);
+
+it.each([
+  { canonicalPath: "/" as const, markdown: "https://example.test/web/de/index.md" },
+  { canonicalPath: "/resources" as const, markdown: "https://example.test/web/de/resources.md" }
+])("advertises the localized Markdown URL for $canonicalPath", ({ canonicalPath, markdown }) => {
+  const head = generateTanStackStartSeo({
+    alternates: { baseLocale: "en", canonicalPath, locale: "de" },
+    markdownAlternate: true,
+    site: { baseUrl: "https://example.test", basePath: "/web", defaultTitle: "Example" }
+  });
+  expect(head.links).toContainEqual({ href: markdown, rel: "alternate", type: "text/markdown" });
 });

@@ -4,3 +4,4 @@ export type {
   TanStackStartSeoAlternates,
   TanStackStartSeoSite
 } from "#@/tanstack-start/types/seo.type";
+export { createJsonLdScript, createWebsiteJsonLd, type JsonLd } from "#@/json-ld/index";

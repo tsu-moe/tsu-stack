@@ -2,6 +2,208 @@ import { readdir } from "node:fs/promises";
 
 import { expect, test } from "@playwright/test";
 
+import { siteDiscovery } from "@/config/site-discovery.config";
+
+test.describe("public HTML without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("serves homepage content and discovery metadata", async ({ page, baseURL }) => {
+    const response = await page.goto("./");
+    expect(response?.ok()).toBe(true);
+    expect(response?.headers()["content-type"]).toContain("text/html");
+
+    const main = page.getByRole("main");
+    await expect(main).toContainText(/\S/);
+    await expect(main.getByRole("heading", { level: 1 })).toHaveText(/\S/);
+
+    const levels = await main
+      .locator("h1, h2, h3, h4, h5, h6")
+      .evaluateAll((headings) => headings.map((heading) => Number(heading.tagName[1])));
+    expect(levels[0]).toBe(1);
+    expect(levels.every((level, index) => index === 0 || level <= levels[index - 1]! + 1)).toBe(true);
+
+    await expect(page.locator("html")).toHaveAttribute("lang", /^[a-z]{2,3}(?:-[a-z\d]+)*$/i);
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
+    const siteUrl = new URL(baseURL!);
+    const canonicalUrl = new URL(canonical!);
+    expect(canonicalUrl.origin).toBe(siteUrl.origin);
+    expect(canonicalUrl.pathname.replace(/\/$/, "")).toBe(siteUrl.pathname.replace(/\/$/, ""));
+    await expect(page.locator('meta[property="og:image"]').first()).toHaveAttribute("content", /^https?:\/\//);
+    await expect(page.locator('meta[property="og:type"]').first()).toHaveAttribute("content", /\S/);
+  });
+
+  test("serves the privacy policy as HTML", async ({ page }) => {
+    const response = await page.goto("./privacy-policy");
+    expect(response?.ok()).toBe(true);
+    await expect(page.getByRole("main")).toContainText(/\S/);
+  });
+
+  test("publishes structured site identity and the homepage FAQ in the HTML", async ({ page, baseURL }) => {
+    const response = await page.goto("./");
+    expect(response?.ok()).toBe(true);
+    const name = await page.locator('meta[name="application-name"]').getAttribute("content");
+    const scripts = await page.locator('script[type="application/ld+json"]').allTextContents();
+    const structuredData = scripts.map((script) => JSON.parse(script));
+    const identity = structuredData.find((entry) => entry["@type"] === "WebSite");
+    expect(name).toMatch(/\S/);
+    expect(identity).toMatchObject({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name,
+      description: expect.stringMatching(/\S/)
+    });
+    expect(new URL(identity.url).href.replace(/\/$/, "")).toBe(new URL(baseURL!).href.replace(/\/$/, ""));
+    const faqs = await page.locator("#faq details").evaluateAll((items) =>
+      items.map((item) => {
+        return {
+          question: item.querySelector("summary")?.textContent?.trim(),
+          answer: item.querySelector("p")?.textContent?.trim()
+        };
+      })
+    );
+    expect(faqs.length).toBeGreaterThan(0);
+    for (const { question, answer } of faqs) {
+      expect(question).toMatch(/\S/);
+      expect(answer).toMatch(/\S/);
+    }
+    expect(structuredData.find((entry) => entry["@type"] === "FAQPage")).toMatchObject({
+      "@context": "https://schema.org",
+      mainEntity: faqs.map(({ question, answer }) => {
+        return {
+          "@type": "Question",
+          name: question,
+          acceptedAnswer: { "@type": "Answer", text: answer }
+        };
+      })
+    });
+  });
+});
+
+test("publishes a sitemap discoverable through robots.txt", async ({ page, request, baseURL }) => {
+  const robots = await request.get("./robots.txt");
+  await expect(robots).toBeOK();
+  expect(robots.headers()["content-type"]).toContain("text/plain");
+  const robotsText = await robots.text();
+  expect(robotsText).toMatch(/^User-agent:[ \t]*\S/im);
+  const signals = Array.from(robotsText.matchAll(/^Content-Signal:[ \t]*(.+)$/gim), (entry) => entry[1]!);
+  if (siteDiscovery.contentSignals) {
+    expect(signals).toHaveLength(1);
+    const declarations = signals[0]!.split(",").map((declaration) => declaration.trim());
+    expect(declarations).toHaveLength(3);
+    expect(declarations).toEqual(
+      expect.arrayContaining(
+        ["ai-train", "search", "ai-input"].map((name) => expect.stringMatching(new RegExp(`^${name}=(yes|no)$`)))
+      )
+    );
+  }
+  const sitemap = new URL("./sitemap.xml", baseURL);
+  const sitemapReferences = Array.from(robotsText.matchAll(/^Sitemap:[ \t]*(\S+)/gim), (entry) => entry[1]);
+  expect(sitemapReferences).toContain(sitemap.href);
+
+  const response = await request.get(sitemap.href);
+  await expect(response).toBeOK();
+  expect(response.headers()["content-type"]).toContain("application/xml");
+  const entries = await page.evaluate(
+    (source) => {
+      const document = new DOMParser().parseFromString(source, "application/xml");
+      const namespace = "http://www.sitemaps.org/schemas/sitemap/0.9";
+      if (document.documentElement.localName !== "urlset" || document.documentElement.namespaceURI !== namespace) {
+        return [];
+      }
+      return Array.from(document.getElementsByTagNameNS(namespace, "url"), (entry) => {
+        return {
+          location: entry.getElementsByTagNameNS(namespace, "loc")[0]?.textContent,
+          lastModified: entry.getElementsByTagNameNS(namespace, "lastmod")[0]?.textContent
+        };
+      });
+    },
+    await response.text()
+  );
+  expect(entries.length).toBeGreaterThan(0);
+  expect(new Set(entries.map(({ location }) => location)).size).toBe(entries.length);
+  const mount = new URL("./", baseURL).pathname.replace(/\/$/, "");
+  for (const { location, lastModified } of entries) {
+    const url = new URL(location!);
+    expect(url.origin).toBe(sitemap.origin);
+    expect(`${url.pathname}/`.startsWith(`${mount}/`)).toBe(true);
+    if (lastModified !== undefined) {
+      expect(lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(new Date(lastModified!).toISOString().slice(0, 10)).toBe(lastModified);
+    }
+  }
+});
+
+test("negotiates homepage HTML and Markdown at the same URL", async ({ request }) => {
+  const markdown = await request.get("./", { headers: { Accept: "text/markdown" } });
+  await expect(markdown).toBeOK();
+  expect(markdown.headers()["content-type"]).toMatch(/^text\/markdown\b/);
+  expect(markdown.headers()["vary"]).toMatch(/\bAccept\b/i);
+  const body = await markdown.text();
+  expect(body).toMatch(/^# \S/m);
+  expect(body).toMatch(/^[^#\s].{1,}/m);
+
+  const html = await request.get("./", { headers: { Accept: "text/html" } });
+  await expect(html).toBeOK();
+  expect(html.headers()["content-type"]).toMatch(/^text\/html\b/);
+  expect(html.headers()["vary"]).toMatch(/\bAccept\b/i);
+
+  const direct = await request.get("./index.md");
+  await expect(direct).toBeOK();
+  expect(direct.headers()["content-type"]).toMatch(/^text\/markdown\b/);
+  expect(await direct.text()).toBe(body);
+
+  const head = await request.head("./", { headers: { Accept: "text/markdown" } });
+  await expect(head).toBeOK();
+  expect(head.headers()["content-type"]).toMatch(/^text\/markdown\b/);
+  expect(head.headers()["vary"]).toMatch(/\bAccept\b/i);
+  expect(await head.body()).toHaveLength(0);
+});
+
+test("advertises an agent index with usable public links", async ({ page, request, baseURL }) => {
+  await page.goto("./");
+  const indexUrl = new URL("llms.txt", baseURL).href;
+  const markdownUrl = new URL("index.md", baseURL).href;
+  await expect(page.locator('link[rel="describedby"][type="text/plain"]')).toHaveAttribute("href", indexUrl);
+  await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveAttribute("href", markdownUrl);
+
+  const index = await request.get(indexUrl);
+  await expect(index).toBeOK();
+  expect(index.headers()["content-type"]).toMatch(/^text\/plain\b/);
+  const body = await index.text();
+  expect(body).toMatch(/^# \S[^\r\n]*\r?\n\r?\n> \S/);
+  expect(body.match(/^## \S/gm)?.length).toBeGreaterThanOrEqual(2);
+  const links = Array.from(
+    body.matchAll(/\]\(((?:[^()\\]|\\.)*)\)/g),
+    (entry) => new URL(entry[1]!.replace(/\\([()])/g, "$1"), indexUrl)
+  );
+  expect(links.map((link) => link.href)).toEqual(
+    expect.arrayContaining([markdownUrl, new URL("privacy-policy", baseURL).href])
+  );
+  for (const link of links.filter((candidate) => candidate.origin === new URL(indexUrl).origin)) {
+    await expect(await request.get(link.href)).toBeOK();
+  }
+});
+
+test("honors format preferences and refusals", async ({ request }) => {
+  const cases = [
+    { accept: "*/*", mediaType: "text/html" },
+    { accept: "text/html;q=0.9, text/markdown;q=0.2", mediaType: "text/html" },
+    { accept: "text/markdown;q=0, */*;q=1", mediaType: "text/html" },
+    { accept: "text/html;q=0, */*;q=1", mediaType: "text/markdown" },
+    { accept: "text/html, text/markdown", mediaType: "text/markdown" },
+    { accept: 'text/markdown; charset="UTF-8"', mediaType: "text/markdown" }
+  ];
+  for (const { accept, mediaType } of cases) {
+    const response = await request.get("./", { headers: { Accept: accept } });
+    await expect(response).toBeOK();
+    expect(response.headers()["content-type"]?.split(";")[0]).toBe(mediaType);
+  }
+
+  const refused = await request.get("./", { headers: { Accept: "text/html;q=0, text/markdown;q=0" } });
+  expect(refused.status()).toBe(406);
+  expect(refused.headers()["vary"]).toMatch(/\bAccept\b/i);
+});
+
 test("serves API liveness under the configured server base path", async ({ request }) => {
   const server = process.env.VITE_SERVER_URL!.replace(/\/$/, "");
   const response = await request.get(`${server}/health/live`, { maxRedirects: 0 });

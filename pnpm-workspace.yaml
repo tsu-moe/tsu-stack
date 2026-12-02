@@ -62,6 +62,7 @@ catalog:
   evlog: 2.37.1
   hono: 4.13.22
   lucide-react: 1.81.0
+  mdast-util-to-markdown: 2.1.2
   next-themes: 0.4.6
   nitro: 3.0.260903-beta
   oxc-transform-react: 0.156.0

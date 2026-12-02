@@ -339,6 +339,9 @@ catalogs:
     lucide-react:
       specifier: 1.81.0
       version: 1.81.0
+    mdast-util-to-markdown:
+      specifier: 2.1.2
+      version: 2.1.2
     next-themes:
       specifier: 0.4.6
       version: 0.4.6
@@ -899,6 +902,10 @@ importers:
         version: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
 
   packages/seo:
+    dependencies:
+      mdast-util-to-markdown:
+        specifier: 'catalog:'
+        version: 2.1.2
     devDependencies:
       '@tsu-stack/tsconfig':
         specifier: workspace:*

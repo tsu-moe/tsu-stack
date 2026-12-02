@@ -27,6 +27,15 @@ The output from `generateTanStackStartSeo` can include the following fields and 
 - optional `application/ld+json` script tags
 - optional root document tags such as `charset` and `viewport`
 
+Build structured data with `createWebsiteJsonLd` and `createFaqJsonLd` from `@tsu-stack/seo/json-ld`. Pass the objects through `jsonLd` so `generateTanStackStartSeo` can serialize them for HTML script tags.
+
+## Public discovery
+
+- Use `@tsu-stack/seo/discovery` for robots and sitemap responses, Markdown block builders, and negotiation for registered public pages. Pass your app's mount and locales. On Workers, use `getNegotiatedPagePaths` for Worker-first routing and pass the asset binding to the request handler.
+- Use `sitemapDate("2026-11-28")` for a verified calendar date. Set `staticData.sitemap` on each indexable TanStack route and pass the localized routes to `getIndexableSitemapEntries`. Use a shared date or dates keyed by locale. An empty sitemap object includes the page with no modification date.
+- Use `@tsu-stack/seo/discovery/markdown` from server-only code to turn page blocks into registered Markdown renderers or build an `llms.txt` response.
+- Set `markdownAlternate: true` with the route's canonical settings to advertise the direct Markdown URL. The homepage uses `/index.md`. Other registered pages append `.md` to their path. The handler rejects registrations that share an HTML or Markdown URL.
+
 ## Basic setup
 
 Define a typed site configuration in your app.
@@ -154,23 +163,16 @@ head: ({ params }) =>
   });
 ```
 
-### Passing JSON-LD scripts
+### Passing JSON-LD
 
-Build the JSON-LD object in your app and serialize it before passing it to the helper.
+Use the questions and answers shown on the page. The SEO helper skips empty results when the builder receives an empty list.
 
 ```ts
+import { createFaqJsonLd } from "@tsu-stack/seo/json-ld";
+
 head: () =>
   generateAppSeo({
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "WebSite",
-          name: "Example App"
-        })
-      }
-    ]
+    jsonLd: [createFaqJsonLd(getFaqs())]
   });
 ```
 
