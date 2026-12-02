@@ -139,3 +139,4 @@ overrides:
   "launch-editor@2.14.1": 2.14.2
   "minimatch@10.2.5": 11.0.9
   "shell-quote@1.10.0": 1.12.0
+  "ws@>=8.0.0 <8.23.0": 8.23.0
