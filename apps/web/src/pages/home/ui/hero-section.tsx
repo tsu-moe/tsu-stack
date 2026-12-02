@@ -5,7 +5,6 @@ import { Link } from "@tsu-stack/i18n/tanstack-start/components/link";
 import { Button } from "@tsu-stack/ui/components/button";
 
 import { GithubIcon } from "@/shared/assets/icons/github-icon";
-import { getProjectDescription } from "@/shared/lib/project-description.lib";
 import { DashboardPreview } from "@/shared/ui/dashboard-preview";
 import { OglBackground } from "@/shared/ui/ogl-background";
 
@@ -15,7 +14,7 @@ const dashboardPreviewSizes =
   "(min-width: 72rem) 62rem, (min-width: 64rem) calc(100vw - 10rem), (min-width: 40rem) calc(100vw - 8.5rem), calc(100vw - 5rem)";
 
 export function HeroSection() {
-  const { documentationUrl, repositoryUrl } = projectIdentity;
+  const { description, documentationUrl, repositoryUrl } = projectIdentity;
   return (
     <section aria-labelledby="home-hero-title" className="pt-14 sm:pt-22">
       <div className="mx-auto flex w-full max-w-2xl flex-col items-start px-2.5 text-left sm:items-center sm:text-center">
@@ -38,7 +37,9 @@ export function HeroSection() {
         >
           {m.home_page__hero_title()}
         </h1>
-        <p className="mt-5 max-w-md text-base leading-7 text-pretty text-muted-foreground">{getProjectDescription()}</p>
+        <p className="mt-5 max-w-md text-base leading-7 text-pretty text-muted-foreground">
+          {description ?? m.home_page__hero_description()}
+        </p>
         <div className="mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">
           <Button
             className="w-full sm:w-auto"
