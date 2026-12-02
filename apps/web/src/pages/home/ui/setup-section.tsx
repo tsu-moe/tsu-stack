@@ -3,6 +3,7 @@ import { TerminalIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { m } from "@tsu-stack/i18n/messages";
+import { Link } from "@tsu-stack/i18n/tanstack-start/components/link";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@tsu-stack/ui/components/accordion";
 import { BlurFade } from "@tsu-stack/ui/components/blur-fade";
 import { Card, CardContent, CardHeader, CardTitle } from "@tsu-stack/ui/components/card";
@@ -13,6 +14,8 @@ import { homeScrollReveal } from "@/pages/home/config/home-motion.config";
 import { setupSteps } from "@/pages/home/config/setup-steps.config";
 import { useDeferredAccordionIntent } from "@/pages/home/hooks/use-deferred-accordion-intent.hook";
 import { useHomeWidgetHydration } from "@/pages/home/hooks/use-home-widget-hydration.hook";
+
+import { projectIdentity } from "@/config/app.config";
 
 import { SectionHeading } from "./section-heading";
 import { SetupTerminalOutput } from "./setup-terminal-output";
@@ -33,6 +36,7 @@ const SETUP_PROGRESS_KEYFRAMES = `
 export function SetupSection() {
   const { ref, when, hydrate } = useHomeWidgetHydration();
   const { interactionProps, onHydrated } = useDeferredAccordionIntent(ref, hydrate);
+  const { cliReferenceUrl } = projectIdentity;
 
   return (
     <section id="request-path" aria-labelledby="home-setup-title" className="scroll-mt-20">
@@ -51,6 +55,11 @@ export function SetupSection() {
           <SetupDemo />
         </Hydrate>
       </BlurFade>
+      {cliReferenceUrl && (
+        <Link href={cliReferenceUrl} className="mt-4 inline-block underline underline-offset-4">
+          {m.home_page__cli_reference()}
+        </Link>
+      )}
     </section>
   );
 }

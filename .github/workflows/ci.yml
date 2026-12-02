@@ -68,6 +68,7 @@ jobs:
       VITE_SERVER_URL: ${{ matrix.variant == 'separate' && 'http://127.0.0.1:5000/server' || 'http://127.0.0.1:3000/web/server' }}
       DATABASE_URL: ${{ matrix.variant != 'cloudflare-d1' && 'postgresql://postgres:smoke-only@127.0.0.1:5432/tsu_stack_smoke' || '' }}
       BETTER_AUTH_SECRET: scaffold-smoke-only-fixture-secret
+      ENABLE_OPEN_API_DOCS: "true"
       WRANGLER_SEND_METRICS: "false"
     services:
       postgres:
@@ -128,8 +129,8 @@ jobs:
         working-directory: ${{ runner.temp }}/tsu-${{ matrix.variant }}/apps/web
         run: |
           umask 077
-          printf 'VITE_WEB_URL=%s\nVITE_SERVER_URL=%s\nBETTER_AUTH_SECRET=%s\n' \
-            "$VITE_WEB_URL" "$VITE_SERVER_URL" "$BETTER_AUTH_SECRET" > .dev.vars
+          printf 'VITE_WEB_URL=%s\nVITE_SERVER_URL=%s\nBETTER_AUTH_SECRET=%s\nENABLE_OPEN_API_DOCS=%s\n' \
+            "$VITE_WEB_URL" "$VITE_SERVER_URL" "$BETTER_AUTH_SECRET" "$ENABLE_OPEN_API_DOCS" > .dev.vars
           if [[ -n "$DATABASE_URL" ]]; then
             printf 'DATABASE_URL=%s\n' "$DATABASE_URL" >> .dev.vars
           fi

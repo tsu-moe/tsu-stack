@@ -11,7 +11,7 @@ import { projectIdentity } from "@/config/app.config";
 
 export function getHomeMarkdownBlocks(locale: Locale) {
   const options = { locale };
-  const { documentationUrl, repositoryUrl } = projectIdentity;
+  const { documentationUrl, cliReferenceUrl, repositoryUrl } = projectIdentity;
   return [
     markdownHeading(1, m.home_page__hero_title(undefined, options)),
     markdownParagraph(getProjectDescription(locale)),
@@ -28,6 +28,9 @@ export function getHomeMarkdownBlocks(locale: Locale) {
       markdownParagraph(description(undefined, options)),
       ...(command ? [markdownCode(command, "sh")] : [])
     ]),
+    ...(cliReferenceUrl
+      ? [markdownParagraph(markdownLink(m.home_page__cli_reference(undefined, options), cliReferenceUrl))]
+      : []),
     markdownHeading(2, m.home_page__faq_title(undefined, options)),
     markdownParagraph(m.home_page__faq_description(undefined, options)),
     ...getHomeFaq(locale).flatMap(({ question, answer }) => [markdownHeading(3, question), markdownParagraph(answer)])
