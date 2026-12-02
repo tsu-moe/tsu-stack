@@ -9,7 +9,6 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { Fragment } from "react";
 
 import { resolvePublicAssetUrl } from "@tsu-stack/core/assets";
-import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
 import { m } from "@tsu-stack/i18n/messages";
 // oxfmt-ignore
 import { LocaleProvider, useLocale } from "@tsu-stack/i18n/tanstack-start/components/locale-provider";
@@ -23,6 +22,9 @@ import { ThemeInitializer, ThemeProvider } from "@/shared/ui/theme-switcher";
 
 import { DefaultErrorPage } from "@/pages/default-error";
 
+import { appConfig } from "@/config/app.config";
+import { siteDiscoveryPaths } from "@/config/site-discovery.config";
+
 type RouterAppContext = {
   queryClient: QueryClient;
 };
@@ -31,13 +33,13 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
   errorComponent: DefaultErrorPage,
   shellComponent: RootDocument,
   head: () => {
-    const rootSeo = generateAppSeo({
-      includeDocumentMeta: true
-    });
-    const faviconHref = resolvePublicAssetUrl(ENV_WEB_ISOMORPHIC.VITE_WEB_URL, "/favicon.ico");
-    const sitemapHref = resolvePublicAssetUrl(ENV_WEB_ISOMORPHIC.VITE_WEB_URL, "/sitemap.xml");
+    const { url } = appConfig.site;
+    const rootSeo = generateAppSeo({ includeDocumentMeta: true });
+    const faviconHref = resolvePublicAssetUrl(url, "/favicon.ico");
+    const sitemapHref = resolvePublicAssetUrl(url, siteDiscoveryPaths.sitemap);
 
     return {
+      ...rootSeo,
       links: [
         ...(rootSeo.links ?? []),
         {
@@ -49,6 +51,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
           rel: "sitemap",
           type: "application/xml"
         },
+        { href: resolvePublicAssetUrl(url, siteDiscoveryPaths.agentIndex), rel: "describedby", type: "text/plain" },
         {
           rel: "preload",
           as: "font",
@@ -57,8 +60,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
           crossOrigin: "anonymous"
         },
         { href: appCss, rel: "stylesheet" }
-      ],
-      meta: [...(rootSeo.meta ?? [])]
+      ]
     };
   }
 });

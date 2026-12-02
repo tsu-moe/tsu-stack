@@ -13,42 +13,37 @@ import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
 import { ENV_WEB_SERVER } from "@tsu-stack/env/web/server";
 import { locales } from "@tsu-stack/i18n/runtime";
 import { paraglideVitePlugin } from "@tsu-stack/i18n/vite/plugin";
+import { getNegotiatedPagePaths } from "@tsu-stack/seo/discovery";
 import { generatePrivateSourceMaps } from "@tsu-stack/vite-plus/generate-private-source-maps.plugin";
 
 import { type FileRouteTypes } from "@/routeTree.gen";
 
+import { publicMarkdownPathList } from "./src/config/public-markdown.config";
+import { siteDiscoveryPaths } from "./src/config/site-discovery.config";
+
 const WEB_BASE_PATH = new URL(ENV_WEB_ISOMORPHIC.VITE_WEB_URL).pathname;
+const NEGOTIATED_PAGE_PATHS = getNegotiatedPagePaths(WEB_BASE_PATH, publicMarkdownPathList, locales);
 
 /**
  * List localized entry paths explicitly because crawling can miss them.
  * Preserve each path's trailing slash to avoid prerender redirect loops.
  */
-const ROUTES_TO_PRERENDER: FileRouteTypes["fullPaths"][] = [
+const LOCALIZED_ROUTES_TO_PRERENDER: FileRouteTypes["fullPaths"][] = [
   "/{-$locale}/",
   "/{-$locale}/create-an-account/",
   "/{-$locale}/sign-in/",
   "/{-$locale}/terms-of-service/",
-  "/{-$locale}/privacy-policy/",
-  "/sitemap.xml",
-  "/robots.txt"
+  "/{-$locale}/privacy-policy/"
 ];
 
 const PAGES_PRERENDER_CONFIG = [
-  ...ROUTES_TO_PRERENDER.map((path) => {
-    return {
-      path: path.replace("{-$locale}/", ""),
-      prerender: { enabled: true }
-    };
-  }),
-  ...locales.flatMap((loc) =>
-    ROUTES_TO_PRERENDER.map((path) => {
-      return {
-        path: path.replace("{-$locale}", loc),
-        prerender: { enabled: true }
-      };
-    })
+  ...Object.values(siteDiscoveryPaths),
+  ...["", ...locales].flatMap((locale) =>
+    LOCALIZED_ROUTES_TO_PRERENDER.map((path) => path.replace("/{-$locale}", locale ? `/${locale}` : ""))
   )
-];
+].map((path) => {
+  return { path, prerender: { enabled: true } };
+});
 
 const config = defineConfig({
   environments: {
@@ -115,7 +110,9 @@ const config = defineConfig({
             // Keep Cloudflare's static-asset router aligned with Vite's configured base.
             // This is resolved at build time so root and subdirectory deployments use the
             // same client output without copying assets after the build.
-            base_path: new URL(ENV_WEB_ISOMORPHIC.VITE_WEB_URL).pathname
+            base_path: WEB_BASE_PATH,
+            binding: "ASSETS",
+            run_worker_first: NEGOTIATED_PAGE_PATHS
           },
           vars: { NODE_ENV: ENV_WEB_SERVER.NODE_ENV, SOURCE_COMMIT: ENV_WEB_SERVER.SOURCE_COMMIT }
         };
