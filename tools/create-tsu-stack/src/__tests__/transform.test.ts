@@ -86,7 +86,7 @@ describe("template identity transformation", () => {
     expect(identity).toContain('sitemap: "/sitemap.xml"');
     const readme = await readFile(readmePath, "utf8");
     expect(readme).toContain("<h1>Project &quot;Name&quot; $&amp;</h1>");
-    expect(readme).toContain("Generated from [tsu!stack]");
+    expect(readme).toMatch(/Generated from \[[^\]]+\]\(https:\/\/github\.com\/[^/\s)]+\/[^/\s)]+\)/u);
     expect(readme).toContain("Project setup");
     expect(readme).not.toContain("Template branding");
   });
