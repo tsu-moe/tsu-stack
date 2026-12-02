@@ -36,7 +36,13 @@ it.skipIf(!root)("generates the requested starter and keeps only downstream file
     "apps/web/__e2e__/home.spec.ts",
     "packages/api/vite.config.ts"
   ];
-  const excludedPaths = [".agents/cli.md", ".github/scripts/scaffold", "pnpm-lock.yaml", "tools/create-tsu-stack"];
+  const excludedPaths = [
+    ".agents/cli.md",
+    ".github/scripts/scaffold",
+    "apps/web/__e2e__/production.starter-content.spec.ts",
+    "pnpm-lock.yaml",
+    "tools/create-tsu-stack"
+  ];
   expect(requiredPaths.filter((path) => !exists(path))).toEqual([]);
   expect(excludedPaths.filter(exists)).toEqual([]);
 

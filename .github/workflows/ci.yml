@@ -160,4 +160,6 @@ jobs:
         working-directory: ${{ runner.temp }}/tsu-${{ matrix.variant }}/apps/web
         env:
           PLAYWRIGHT_PRODUCTION_VARIANT: ${{ matrix.variant }}
-        run: pnpm exec vp exec playwright test
+        run: |
+          cp "$GITHUB_WORKSPACE/apps/web/__e2e__/production.starter-content.spec.ts" __e2e__/
+          pnpm exec vp exec playwright test

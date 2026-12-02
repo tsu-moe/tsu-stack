@@ -1,6 +1,6 @@
 ---
 name: new-feature
-description: Plan a tsu-stack feature with the developer, then implement it after confirmation. Use when the developer explicitly invokes $new-feature.
+description: Plan a project feature with the developer, then implement it after confirmation. Use when the developer explicitly invokes $new-feature.
 ---
 
 # Develop a feature
