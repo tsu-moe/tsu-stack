@@ -5,4 +5,3 @@ export * from "#@/tanstack-start/utils/generate-tanstack-start-alternate-links.u
 export * from "#@/tanstack-start/utils/get-localized-canonical-path.util";
 export * from "#@/tanstack-start/utils/is-defined.util";
 export * from "#@/tanstack-start/utils/normalize-canonical-path.util";
-export * from "#@/tanstack-start/utils/resolve-relative-path-to-absolute-url.util";

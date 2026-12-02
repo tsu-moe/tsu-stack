@@ -1,3 +1,5 @@
+import { type JsonLd } from "#@/json-ld/types/json-ld.type";
+
 export type TanStackStartSeoMetaTag =
   | { title: string }
   | { charSet: string }
@@ -68,6 +70,8 @@ export type GenerateTanStackStartSeoParams = {
   description?: string;
   images?: TanStackStartSeoImage[];
   includeDocumentMeta?: boolean;
+  jsonLd?: readonly (JsonLd | undefined)[];
+  markdownAlternate?: boolean;
   openGraphType?: "article" | "profile" | "website";
   robots?: TanStackStartSeoRobots;
   scripts?: TanStackStartSeoScriptTag[];
