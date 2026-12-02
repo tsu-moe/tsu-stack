@@ -4,6 +4,8 @@ import { expect, test } from "@playwright/test";
 
 import { apiDiscoveryPaths } from "@tsu-stack/api/discovery";
 
+import { scaffoldCommand } from "@/pages/home/config/setup-steps.config";
+
 import { projectIdentity, siteDiscoveryPaths } from "@/config/app.config";
 
 test.describe("public HTML without JavaScript", () => {
@@ -31,6 +33,37 @@ test.describe("public HTML without JavaScript", () => {
     expect(canonicalUrl.pathname.replace(/\/$/, "")).toBe(siteUrl.pathname.replace(/\/$/, ""));
     await expect(page.locator('meta[property="og:image"]').first()).toHaveAttribute("content", /^https?:\/\//);
     await expect(page.locator('meta[property="og:type"]').first()).toHaveAttribute("content", /\S/);
+  });
+
+  test("publishes the project docs, CLI reference, and first-run command in the homepage HTML", async ({ page }) => {
+    await page.goto("./");
+    const main = page.getByRole("main");
+    if (projectIdentity.documentationUrl) {
+      await expect(main.getByRole("link", { name: "Read the Documentation", exact: true }).first()).toHaveAttribute(
+        "href",
+        projectIdentity.documentationUrl
+      );
+    }
+    if (projectIdentity.cliReferenceUrl) {
+      await expect(main.getByRole("link", { name: "CLI reference", exact: true })).toHaveAttribute(
+        "href",
+        projectIdentity.cliReferenceUrl
+      );
+    }
+    await expect(main.locator('[data-slot="setup-terminal-line"] code').first()).toHaveText(scaffoldCommand);
+    await expect(main.locator("#faq")).toContainText(scaffoldCommand);
+  });
+
+  test("serves one copy of each homepage marquee without JavaScript", async ({ page }) => {
+    const response = await page.goto("./");
+    expect(response?.ok()).toBe(true);
+    await expect(page.locator("#stack ul > li").first()).toBeAttached();
+    await expect(page.locator("#testimonials blockquote").first()).toBeAttached();
+    const marquees = page.locator('#stack [data-slot="marquee"], #testimonials [data-slot="marquee"]');
+    for (const marquee of await marquees.all()) {
+      await expect(marquee.locator('[data-slot="marquee-group"]')).toHaveCount(1);
+      await expect(marquee.locator('[data-copy="true"]')).toHaveCount(0);
+    }
   });
 
   test("serves the privacy policy as HTML", async ({ page }) => {
@@ -94,6 +127,37 @@ test.describe("public HTML without JavaScript", () => {
       })
     });
   });
+});
+
+test("hydrates the homepage marquees and respects reduced motion", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("./");
+
+  const marquees = page.locator('#stack [data-slot="marquee"], #testimonials [data-slot="marquee"]');
+  await expect(marquees.first()).toBeAttached();
+  const rows = await marquees.all();
+  for (const marquee of rows) {
+    await marquee.scrollIntoViewIfNeeded();
+    await expect(marquee).toHaveAttribute("data-animating", "true");
+    const direction = await marquee.getAttribute("data-direction");
+    await expect(marquee.locator('[data-slot="marquee-track"]')).toHaveCSS("animation-name", `tw-marquee-${direction}`);
+    await expect(marquee.locator('[data-copy="true"][aria-hidden="true"][inert]').first()).toBeAttached();
+    await expect(marquee.locator('[data-copy="true"]:not([aria-hidden="true"][inert])')).toHaveCount(0);
+  }
+
+  const last = marquees.last();
+  await last.hover();
+  await expect(last.locator('[data-slot="marquee-track"]')).toHaveCSS("animation-play-state", "paused");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const marquee of rows) {
+    await expect(marquee).toHaveAttribute("data-animating", "false");
+    await expect(marquee.locator('[data-slot="marquee-group"]')).toHaveCount(1);
+    await expect(marquee.locator('[data-slot="marquee-track"]')).toHaveCSS("animation-name", "none");
+  }
+  expect(errors).toEqual([]);
 });
 
 test("publishes a sitemap discoverable through robots.txt", async ({ page, request, baseURL }) => {
@@ -160,6 +224,11 @@ test("negotiates homepage HTML and Markdown at the same URL", async ({ request }
   const body = await markdown.text();
   expect(body).toMatch(/^# \S/m);
   expect(body).toMatch(/^[^#\s].{1,}/m);
+  expect(body).toContain(`\n${scaffoldCommand}\n`);
+  if (projectIdentity.documentationUrl) {
+    expect(body).toContain(`[Read the Documentation](${projectIdentity.documentationUrl})`);
+  }
+  if (projectIdentity.cliReferenceUrl) expect(body).toContain(`[CLI reference](${projectIdentity.cliReferenceUrl})`);
 
   const html = await request.get("./", { headers: { Accept: "text/html" } });
   await expect(html).toBeOK();
@@ -234,6 +303,8 @@ test("advertises an agent index with usable public links", async ({ page, reques
   const privacyUrl = new URL("privacy-policy", baseURL).href;
   if (projectIdentity.publishedLegalPages) expect(locations).toContain(privacyUrl);
   else expect(locations).not.toContain(privacyUrl);
+  if (projectIdentity.documentationUrl) expect(body).toContain(`[Documentation](${projectIdentity.documentationUrl})`);
+  if (projectIdentity.cliReferenceUrl) expect(body).toContain(`[CLI reference](${projectIdentity.cliReferenceUrl})`);
   if (projectIdentity.repositoryUrl) expect(locations).toContain(new URL(projectIdentity.repositoryUrl).href);
   expect(new Set(locations).size).toBe(locations.length);
   for (const link of links.filter((candidate) => candidate.origin === new URL(indexUrl).origin)) {
@@ -241,21 +312,44 @@ test("advertises an agent index with usable public links", async ({ page, reques
   }
 });
 
-test("advertises OpenAPI and its reference only when the API enables them", async ({ page, request }) => {
+test("serves and advertises OpenAPI only when the fixture enables it", async ({ page, request }) => {
   const api = process.env.VITE_SERVER_URL!.replace(/\/$/, "");
+  const enabled = process.env.ENABLE_OPEN_API_DOCS === "true";
   const docsUrl = `${api}${apiDiscoveryPaths.reference}`;
   const specUrl = `${api}${apiDiscoveryPaths.specification}`;
-  const spec = await request.get(specUrl);
-  const enabled = spec.status() === 200;
-  expect(spec.status()).toBe(enabled ? 200 : 404);
+  const legacyUrl = `${api}${apiDiscoveryPaths.legacySpecification}`;
+  const [docs, spec, legacy] = await Promise.all(
+    [docsUrl, specUrl, legacyUrl].map((url) => request.get(url, { maxRedirects: 0 }))
+  );
+  for (const response of [docs, spec, legacy]) {
+    expect(response.status()).toBe(enabled ? 200 : 404);
+  }
 
   await page.goto("./");
   const docsLinks = page.locator(`a[href="${docsUrl}"]`);
   const index = await request.get("./llms.txt");
+  await expect(index).toBeOK();
   const indexText = await index.text();
   if (enabled) {
-    expect(await docsLinks.count()).toBeGreaterThan(0);
-    expect(indexText).toContain(`](${specUrl})`);
+    expect(docs.headers()["content-type"]).toMatch(/^text\/html\b/);
+    expect(spec.headers()["content-type"]).toMatch(/^application\/json\b/);
+    expect(legacy.headers()["content-type"]).toMatch(/^application\/json\b/);
+    const document = await spec.json();
+    expect(document).toMatchObject({
+      openapi: expect.stringMatching(/^3\.1\.\d+$/),
+      servers: [{ url: api }],
+      components: {
+        securitySchemes: { authCookie: { type: "apiKey", in: "cookie", name: expect.stringMatching(/\S/) } }
+      },
+      paths: {
+        "/health/live": { get: { operationId: "health.live" } },
+        "/health/ready": { get: { operationId: "health.ready" } },
+        "/private/data": { get: { operationId: "private.data", security: [{ authCookie: [] }] } }
+      }
+    });
+    expect(await legacy.json()).toEqual(document);
+    await expect(docsLinks.first()).toBeAttached();
+    expect(indexText).toContain(`[OpenAPI](${specUrl})`);
   } else {
     await expect(docsLinks).toHaveCount(0);
     expect(indexText).not.toContain(specUrl);

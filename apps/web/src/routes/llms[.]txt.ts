@@ -14,7 +14,8 @@ export const Route = createFileRoute("/llms.txt")({
     handlers: {
       GET: async () => {
         const { createLlmsTextResponse } = await import("@tsu-stack/seo/discovery/markdown");
-        const { name, documentationUrl, repositoryUrl, publishedLegalPages, supportUrl } = projectIdentity;
+        const { name, documentationUrl, cliReferenceUrl, repositoryUrl, publishedLegalPages, supportUrl } =
+          projectIdentity;
         const { url } = appConfig.site;
         const locale = appConfig.i18n.baseLocale;
         const resources = [
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/llms.txt")({
             url: publishedLegalPages ? resolvePublicAssetUrl(url, "/privacy-policy" satisfies NavigateTo) : undefined
           },
           { title: "Documentation", url: documentationUrl },
+          { title: m.home_page__cli_reference(undefined, { locale }), url: cliReferenceUrl },
           { title: "Source repository", url: repositoryUrl },
           { title: "Support", url: supportUrl },
           { title: "OpenAPI", url: apiLinks?.spec }

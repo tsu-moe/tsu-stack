@@ -61,7 +61,7 @@
 
 ### Setup
 
-Create your project with the [project generator](https://github.com/tsu-moe/tsu-stack/tree/main/tools/create-tsu-stack).
+Create your project with the [project generator](https://github.com/tsu-moe/tsu-stack/blob/main/tools/create-tsu-stack/README.md).
 
 ```bash
 npm create tsu-stack@latest my-app -- --variant merged
