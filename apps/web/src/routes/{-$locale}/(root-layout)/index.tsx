@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { m } from "@tsu-stack/i18n/messages";
+import { createFaqJsonLd } from "@tsu-stack/seo/json-ld";
 
 import { generateAppSeo } from "@/shared/lib/seo";
 
-import { HomePage } from "@/pages/home";
+import { getHomeFaq, HomePage } from "@/pages/home";
 
 export const Route = createFileRoute("/{-$locale}/(root-layout)/")({
   head: ({ params }) =>
@@ -13,7 +14,8 @@ export const Route = createFileRoute("/{-$locale}/(root-layout)/")({
         canonicalPath: "/",
         locale: params.locale
       },
-      description: m.home_page__hero_description()
+      description: m.home_page__hero_description(),
+      jsonLd: [createFaqJsonLd(getHomeFaq())]
     }),
   component: HomePage
 });

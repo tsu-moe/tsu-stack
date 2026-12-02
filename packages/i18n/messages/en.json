@@ -246,5 +246,7 @@
   "home_page__setup_stack_split": "Node.js + PostgreSQL (split)",
   "home_page__setup_stack_merged": "Node.js + PostgreSQL (single)",
   "site__seo_title": "Batteries-Included TanStack Start Monorepo Boilerplate Template | {siteName}",
+  "site__agent_usage": "Use this starter when you need a TypeScript monorepo with a web app, an API, authentication, and database access. Start with the setup and FAQ sections on the homepage.",
+  "site__agent_usage_heading": "When to use this site",
   "site__seo_description": "An opinionated Vite Plus (Vite+) monorepo featuring TanStack Start, Paraglide.js (i18n), Hono, oRPC, drizzle-orm, better-auth, and more."
 }

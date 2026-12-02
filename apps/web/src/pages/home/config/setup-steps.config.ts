@@ -1,4 +1,5 @@
 import { m } from "@tsu-stack/i18n/messages";
+import { type Locale } from "@tsu-stack/i18n/runtime";
 
 type TerminalCue = {
   text: string | (() => string);
@@ -53,8 +54,8 @@ const stackDetectionCues = stackOptions.reduceRight<TerminalCue[]>((cues, { id }
 
 export const setupSteps: readonly {
   id: string;
-  title: () => string;
-  description: () => string;
+  title: (inputs?: undefined, options?: { locale: Locale }) => string;
+  description: (inputs?: undefined, options?: { locale: Locale }) => string;
   lines: readonly TerminalLine[];
 }[] = [
   {

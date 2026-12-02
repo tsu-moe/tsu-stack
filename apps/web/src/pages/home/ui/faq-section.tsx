@@ -7,7 +7,7 @@ import { Button } from "@tsu-stack/ui/components/button";
 import { GithubIcon } from "@/shared/assets/icons/github-icon";
 import { repositoryUrl } from "@/shared/config/project-links.config";
 
-import { questions } from "@/pages/home/config/faq.config";
+import { getHomeFaq } from "@/pages/home/config/faq.config";
 import { homeScrollReveal } from "@/pages/home/config/home-motion.config";
 
 export function FaqSection() {
@@ -36,13 +36,13 @@ export function FaqSection() {
       </BlurFade>
       <BlurFade {...homeScrollReveal} className="min-w-0">
         <Accordion variant="isolated-filled" defaultValue={["about"]}>
-          {questions.map(({ id, question, answer }) => (
+          {getHomeFaq().map(({ id, question, answer }) => (
             <AccordionItem key={id} value={id}>
               <AccordionTrigger className="rounded-md px-5 py-4 text-[15px] font-medium tracking-tight focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:text-base">
-                {question()}
+                {question}
               </AccordionTrigger>
               <AccordionContent className="max-w-2xl px-5 pb-5 text-sm leading-6 text-muted-foreground">
-                <p>{answer()}</p>
+                <p>{answer}</p>
               </AccordionContent>
             </AccordionItem>
           ))}

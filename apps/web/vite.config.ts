@@ -30,7 +30,8 @@ const ROUTES_TO_PRERENDER: FileRouteTypes["fullPaths"][] = [
   "/{-$locale}/terms-of-service/",
   "/{-$locale}/privacy-policy/",
   "/sitemap.xml",
-  "/robots.txt"
+  "/robots.txt",
+  "/llms.txt"
 ];
 
 const PAGES_PRERENDER_CONFIG = [

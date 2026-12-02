@@ -246,5 +246,7 @@
   "home_page__setup_stack_split": "Node.js + PostgreSQL (getrennt)",
   "home_page__setup_stack_merged": "Node.js + PostgreSQL (eine App)",
   "site__seo_title": "Sofort einsatzbereite Monorepo-Vorlage für TanStack Start | {siteName}",
+  "site__agent_usage": "Nutzen Sie diese Vorlage für ein TypeScript-Monorepo mit Web-App, API, Authentifizierung und Datenbankzugriff. Beginnen Sie mit der Einrichtung und den häufigen Fragen auf der Startseite.",
+  "site__agent_usage_heading": "Wann diese Website hilft",
   "site__seo_description": "Ein vorkonfiguriertes Monorepo mit Vite Plus (Vite+), TanStack Start, Paraglide.js (i18n), Hono, oRPC, Drizzle ORM, Better Auth und mehr."
 }
