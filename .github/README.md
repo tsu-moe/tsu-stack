@@ -78,6 +78,8 @@ vp run dev
 
 If you skip guided local setup, use the commands the CLI prints to prepare your environment and database.
 
+Before publishing a generated app, set its public identity, review its legal copy, and configure the crawler preferences you want to publish. See [Project identity](../.agents/seo.md#project-identity) and [Public discovery](../.agents/seo.md#public-discovery-and-agents).
+
 ### Keeping template changes
 
 Generated projects include the `sync-template` skill. Use `$sync-template` with your coding agent to compare or apply updates from the matching tsu-stack branch. Check `.tsu-stack.jsonc` for the commit used to create the project.
