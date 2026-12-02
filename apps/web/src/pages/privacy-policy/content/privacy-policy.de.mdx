@@ -1,9 +1,8 @@
-import { appConfig } from "@/config/app.config";
+import { projectIdentity } from "@/config/app.config";
 
-export const SITE_NAME = appConfig.site.shortName;
-export const COMPANY_NAME = appConfig.site.author;
-export const CONTACT_EMAIL = appConfig.site.emailSupport;
-export const SERVER_LOCATION = appConfig.site.serverLocation;
+export const SITE_NAME = projectIdentity.name;
+export const COMPANY_NAME = projectIdentity.publisher?.name ?? SITE_NAME;
+export const CONTACT_EMAIL = projectIdentity.supportEmail;
 
 # Datenschutzrichtlinie
 
@@ -77,14 +76,6 @@ Sie können jederzeit die Löschung Ihrer Daten beantragen.
 
 ---
 
-## 4. Datenübermittlung
-
-Ihre Daten können an folgendem Standort verarbeitet werden: {SERVER_LOCATION}. Eine Verarbeitung ist auch an anderen Standorten möglich, an denen unsere Infrastruktur oder unsere Dienstleister tätig sind.
-
-Durch die Nutzung des Dienstes stimmen Sie dieser Übermittlung zu.
-
----
-
 ## 5. Weitergabe von Daten
 
 Wir geben Daten nur in folgenden Fällen weiter.
@@ -104,7 +95,7 @@ Je nach Ihrem Standort haben Sie möglicherweise das Recht,
 - die Löschung Ihrer Daten zu beantragen
 - Ihre Einwilligung zu widerrufen
 
-Um diese Rechte auszuüben, schreiben Sie an <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+{CONTACT_EMAIL && <p>Um diese Rechte auszuüben, schreiben Sie an <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>}
 
 ---
 
@@ -130,8 +121,8 @@ Der Dienst richtet sich nicht an Kinder unter 13 Jahren. Wir erheben wissentlich
 
 Wir können diese Datenschutzrichtlinie von Zeit zu Zeit aktualisieren. Änderungen treten mit ihrer Veröffentlichung auf dieser Seite in Kraft.
 
----
+{CONTACT_EMAIL && <section>
 
-## 11. Kontakt
-
-Bei Fragen zu dieser Datenschutzrichtlinie schreiben Sie an <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+  <h2>Kontakt</h2>
+  <p>Bei Fragen zu dieser Datenschutzrichtlinie schreiben Sie an <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+</section>}

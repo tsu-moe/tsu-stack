@@ -18,7 +18,7 @@ import { generatePrivateSourceMaps } from "@tsu-stack/vite-plus/generate-private
 
 import { type FileRouteTypes } from "@/routeTree.gen";
 
-import { siteDiscoveryPaths } from "./src/config/site-discovery.config";
+import { siteDiscoveryPaths } from "./src/config/app.config";
 
 const WEB_BASE_PATH = new URL(ENV_WEB_ISOMORPHIC.VITE_WEB_URL).pathname;
 
@@ -85,6 +85,7 @@ export default defineConfig({
     port: 3000
   },
   define: {
+    __BUILD_ENABLE_OPEN_API_DOCS__: JSON.stringify(ENV_WEB_SERVER.ENABLE_OPEN_API_DOCS),
     __BUILD_SOURCE_COMMIT__: JSON.stringify(ENV_WEB_SERVER.SOURCE_COMMIT)
   },
   plugins: [

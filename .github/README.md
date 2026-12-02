@@ -165,7 +165,7 @@ The merged TanStack Start and Hono application uses these environment variables:
 | `BETTER_AUTH_SECRET`            | ✅       | -             | Secret key for Better-Auth. Generate with `vp run auth:secret`.                                                                     |
 | `BETTER_AUTH_TRUSTED_IP_HEADER` | ❌       | -             | Header a trusted edge overwrites with exactly one validated client IP. Leave empty if requests can bypass it.                       |
 | `DATABASE_URL`                  | ✅       | -             | PostgreSQL connection string.                                                                                                       |
-| `ENABLE_OPEN_API_DOCS`          | ❌       | `false`       | Enable OpenAPI `/docs` endpoint.                                                                                                    |
+| `ENABLE_OPEN_API_DOCS`          | ❌       | `false`       | Publishes `/openapi.json` and `/docs` under the API base path. Set the same value during the web build.                             |
 | `VITE_IMGPROXY_URL`             | ❌       | -             | URL for image optimization. You'll need to deploy your own [imgproxy](https://hub.docker.com/r/darthsim/imgproxy/) container first. |
 | `VITE_IMGPROXY_SIGNATURE`       | ❌       | `_`           | imgproxy signature path segment. Use `insecure` or a precomputed signature if your imgproxy setup requires it.                      |
 

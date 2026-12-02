@@ -7,7 +7,7 @@ vi.mock("@tsu-stack/db", async (importOriginal) => {
   return { ...original, checkIsDbReady: vi.fn().mockResolvedValue(false) };
 });
 
-async function loadApp() {
+async function loadApp(enableOpenApiDocs = false) {
   vi.resetModules();
   vi.stubEnv("NODE_ENV", "development");
   vi.stubEnv("IS_BUILD", "true");
@@ -15,7 +15,7 @@ async function loadApp() {
   vi.stubEnv("BETTER_AUTH_SECRET", "test-secret-at-least-32-characters-long");
   vi.stubEnv("VITE_SERVER_URL", "http://localhost:3000/server");
   vi.stubEnv("VITE_WEB_URL", "http://localhost:3000");
-  vi.stubEnv("ENABLE_OPEN_API_DOCS", "false");
+  vi.stubEnv("ENABLE_OPEN_API_DOCS", String(enableOpenApiDocs));
   return import("#@/index");
 }
 
@@ -27,6 +27,7 @@ it("keeps every OpenAPI documentation endpoint private when docs are disabled", 
   const { app } = await loadApp();
   const paths = [
     "/server/docs",
+    "/server/openapi.json",
     "/server/docs/spec.json",
     "/server/auth/open-api/generate-schema",
     "/server/auth/reference"
@@ -34,6 +35,39 @@ it("keeps every OpenAPI documentation endpoint private when docs are disabled", 
   for (const path of paths) {
     expect((await app.request(path)).status).toBe(404);
   }
+  expect((await app.request("/server/health/live")).headers.get("Link")).toBeNull();
+});
+
+it("publishes one OpenAPI document at both specification URLs when enabled", async () => {
+  const { app } = await loadApp(true);
+  const response = await app.request("/server/openapi.json");
+  expect(response.status).toBe(200);
+  expect(response.headers.get("Content-Type")).toMatch(/^application\/json(?:;|$)/i);
+  const spec = await response.json();
+  expect(spec.openapi).toMatch(/^3\.1\.\d+$/);
+  expect(spec.servers).toContainEqual({ url: "http://localhost:3000/server" });
+  expect(spec.components.securitySchemes.authCookie).toMatchObject({ in: "cookie", type: "apiKey" });
+  expect(spec.paths["/health/live"].get).toMatchObject({
+    operationId: "health.live",
+    summary: expect.stringMatching(/\S/),
+    security: [],
+    responses: { 200: { content: { "application/json": { schema: expect.any(Object) } } } }
+  });
+  expect(spec.paths["/private/data"].get).toMatchObject({
+    operationId: "private.data",
+    security: [{ authCookie: [] }],
+    responses: { 401: expect.any(Object) }
+  });
+  expect((await app.request("/server/private/data")).status).toBe(401);
+
+  const legacy = await app.request("/server/docs/spec.json");
+  expect(legacy.status).toBe(200);
+  expect(await legacy.json()).toEqual(spec);
+  const docs = await app.request("/server/docs");
+  expect(docs.status).toBe(200);
+  expect(docs.headers.get("Content-Type")).toMatch(/^text\/html(?:;|$)/i);
+  const liveness = await app.request("/server/health/live");
+  expect(liveness.headers.get("Link")).toContain('</server/openapi.json>; rel="service-desc"');
 });
 
 it("blocks cross-site navigation through the app's OpenAPI handler", async () => {

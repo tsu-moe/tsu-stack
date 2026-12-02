@@ -42,7 +42,7 @@ FROM installer AS build
 
 COPY --chown=vp:vp --exclude=**/__tests__ --exclude=**/__e2e__ . .
 
-ARG SOURCE_COMMIT VITE_SERVER_URL VITE_WEB_URL VITE_IMGPROXY_URL VITE_IMGPROXY_SIGNATURE
+ARG SOURCE_COMMIT VITE_SERVER_URL VITE_WEB_URL VITE_IMGPROXY_URL VITE_IMGPROXY_SIGNATURE ENABLE_OPEN_API_DOCS
 
 RUN --mount=type=bind,source=packages/env/.env.example,target=/app/packages/env/.env \
     vp run -v --filter web build

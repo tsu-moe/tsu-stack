@@ -7,10 +7,14 @@ export const privateRouter = {
   data: protectedProcedure
     .meta(
       openapi({
-        description: "Test retrieving private data for authenticated users",
-        method: "GET"
+        description: "Returns the ID and name from the current session.",
+        method: "GET",
+        operationId: "private.data",
+        summary: "Read the signed-in user",
+        tags: ["Account"]
       })
     )
+    .errors({ UNAUTHORIZED: {} })
     .output(PrivateDataOutputSchema)
     .handler(({ context }) => {
       const { id, name } = context.session.user;

@@ -1,4 +1,4 @@
-import { resolveRelativePathToAbsoluteUrl } from "#@/shared/utils/resolve-relative-path-to-absolute-url.util";
+import { resolveCanonicalPageUrl } from "#@/shared/utils/resolve-canonical-page-url.util";
 import {
   type TanStackStartSeoAlternates,
   type TanStackStartSeoLinkTag,
@@ -14,13 +14,8 @@ export function generateTanStackStartAlternateLinks({
   locale,
   locales
 }: TanStackStartSeoAlternates & Pick<TanStackStartSeoSite, "basePath" | "baseUrl">): TanStackStartSeoLinkTag[] {
-  const routeBaseUrl = new URL("/", baseUrl);
-  routeBaseUrl.pathname = `${basePath.replace(/\/+$/, "")}/`;
-
   const hrefForLocale = (locale?: string) =>
-    resolveRelativePathToAbsoluteUrl(`.${getLocalizedCanonicalPath({ baseLocale, canonicalPath, locale })}`, {
-      baseUrl: routeBaseUrl
-    });
+    resolveCanonicalPageUrl(getLocalizedCanonicalPath({ baseLocale, canonicalPath, locale }), { basePath, baseUrl });
 
   const links: TanStackStartSeoLinkTag[] = [
     {

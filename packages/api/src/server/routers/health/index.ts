@@ -25,6 +25,9 @@ export const healthRouter = {
       openapi({
         description: "Check if the server is alive",
         method: "GET",
+        operationId: "health.live",
+        summary: "Check server liveness",
+        tags: ["Health"],
         spec: (spec) => {
           return { ...spec, security: [] };
         }
@@ -40,6 +43,9 @@ export const healthRouter = {
       openapi({
         description: "Check if the server is ready to handle requests and connect to external services",
         method: "GET",
+        operationId: "health.ready",
+        summary: "Check service readiness",
+        tags: ["Health"],
         spec: (spec) => {
           return { ...spec, security: [] };
         }

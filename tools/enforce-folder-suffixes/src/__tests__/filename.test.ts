@@ -27,7 +27,7 @@ it("applies default or replacement folder rules through Oxlint", () => {
       "ui/types/card.ts",
       "ui/utils/format.js",
       "ui/utils/valid.util.ts",
-      "i18n/types/language.ts"
+      "tooling/types/options.ts"
     ];
     for (const file of files) {
       const target = join(root, file);
@@ -53,7 +53,7 @@ it("applies default or replacement folder rules through Oxlint", () => {
               ]
             }
           },
-          { files: ["i18n/**"], rules: { "suffixes/filename": ["error", { folders: [] }] } }
+          { files: ["tooling/**"], rules: { "suffixes/filename": ["error", { folders: [] }] } }
         ]
       })
     );

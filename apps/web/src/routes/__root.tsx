@@ -22,8 +22,7 @@ import { ThemeInitializer, ThemeProvider } from "@/shared/ui/theme-switcher";
 
 import { DefaultErrorPage } from "@/pages/default-error";
 
-import { appConfig } from "@/config/app.config";
-import { siteDiscoveryPaths } from "@/config/site-discovery.config";
+import { appConfig, siteDiscoveryPaths } from "@/config/app.config";
 
 type RouterAppContext = {
   queryClient: QueryClient;

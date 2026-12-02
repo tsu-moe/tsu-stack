@@ -8,9 +8,11 @@ import {
   type TanStackStartSeoAlternates,
   type TanStackStartSeoSite
 } from "@tsu-stack/seo";
+import { createPublisherJsonLd } from "@tsu-stack/seo/json-ld";
 
-import { appConfig } from "@/config/app.config";
-import { publicMarkdownPathList } from "@/config/public-markdown.config";
+import { getProjectDescription } from "@/shared/lib/project-description.lib";
+
+import { appConfig, projectIdentity, publicMarkdownPaths } from "@/config/app.config";
 
 const site = {
   applicationName: appConfig.site.shortName,
@@ -25,7 +27,7 @@ const site = {
       width: 1200
     }
   ],
-  defaultTitle: appConfig.site.longName,
+  defaultTitle: appConfig.site.shortName,
   siteName: appConfig.site.shortName,
   titleTemplate: `%s | ${appConfig.site.shortName}`
 } satisfies TanStackStartSeoSite;
@@ -36,25 +38,28 @@ type AppSeoOptions = Omit<GenerateTanStackStartSeoParams, "alternates" | "site">
 
 export function generateAppSeo({ alternates, ...options }: AppSeoOptions) {
   const locale = appConfig.i18n.locales.find((item) => item === alternates?.locale) ?? getLocale();
-  const defaultTitle =
-    locale === appConfig.i18n.baseLocale
-      ? site.defaultTitle
-      : m.site__seo_title({ siteName: appConfig.site.shortName }, { locale });
   const jsonLd = [...(options.jsonLd ?? [])];
   if (options.includeDocumentMeta) {
     const { shortName, url } = appConfig.site;
+    const { publisher } = projectIdentity;
+    const publisherId = publisher ? new URL("#publisher", url).href : undefined;
+    if (publisher && publisherId) jsonLd.push(createPublisherJsonLd({ ...publisher, id: publisherId }));
     jsonLd.push(
       createWebsiteJsonLd({
+        id: new URL("#website", url).href,
         name: shortName,
         url,
-        description: m.home_page__hero_description(undefined, { locale })
+        description: getProjectDescription(locale),
+        publisherId
       })
     );
   }
   return generateTanStackStartSeo({
     ...options,
     jsonLd,
-    markdownAlternate: options.markdownAlternate ?? publicMarkdownPathList.includes(alternates?.canonicalPath ?? ""),
+    markdownAlternate:
+      options.markdownAlternate ??
+      Object.values(publicMarkdownPaths).some((path) => path === alternates?.canonicalPath),
     alternates: alternates
       ? {
           ...alternates,
@@ -64,8 +69,7 @@ export function generateAppSeo({ alternates, ...options }: AppSeoOptions) {
       : undefined,
     site: {
       ...site,
-      defaultDescription: m.site__seo_description(undefined, { locale }),
-      defaultTitle,
+      defaultDescription: projectIdentity.description ?? m.site__seo_description(undefined, { locale }),
       titleTemplate: options.title ? site.titleTemplate : undefined
     }
   });
