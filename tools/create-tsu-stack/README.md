@@ -40,8 +40,8 @@ The CLI prepares files in a staging directory before it puts them in place. If c
 
 For `cloudflare-d1`, `--setup local` creates the environment file and runs local D1 migrations through Wrangler without Docker. For remote setup, `--setup cloudflare` signs in through Wrangler and creates a remote D1 database named after your project. It writes the binding to `apps/web/wrangler.jsonc` and applies remote migrations. The other variants use Docker and PostgreSQL for guided local setup.
 
-Check `.tsu-stack.jsonc` for the inputs, source branch, exact commit SHA, and replay command. The generator removes its own package, its maintainer guide at `.agents/cli.md`, and the template lockfile from the generated project.
+Check `.tsu-stack.jsonc` for the inputs, source branch, exact commit SHA, and replay command. The generator removes its own package, its maintainer documentation, and the template lockfile from the generated project.
 
 If you use `--no-install`, run `vp install` in the project and commit `pnpm-lock.yaml` before the first CI run. CI uses `--frozen-lockfile`.
 
-Run `vpx create-tsu-stack@latest --help` to list the flags. For CLI development and releases, see the [CLI maintainer guide](../../.agents/cli.md).
+Run `vpx create-tsu-stack@latest --help` to list the flags. For CLI development and releases, see the [CLI maintainer guide](MAINTAINING.md).

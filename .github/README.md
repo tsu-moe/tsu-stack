@@ -83,7 +83,7 @@ Before publishing a generated app, set its public identity, review its legal cop
 
 ### Keeping template changes
 
-Generated projects include the `sync-template` skill. Use `$sync-template` with your coding agent to compare or apply updates from the matching tsu-stack branch. Check `.tsu-stack.jsonc` for the commit used to create the project.
+Generated projects include the `sync-template` skill. Use `$sync-template` with your coding agent to compare or apply updates from the matching tsu-stack branch. Review the numbered upstream changes and approve all or select a subset. Check `.tsu-stack.jsonc` for the commit used to create the project.
 
 ### Run PostgreSQL locally
 

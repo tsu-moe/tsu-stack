@@ -1,6 +1,6 @@
 # Route SEO
 
-Use the [app SEO helper](../apps/web/src/shared/lib/seo.ts) in TanStack Start route `head()`. The app owns its typed site config, title template, locale defaults, default Open Graph image, and shell links. Keep `@tsu-stack/seo` env-independent.
+Use the [app SEO helper](../apps/web/src/shared/lib/seo.ts) in TanStack Start route `head()`. The app owns its typed site config, title template, locale defaults, default Open Graph image, and shell links. Keep the SEO package independent of environment variables.
 
 - Give each public page its own title, description, and route-relative `alternates.canonicalPath`. Pass `params.locale` with alternates. Use loader data for dynamic metadata and resolve localized copy at request time.
 - Pass the deployment mount as the site’s `basePath`. Keep route paths mount-relative so the helper can put the mount before the locale in canonical, alternate, and Open Graph URLs.
@@ -11,29 +11,29 @@ Use the [app SEO helper](../apps/web/src/shared/lib/seo.ts) in TanStack Start ro
 
 - Serve meaningful public content in the initial HTML. Give each page one main heading and use consecutive heading levels. Keep the canonical URL, document language, and Open Graph metadata in the HTML. Defer interactive enhancements so the content can render without them.
 - Apply scanner findings that fit the app's purpose. Keep private-app defaults useful. Public About and Contact pages, API references, source-code metadata, and business details require an owner decision.
-- Use the TanStack Start `llms.txt` route for a short summary, when-to-use guidance, and links to verified public resources. Rewrite the usage message for the generated app's purpose before publishing. Attribute any retained template resources and label sample testimonials as examples.
-- Derive the agent index from app config and published routes. Feed the same content into HTML, Markdown, and JSON-LD where it overlaps. Keep the FAQ tied to the visible questions and answers. Use explicit setup commands from the page's config so animation cues stay presentation-only.
-- Set `contentSignals` in [app config](../apps/web/src/config/app.config.ts) to publish the owner's choices for `ai-train`, `search`, and `ai-input` in `robots.txt`. The generator clears these choices. For a mounted app, coordinate the domain-root `robots.txt` with the deployment owner. Robots directives express crawler preferences. Access control belongs at the server.
+- Use the TanStack Start `llms.txt` route for a short summary, when-to-use guidance, and links to verified public resources. Tailor the usage message to the app's purpose.
+- Derive the agent index from app config and published routes. Feed the same content into HTML, Markdown, and JSON-LD where it overlaps. When a page publishes FAQ structured data, derive it from the questions and answers the page displays.
+- Set `contentSignals` in [app config](../apps/web/src/config/app.config.ts) to publish the owner's choices for `ai-train`, `search`, and `ai-input` in `robots.txt`. For a mounted app, coordinate the domain-root `robots.txt` with the deployment owner. Robots directives express crawler preferences. Access control belongs at the server.
 
 ## HTTP representations
 
-- Keep Markdown blocks in the page slice's `content/` directory and export the block provider through its public entry. Add the mount-relative path to `publicMarkdownPaths` in app config. Use it in `canonicalPath` and in the typed renderer registry in the [server entry](../apps/web/src/server.ts). The SEO helper uses the same config to advertise the direct Markdown URL. Keep the serializer in the server-only `@tsu-stack/seo/discovery/markdown` export.
-- Serve HTML by default. Honor `Accept` for registered pages, preserve existing `Vary` values, and include `Accept` on negotiated responses. Direct URLs such as `/index.md` serve Markdown independently of `Accept`.
+- Keep Markdown blocks in the page slice's `content/` directory and export the block provider through its public entry. Add the mount-relative path to `publicMarkdownPaths` in app config. Use it in `canonicalPath` and in the typed renderer registry in the [server entry](../apps/web/src/server.ts). The SEO helper uses the same config to advertise the direct Markdown URL. Keep the serializer in the SEO package's server-only `/discovery/markdown` export.
+- Serve HTML by default. Honor `Accept` for registered pages, preserve existing `Vary` values, and include `Accept` on negotiated responses. Direct Markdown URLs serve Markdown independently of `Accept`.
 - On Workers, derive `run_worker_first` from the same page paths in [Vite config](../apps/web/vite.config.ts). Use the `ASSETS` binding for prerendered HTML and fall back to Start when the asset is missing. Confirm that the proxy or CDN sends requests to the negotiator before serving an HTML asset. See [Cloudflare's asset binding documentation](https://developers.cloudflare.com/workers/static-assets/binding/).
 - When enabling Markdown 404s, pass the handler's supplied request through middleware and into Start. It can retry a `406` as HTML to confirm a page 404. Preserve status `404`, explain the missing page, and link to the agent index or sitemap. HEAD uses the negotiated status and headers with an empty body. Preserve API responses and missing direct Markdown resources.
 
 ## API discovery
 
 - Keep OpenAPI opt-in. Match `ENABLE_OPEN_API_DOCS` in the web build and API runtime on Node.js. On Workers, set it during the build, which adds the matching non-secret runtime variable. Rebuild when it changes so prerendered links and `llms.txt` agree with the API.
-- Use `apiDiscoveryPaths` from `@tsu-stack/api/discovery` for web and API links. Publish the spec at `<api-base>/openapi.json` when enabled. Keep routing and environment access inside their owning apps.
+- Use `apiDiscoveryPaths` from the API package's `/discovery` export for web and API links. Publish the spec at `<api-base>/openapi.json` when enabled. Keep routing and environment access inside their owning apps.
 - Define stable operation IDs, summaries, tags, input and output schemas, and expected errors in the existing oRPC procedures. Document cookie authentication for protected procedures and verify that the handlers enforce it.
 - Keep Hono's default 404 for unmatched API requests. Keep existing oRPC errors for requests that reach a procedure.
 
 ## Project identity
 
-- Set public identity once in `projectIdentity`. Derive public links and JSON-LD from the same data. Set `VITE_WEB_URL` to the deployment's actual public URL, including its mount. Use that input for canonicals and structured data across hosts. The generator carries over the selected name and credits the template in the README.
+- Set public identity once in `projectIdentity`. Derive public links and JSON-LD from the same data. Set `VITE_WEB_URL` to the deployment's actual public URL, including its mount. Use that input for canonicals and structured data across hosts.
 - Configure repository, documentation, and support URLs only when the owner wants to publish them. Use real public channels for contact. When adding a publisher, use `createPublisherJsonLd` with an absolute ID and pass the same ID to `createWebsiteJsonLd`. Pass JSON-LD objects to `generateAppSeo` for safe script serialization. See the [SEO package API](../packages/seo/README.md).
-- Review both legal documents before setting `publishedLegalPages`. Until then, the routes show a review notice, send `noindex`, and stay out of the sitemap. Use the app's actual data practices and publish a support email only with owner approval.
+- Where the app publishes legal documents, verify that their copy reflects the app's data practices before indexing or advertising them. Keep drafts out of the sitemap and public discovery links. Publish a support email only with owner approval.
 
 ## Add, change, or delete a public page
 

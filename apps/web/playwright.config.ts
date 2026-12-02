@@ -63,7 +63,7 @@ export default defineConfig({
   ],
   reporter: "list",
   testDir: "./__e2e__",
-  testIgnore: productionVariant ? [] : "**/production.spec.ts",
+  testIgnore: productionVariant ? [] : "**/production*.spec.ts",
   use: {
     baseURL,
     trace: "retain-on-failure"

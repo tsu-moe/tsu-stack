@@ -1,4 +1,4 @@
-# tsu-stack
+# Project conventions
 
 Full-stack TypeScript monorepo with TanStack Start, Hono, oRPC, Drizzle, Better Auth, and Paraglide.js. Use the [README](.github/README.md) for the current variant's setup and deployment.
 
@@ -6,7 +6,7 @@ Use Vite+ with the pinned pnpm workspace (`vp` for scripts and packages, `vpx` f
 
 Verify changed behavior in proportion to risk. Reuse sufficient coverage and start with the smallest check that can catch a meaningful regression.
 
-Ask about agent guidance only when the requested work conflicts with an existing convention in `AGENTS.md` or `.agents/`. Explain the conflict and wait for confirmation unless the user already explicitly resolved it. Proceed with routine changes and new conventions without prompting. Edit agent guidance when the user explicitly requests or approves the change.
+When a proposed implementation, code style, or organization materially conflicts with documented guidance, name the rule and ask whether to follow it, make a one-time exception, or update it. Wait for any unresolved decision before taking the conflicting path. A direct request for a specific convention change counts as approval. Update the owning guide when the user approves a lasting change.
 
 - [Project organization](.agents/organization.md) for file ownership, layers, and imports.
 - Follow the [code comment policy](.agents/comments.md) when editing source.
@@ -14,4 +14,3 @@ Ask about agent guidance only when the requested work conflicts with an existing
 - [Testing](.agents/testing.md) for test selection and assertion quality.
 - [Route SEO and agent discovery](.agents/seo.md) for public pages, metadata, and API discovery.
 - [Implementation guides](.agents/end-to-end-features.md) for web, API, and platform work.
-- [Scaffolding CLI](.agents/cli.md).
