@@ -66,7 +66,7 @@
 
 ### Setup
 
-Create your project with the [project generator](https://github.com/tsu-moe/tsu-stack/tree/main/tools/create-tsu-stack).
+Create your project with the [project generator](https://github.com/tsu-moe/tsu-stack/blob/main/tools/create-tsu-stack/README.md).
 
 ```bash
 npm create tsu-stack@latest my-app
@@ -172,7 +172,7 @@ For each app, set the required values on the **Environment Variables** tab, then
 
 ### Cloudflare Workers
 
-Choose `cloudflare` or `cloudflare-d1` when you create the project. For example, run `vpx create-tsu-stack@latest my-app --variant cloudflare`. Both variants use the Cloudflare Vite plugin and run the Hono API in the Worker.
+Choose `cloudflare` or `cloudflare-d1` when you create the project. For example, run `npm create tsu-stack@latest my-app -- --variant cloudflare`. Both variants use the Cloudflare Vite plugin and run the Hono API in the Worker.
 
 - The `cloudflare` variant uses PostgreSQL. Set the runtime `DATABASE_URL` and apply PostgreSQL migrations before deployment. The Worker calls `createDb()` in the request path. See the [PostgreSQL Worker branch](https://github.com/tsu-moe/tsu-stack/tree/variant/merged-cloudflare).
 - The `cloudflare-d1` variant uses a D1 database with a `DB` binding. Create the database with `--setup cloudflare` when you generate the project, or configure the binding in `apps/web/wrangler.jsonc` before deployment. See the [D1 Worker branch](https://github.com/tsu-moe/tsu-stack/tree/variant/merged-cloudflare-d1).

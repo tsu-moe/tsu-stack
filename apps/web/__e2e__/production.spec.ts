@@ -4,6 +4,8 @@ import { expect, test } from "@playwright/test";
 
 import { apiDiscoveryPaths } from "@tsu-stack/api/discovery";
 
+import { scaffoldCommand } from "@/pages/home/config/setup-steps.config";
+
 import { projectIdentity, siteDiscoveryPaths } from "@/config/app.config";
 
 test.describe("public HTML without JavaScript", () => {
@@ -31,6 +33,25 @@ test.describe("public HTML without JavaScript", () => {
     expect(canonicalUrl.pathname.replace(/\/$/, "")).toBe(siteUrl.pathname.replace(/\/$/, ""));
     await expect(page.locator('meta[property="og:image"]').first()).toHaveAttribute("content", /^https?:\/\//);
     await expect(page.locator('meta[property="og:type"]').first()).toHaveAttribute("content", /\S/);
+  });
+
+  test("publishes the project docs, CLI reference, and first-run command in the homepage HTML", async ({ page }) => {
+    await page.goto("./");
+    const main = page.getByRole("main");
+    if (projectIdentity.documentationUrl) {
+      await expect(main.getByRole("link", { name: "Read the Documentation", exact: true }).first()).toHaveAttribute(
+        "href",
+        projectIdentity.documentationUrl
+      );
+    }
+    if (projectIdentity.cliReferenceUrl) {
+      await expect(main.getByRole("link", { name: "CLI reference", exact: true })).toHaveAttribute(
+        "href",
+        projectIdentity.cliReferenceUrl
+      );
+    }
+    await expect(main.locator('[data-slot="setup-terminal-line"] code').first()).toHaveText(scaffoldCommand);
+    await expect(main.locator("#faq")).toContainText(scaffoldCommand);
   });
 
   test("serves the privacy policy as HTML", async ({ page }) => {
@@ -160,6 +181,11 @@ test("negotiates homepage HTML and Markdown at the same URL", async ({ request }
   const body = await markdown.text();
   expect(body).toMatch(/^# \S/m);
   expect(body).toMatch(/^[^#\s].{1,}/m);
+  expect(body).toContain(`\n${scaffoldCommand}\n`);
+  if (projectIdentity.documentationUrl) {
+    expect(body).toContain(`[Read the Documentation](${projectIdentity.documentationUrl})`);
+  }
+  if (projectIdentity.cliReferenceUrl) expect(body).toContain(`[CLI reference](${projectIdentity.cliReferenceUrl})`);
 
   const html = await request.get("./", { headers: { Accept: "text/html" } });
   await expect(html).toBeOK();
@@ -234,6 +260,8 @@ test("advertises an agent index with usable public links", async ({ page, reques
   const privacyUrl = new URL("privacy-policy", baseURL).href;
   if (projectIdentity.publishedLegalPages) expect(locations).toContain(privacyUrl);
   else expect(locations).not.toContain(privacyUrl);
+  if (projectIdentity.documentationUrl) expect(body).toContain(`[Documentation](${projectIdentity.documentationUrl})`);
+  if (projectIdentity.cliReferenceUrl) expect(body).toContain(`[CLI reference](${projectIdentity.cliReferenceUrl})`);
   if (projectIdentity.repositoryUrl) expect(locations).toContain(new URL(projectIdentity.repositoryUrl).href);
   expect(new Set(locations).size).toBe(locations.length);
   for (const link of links.filter((candidate) => candidate.origin === new URL(indexUrl).origin)) {
