@@ -22,7 +22,7 @@ export function MobileNav({ showGuestActions }: { showGuestActions: boolean }) {
   const { application, foundations, guides, project, setup, releases, directLinks } = getHomeNavigation();
   const sections = [
     { id: "stack", title: m.navbar__stack(), items: [setup, ...application, ...foundations] },
-    { id: "resources", title: m.navbar__resources(), items: [releases, ...guides, ...project] }
+    { id: "resources", title: m.navbar__resources(), items: [...(releases ? [releases] : []), ...guides, ...project] }
   ];
   const close = () => setOpen(false);
 

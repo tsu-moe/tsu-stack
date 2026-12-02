@@ -18,11 +18,10 @@ import { generatePrivateSourceMaps } from "@tsu-stack/vite-plus/generate-private
 
 import { type FileRouteTypes } from "@/routeTree.gen";
 
-import { publicMarkdownPathList } from "./src/config/public-markdown.config";
-import { siteDiscoveryPaths } from "./src/config/site-discovery.config";
+import { publicMarkdownPaths, siteDiscoveryPaths } from "./src/config/app.config";
 
 const WEB_BASE_PATH = new URL(ENV_WEB_ISOMORPHIC.VITE_WEB_URL).pathname;
-const NEGOTIATED_PAGE_PATHS = getNegotiatedPagePaths(WEB_BASE_PATH, publicMarkdownPathList, locales);
+const NEGOTIATED_PAGE_PATHS = getNegotiatedPagePaths(WEB_BASE_PATH, Object.values(publicMarkdownPaths), locales);
 
 /**
  * List localized entry paths explicitly because crawling can miss them.
@@ -93,6 +92,7 @@ const config = defineConfig({
     port: 3000
   },
   define: {
+    __BUILD_ENABLE_OPEN_API_DOCS__: JSON.stringify(ENV_WEB_SERVER.ENABLE_OPEN_API_DOCS),
     __BUILD_SOURCE_COMMIT__: JSON.stringify(ENV_WEB_SERVER.SOURCE_COMMIT)
   },
   plugins: [
@@ -114,7 +114,11 @@ const config = defineConfig({
             binding: "ASSETS",
             run_worker_first: NEGOTIATED_PAGE_PATHS
           },
-          vars: { NODE_ENV: ENV_WEB_SERVER.NODE_ENV, SOURCE_COMMIT: ENV_WEB_SERVER.SOURCE_COMMIT }
+          vars: {
+            ENABLE_OPEN_API_DOCS: String(ENV_WEB_SERVER.ENABLE_OPEN_API_DOCS),
+            NODE_ENV: ENV_WEB_SERVER.NODE_ENV,
+            SOURCE_COMMIT: ENV_WEB_SERVER.SOURCE_COMMIT
+          }
         };
       }
     }),

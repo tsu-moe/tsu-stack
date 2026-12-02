@@ -1,9 +1,8 @@
-import { appConfig } from "@/config/app.config";
+import { projectIdentity } from "@/config/app.config";
 
-export const SITE_NAME = appConfig.site.shortName;
-export const COMPANY_NAME = appConfig.site.author;
-export const CONTACT_EMAIL = appConfig.site.emailSupport;
-export const LEGAL_JURISDICTION_COUNTRY = appConfig.site.jurisdictionCountry.de;
+export const SITE_NAME = projectIdentity.name;
+export const COMPANY_NAME = projectIdentity.publisher?.name ?? SITE_NAME;
+export const CONTACT_EMAIL = projectIdentity.supportEmail;
 
 # Nutzungsbedingungen
 
@@ -82,18 +81,12 @@ Im gesetzlich zulässigen Umfang haftet {COMPANY_NAME} weder
 
 ---
 
-## 8. Anwendbares Recht
-
-Für diese Bedingungen gilt das Recht der {LEGAL_JURISDICTION_COUNTRY}. Für Streitigkeiten aus diesen Bedingungen oder dem Dienst sind ausschließlich die Gerichte der {LEGAL_JURISDICTION_COUNTRY} zuständig.
-
----
-
 ## 9. Änderungen der Bedingungen
 
 Wir können diese Bedingungen von Zeit zu Zeit aktualisieren. Änderungen treten mit ihrer Veröffentlichung auf dieser Seite in Kraft. Wenn Sie den Dienst weiterhin nutzen, gilt dies als Zustimmung zu den aktualisierten Bedingungen.
 
----
+{CONTACT_EMAIL && <section>
 
-## 10. Kontakt
-
-Bei Fragen zu diesen Bedingungen schreiben Sie an <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+  <h2>Kontakt</h2>
+  <p>Bei Fragen zu diesen Bedingungen schreiben Sie an <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+</section>}

@@ -30,12 +30,7 @@ const template: ResolvedTemplate = {
 async function fixture(): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "create-tsu-stack-transform-"));
   onTestFinished(() => rm(root, { force: true, recursive: true }));
-  const discoveryConfig = await readFile(
-    new URL("../../../../apps/web/src/config/site-discovery.config.ts", import.meta.url),
-    "utf8"
-  );
   const files: Record<string, string> = {
-    ".fallowrc.jsonc": '{\n  "ignorePatterns": ["**/*.gen.*"]\n}\n',
     ".github/CONTRIBUTING.md":
       "# Contributing\n\n## Commit Conventions\n\nUse Conventional Commits.\n\n" +
       "## Scaffolding CLI\n\nSee [CLI](../.agents/cli.md).\n\n### Release\n\nRun the release from main.\n\n" +
@@ -45,7 +40,9 @@ async function fixture(): Promise<string> {
     ".github/workflows/release.yml": "template package release",
     "AGENTS.md": "# tsu-stack\nUse @tsu-stack/core.\n\n- [Scaffolding CLI](.agents/cli.md).\n",
     "apps/web/src/config/app.config.ts": 'export const app = { longName: "The tsu!stack", shortName: "tsu!stack" }',
-    "apps/web/src/config/site-discovery.config.ts": discoveryConfig,
+    "apps/web/src/config/site-discovery.config.ts":
+      'export const siteDiscovery: SiteDiscoveryConfig = {\n  contentSignals: { search: "yes" }\n};\n' +
+      'export const siteDiscoveryPaths = { robots: "/robots.txt" };\n',
     "apps/web/wrangler.jsonc":
       '{\n  // Worker identity\n  "name": "tsu-stack",\n  "d1_databases": [{ "binding": "DB", "database_name": "tsu-stack-db", "database_id": "00000000-0000-0000-0000-000000000000" }]\n}\n',
     "docker-compose.yaml": "name: tsu-stack\nvolumes:\n  tsu-stack-data:\n",
@@ -53,8 +50,6 @@ async function fixture(): Promise<string> {
       '{"name":"tsu-stack","private":true,"type":"module","scripts":{"release":"node tools/create-tsu-stack/scripts/release.mjs"},"dependencies":{"@react/example":"1.0.0","@tsu-stack/core":"workspace:*"}}',
     "packages/env/.env.example":
       'DATABASE_URL="postgres://postgres:postgres@localhost:5432/tsu-stack"\nVITE_SERVER_URL="http://localhost:5000/server"\n',
-    "packages/i18n/messages/de.json": '{"name":"tsu-stack"}',
-    "packages/i18n/messages/en.json": '{"name":"tsu-stack"}',
     "packages/api/src/routers/private/__tests__/index.test.ts": "export {};",
     "packages/api/src/server/routers/private/__tests__/index.test.ts": "export {};",
     "pnpm-workspace.yaml":
@@ -69,6 +64,33 @@ async function fixture(): Promise<string> {
 }
 
 describe("template identity transformation", () => {
+  it("writes only the generated app name into the project identity", async () => {
+    const root = await fixture();
+    const identityPath = join(root, "apps/web/src/config/app.config.ts");
+    const templateIdentity = await readFile(
+      new URL("../../../../apps/web/src/config/app.config.ts", import.meta.url),
+      "utf8"
+    );
+    await writeFile(identityPath, templateIdentity);
+    const readmePath = join(root, ".github/README.md");
+    await writeFile(readmePath, "# Template branding\n\n## Table of contents\n\nProject setup\n");
+    const displayName = 'Project "Name" $&';
+    await transformTemplate(root, { ...input, displayName }, template, "1.2.3");
+
+    const identity = await readFile(identityPath, "utf8");
+    const nameLiteral = identity.match(/export const projectIdentity: ProjectIdentity = \{\s*name: (.+?)\s*\};/)?.[1];
+    expect([JSON.stringify(displayName), `'${displayName}'`]).toContain(nameLiteral);
+    expect(identity).not.toContain("https://github.com/tsu-moe/");
+    expect(identity).not.toContain("publishedLegalPages: true");
+    expect(identity).not.toContain('"ai-train": "no"');
+    expect(identity).toContain('sitemap: "/sitemap.xml"');
+    const readme = await readFile(readmePath, "utf8");
+    expect(readme).toContain("<h1>Project &quot;Name&quot; $&amp;</h1>");
+    expect(readme).toContain("Generated from [tsu!stack]");
+    expect(readme).toContain("Project setup");
+    expect(readme).not.toContain("Template branding");
+  });
+
   it("rewrites the allowlisted project identity and records provenance", async () => {
     const root = await fixture();
     await transformTemplate(root, input, template, "1.2.3");
@@ -86,9 +108,6 @@ describe("template identity transformation", () => {
     expect(discoveryConfig).toContain("export const siteDiscoveryPaths");
     expect(await readFile(join(root, "pnpm-workspace.yaml"), "utf8")).toBe(
       'overrides:\r\n  "shell-quote@1.10.0": 1.12.0\r\n'
-    );
-    expect(await readFile(join(root, ".fallowrc.jsonc"), "utf8")).toBe(
-      '{\n  "ignorePatterns": ["packages/i18n/src/paraglide/**", "**/*.gen.*"]\n}\n'
     );
     const packageJson = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
     expect(packageJson).toMatchObject({
@@ -156,7 +175,7 @@ describe("template identity transformation", () => {
     );
   });
 
-  it("escapes a free-text display name for every file format it is written to", async () => {
+  it("escapes a free-text display name for app config and README markup", async () => {
     const displayName = 'My "Quoted" $& <App> \\ Co';
     const root = await fixture();
     await transformTemplate(root, { ...input, displayName }, template, "1.2.3");
@@ -165,10 +184,6 @@ describe("template identity transformation", () => {
     const appConfig = await readFile(join(root, "apps/web/src/config/app.config.ts"), "utf8");
     expect(appConfig).toContain(`longName: ${JSON.stringify(displayName)}`);
     expect(appConfig).toContain(`shortName: ${JSON.stringify(displayName)}`);
-    for (const locale of ["en", "de"]) {
-      const messages = await readFile(join(root, `packages/i18n/messages/${locale}.json`), "utf8");
-      expect(JSON.parse(messages)).toEqual({ name: displayName });
-    }
     expect(await readFile(join(root, ".github/README.md"), "utf8")).toContain(
       ">My &quot;Quoted&quot; $&amp; &lt;App&gt; \\ Co</a>"
     );

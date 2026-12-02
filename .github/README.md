@@ -162,13 +162,13 @@ Cloudflare supplies the client IP in `CF-Connecting-IP`. Verify the trust bounda
 
 For the Hono server, use the following environment variables:
 
-| Variable Name          | Required | Default Value | Description                                                                                      |
-| ---------------------- | -------- | ------------- | ------------------------------------------------------------------------------------------------ |
-| `VITE_SERVER_URL`      | ✅       | -             | Base URL for the server. May also include a subpath if needed, ex: `https://example.com/server`. |
-| `VITE_WEB_URL`         | ✅       | -             | Base URL for the web app. May also include a subpath if needed, ex: `https://example.com/web`.   |
-| `BETTER_AUTH_SECRET`   | ✅       | -             | Secret key for Better-Auth. Generate with `vp run auth:secret`.                                  |
-| `DATABASE_URL`         | ✅       | -             | PostgreSQL connection string.                                                                    |
-| `ENABLE_OPEN_API_DOCS` | ❌       | `false`       | Enable OpenAPI `/docs` endpoint.                                                                 |
+| Variable Name          | Required | Default Value | Description                                                                                                                  |
+| ---------------------- | -------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_SERVER_URL`      | ✅       | -             | Base URL for the server. May also include a subpath if needed, ex: `https://example.com/server`.                             |
+| `VITE_WEB_URL`         | ✅       | -             | Base URL for the web app. May also include a subpath if needed, ex: `https://example.com/web`.                               |
+| `BETTER_AUTH_SECRET`   | ✅       | -             | Secret key for Better-Auth. Generate with `vp run auth:secret`.                                                              |
+| `DATABASE_URL`         | ✅       | -             | PostgreSQL connection string.                                                                                                |
+| `ENABLE_OPEN_API_DOCS` | ❌       | `false`       | Publishes `/openapi.json` and `/docs` under the API base path. Set at build time. The build passes this value to the Worker. |
 
 ### Web
 

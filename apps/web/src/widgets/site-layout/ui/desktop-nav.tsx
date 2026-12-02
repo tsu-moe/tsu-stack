@@ -45,7 +45,9 @@ export function DesktopNav() {
           </NavigationMenuTrigger>
           <NavigationMenuContent>
             <div className="grid w-[35rem] grid-cols-3 gap-2">
-              <NavCallout href={releases.href} title={releases.label} description={releases.description} />
+              {releases && (
+                <NavCallout href={releases.href} title={releases.label} description={releases.description} />
+              )}
               <NavColumn title={m.navbar__guides()} items={guides} />
               <NavColumn title={m.home_page__nav_project()} items={project} />
             </div>
@@ -65,6 +67,7 @@ export function DesktopNav() {
 }
 
 function NavColumn({ title, items }: { title: string; items: LinkItemType[] }) {
+  if (items.length === 0) return null;
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       <p className="px-2 pt-1 pb-1.5 text-xs font-medium text-muted-foreground">{title}</p>

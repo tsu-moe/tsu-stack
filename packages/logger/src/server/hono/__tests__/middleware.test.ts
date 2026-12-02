@@ -135,7 +135,7 @@ describe("honoLogIngestionMiddleware", () => {
           componentStack:
             "at Dashboard (https://example.test/assets/index-abcdefgh.js?token=private-query:22:5)\n" + "    at Parent",
           level: "fatal",
-          route: "/{-$locale}/sign-in/",
+          route: "/sign-in/",
           version: "a".repeat(40),
           status: 200,
           user: { id: "forged" }
@@ -163,7 +163,7 @@ describe("honoLogIngestionMiddleware", () => {
           level: "fatal",
           mechanism: "react-boundary",
           service: "web__client",
-          route: "/{-$locale}/sign-in/",
+          route: "/sign-in/",
           version: "a".repeat(40),
           status: 200
         }
