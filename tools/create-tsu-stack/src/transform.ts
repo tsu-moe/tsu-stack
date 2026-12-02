@@ -262,7 +262,7 @@ export async function transformTemplate(
     if (hasProjectIdentity) {
       const start = content.indexOf("## Table of contents");
       if (start === -1) return content;
-      const header = `<h1>${escapeHtml(input.displayName)}</h1>\n\nGenerated from [tsu!stack](${SOURCE_REPOSITORY}).\n\n`;
+      const header = `<h1>${escapeHtml(input.displayName)}</h1>\n\nGenerated from [tsu!stack](https://github.com/${SOURCE_REPOSITORY}).\n\n`;
       return header + content.slice(start);
     }
     return content

@@ -29,7 +29,9 @@ Create segments as needed. Use `ui/` for components, `api/` for remote requests 
 - Keep media in the owner’s `assets/` directory and move it to the closest common owner as reuse grows. Use `public/img/<purpose>/` for broadly used images that need a public URL. Preserve established manifest, favicon, and Open Graph paths.
 - Use `content/*.md.ts`, `content/*.md`, or `content/*.mdx` for Markdown content. Use `.md.ts` when TypeScript supplies the Markdown content. For separate translations, put the locale before the suffix, as in `home.de.md.ts`.
 
-Keep app-wide settings in the app’s top-level `config/` segment and bootstrap entry points at the source root. The [folder-suffix profiles](../tools/vite-plus/folder-suffixes.lint.ts) enforce filenames, and the [web lint config](../tools/vite-plus/tanstack-start-fsd.lint.ts) warns when the import graph points to a closer owner. Check actual consumers and framework usage before moving a module.
+Keep app-wide settings in the app's top-level `config/` segment. Let the owning route define route metadata and keep page-specific inputs in the slice's `config/` or `content/`. Derive dependent values with the owner's `lib/` or workspace package. Bootstrap entry points at the source root compose slice entries and package APIs.
+
+The [folder-suffix profiles](../tools/vite-plus/folder-suffixes.lint.ts) enforce source filenames, including `.md.ts` for TypeScript under the web app's `content/`. The [web lint config](../tools/vite-plus/tanstack-start-fsd.lint.ts) enforces import boundaries and warns when the import graph points to a closer owner. Check actual consumers and framework usage before moving a module.
 
 ## Organize the server app
 
