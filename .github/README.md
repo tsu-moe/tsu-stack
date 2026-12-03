@@ -177,9 +177,9 @@ Choose `cloudflare` or `cloudflare-d1` when you create the project. For example,
 - The `cloudflare` variant uses PostgreSQL. Set the runtime `DATABASE_URL` and apply PostgreSQL migrations before deployment. The Worker calls `createDb()` in the request path. See the [PostgreSQL Worker branch](https://github.com/tsu-moe/tsu-stack/tree/variant/merged-cloudflare).
 - The `cloudflare-d1` variant uses a D1 database with a `DB` binding. Create the database with `--setup cloudflare` when you generate the project, or configure the binding in `apps/web/wrangler.jsonc` before deployment. See the [D1 Worker branch](https://github.com/tsu-moe/tsu-stack/tree/variant/merged-cloudflare-d1).
 
-Use the same public origin for the web app and API. If the web app is at `https://example.com/web`, set `VITE_WEB_URL` to that URL and `VITE_SERVER_URL` to `https://example.com/web/server`. Set both URLs at build time and runtime. Store credentials such as `BETTER_AUTH_SECRET` as Worker runtime secrets.
+Use the same public origin for the web app and API. If the web app is at `https://example.com/web`, set `VITE_WEB_URL` to that URL and `VITE_SERVER_URL` to `https://example.com/web/server`. Pass the same URLs to build and deploy. Provide `BETTER_AUTH_SECRET` to the deploy job through its secret store.
 
-Exclude `dist/<worker>/.dev.vars` if you publish build artifacts outside Wrangler. See [Cloudflare's Vite plugin secrets guide](https://developers.cloudflare.com/workers/vite-plugin/reference/secrets/).
+Varlock uploads schema-managed values as Worker variables and secrets. Before your first Varlock deploy, add any existing dashboard variables and secrets your app uses to the schema and supply their values to the deploy job. Varlock replaces the previous set. See [Varlock's Cloudflare guide](https://varlock.dev/integrations/cloudflare/).
 
 > [!WARNING]
 > For `cloudflare-d1`, `vp run deploy` applies remote D1 migrations before publishing the Worker. Verify the Cloudflare account, Worker, and `DB` binding before deploying manually or enabling automated deployments.
@@ -193,7 +193,7 @@ vp run deploy
 
 #### Git-based CI/CD
 
-Connect your repository to Workers Builds and select the branch with the Worker variant. Set the build and deploy commands, build variables, and Worker runtime secrets in Cloudflare. See the [Workers Builds configuration guide](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/).
+Connect your repository to Workers Builds and select the branch with the Worker variant. Set the build command to `pnpm exec vp run build` and the deploy command to `pnpm exec vp run deploy`. Provide the deployment values in the Workers Builds environment. See the [Workers Builds configuration guide](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/).
 
 ### Dokploy
 
@@ -212,7 +212,7 @@ Use the included Dockerfiles to deploy the web app and API on [Dokploy](https://
 4. Set `DATABASE_URL` and `BETTER_AUTH_SECRET` under the runtime **Environment Variables** for both applications.
 5. Assign domains that match the URLs. Route to container port `5000` for the API and `3000` for the web app. Save the settings and deploy both applications.
 
-The Docker build reads `packages/env/.env.example` for validation and prerendering. Rebuild when the public URLs change. For build steps that need credentials, use a [BuildKit secret mount](https://docs.docker.com/build/building/secrets/).
+Varlock supplies disposable credentials during Docker builds and validates production credentials at startup. Rebuild when the public URLs change. For build steps that need credentials, use a [BuildKit secret mount](https://docs.docker.com/build/building/secrets/).
 
 ### Deploying to other platforms
 
@@ -221,6 +221,12 @@ The TanStack Start web app uses [Nitro](https://nitro.build). To deploy to a pla
 Run the standalone API in `apps/server` on Node.js, such as in a container, on a virtual server, or on a Node.js serverless platform. For Cloudflare Workers, use a Worker variant.
 
 ## Environment variables
+
+Continue to set `VITE_WEB_URL`, `VITE_SERVER_URL`, and optional `VITE_IMGPROXY_URL` under their existing names. Use HTTP or HTTPS base URLs with an optional mount path. Keep credentials, query strings, and fragments out of these URLs. `VITE_IMGPROXY_SIGNATURE` is public. Supply only a precomputed signature, `_`, or `insecure`.
+
+The [Varlock schema](../.env.schema) defines the project settings. Copy the [local example](../.env.local.example) to `.env.local`, run `vp run auth:secret`, and put the generated value in `BETTER_AUTH_SECRET`. Exported variables override local values.
+
+If you already have `packages/env/.env`, copy its settings into `.env.local`. Preserve your database URL and Better Auth secret. For Workers, also move settings from `apps/web/.dev.vars` and move that file out of the app before starting Vite. Use `vp exec varlock load --agent` to check the result.
 
 ### Server
 

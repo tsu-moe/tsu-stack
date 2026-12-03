@@ -1,15 +1,16 @@
-import { ENV_SERVER } from "@tsu-stack/env/server";
+import { ENV } from "varlock/env";
+
 import { LOG_SERVICES, REQUEST_LOG_SAMPLING } from "@tsu-stack/logger/server";
 
 export const serverConfig = {
-  basePath: new URL(ENV_SERVER.VITE_SERVER_URL).pathname as `/${string}`,
+  basePath: new URL(ENV.VITE_SERVER_URL).pathname as `/${string}`,
   port: 5000,
   maxRequestBodyBytes: 1024 * 1024,
   logging: {
     env: {
-      environment: ENV_SERVER.NODE_ENV,
+      environment: ENV.NODE_ENV,
       service: LOG_SERVICES.SERVER,
-      version: ENV_SERVER.SOURCE_COMMIT
+      version: ENV.SOURCE_COMMIT?.length ? ENV.SOURCE_COMMIT : "unknown"
     },
     sampling: REQUEST_LOG_SAMPLING
   }

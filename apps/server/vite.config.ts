@@ -1,5 +1,7 @@
 import { defineConfig } from "vite-plus";
 
+const buildExecutable = process.env.BUILD_EXE === "true";
+
 export default defineConfig({
   pack: {
     clean: true,
@@ -14,11 +16,11 @@ export default defineConfig({
     },
     dts: false,
     entry: "./src/index.ts",
-    exe: process.env.BUILD_EXE === "true",
+    exe: buildExecutable,
     format: "esm",
     minify: true,
     outDir: "./.output",
-    sourcemap: true
+    sourcemap: !buildExecutable
   },
   test: {
     fsModuleCache: false,

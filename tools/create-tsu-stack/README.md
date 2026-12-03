@@ -29,7 +29,7 @@ vpx create-tsu-stack@latest my-app \
 
 Use a new path, an empty directory, or `.` if the current directory is empty. In an interactive session, the CLI asks for a different path if the directory is occupied. In scripts, pass an explicit path and `--yes`. An occupied directory causes the command to fail. Run Cloudflare setup in a terminal so you can select the account.
 
-The CLI prepares files in a staging directory before it puts them in place. If copying into the current directory fails, the CLI prints the staging path and leaves the files it already copied. If installation, local setup, or Git initialization fails after the files are in place, the CLI prints the failed step, project path, and instructions for continuing. Setup keeps any existing `packages/env/.env`, so a retry keeps the same auth secret.
+The CLI prepares files in a staging directory before it puts them in place. If copying into the current directory fails, the CLI prints the staging path and leaves the files it already copied. If installation, local setup, or Git initialization fails after the files are in place, the CLI prints the failed step, project path, and instructions for continuing. Setup preserves the local environment file and its auth secret on retry. Current templates use `.env.local`. Older refs use `packages/env/.env`.
 
 ## Variants
 

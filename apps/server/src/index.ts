@@ -1,7 +1,7 @@
 import { serve } from "@hono/node-server";
+import { ENV } from "varlock/env";
 
 import { migrateDatabase } from "@tsu-stack/db";
-import { ENV_SERVER } from "@tsu-stack/env/server";
 import { createLogger, initLogger } from "@tsu-stack/logger/server";
 
 import { serverConfig } from "#@/config/server.config";
@@ -21,4 +21,4 @@ async function startServer() {
   });
 }
 
-if (!ENV_SERVER.IS_BUILD) void startServer();
+if (!ENV.IS_BUILD) void startServer();

@@ -2,9 +2,9 @@ import { join } from "node:path/posix";
 
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import { ENV } from "varlock/env";
 
 import { apiDiscoveryPaths } from "@tsu-stack/api/discovery";
-import { ENV_SERVER } from "@tsu-stack/env/server";
 
 import { serverConfig } from "#@/config/server.config";
 import { authApp } from "#@/http/auth/index";
@@ -24,7 +24,7 @@ export function createHttpApp() {
   app.onError(handleRequestError);
   app.route("/auth", authApp);
 
-  if (ENV_SERVER.ENABLE_OPEN_API_DOCS) {
+  if (ENV.ENABLE_OPEN_API_DOCS) {
     app.get(apiDiscoveryPaths.specification, async (c) => c.json(await generateOpenApiSpec()));
     app.use("/health/live", async (c, next) => {
       const path = join(serverConfig.basePath, apiDiscoveryPaths.specification);

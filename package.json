@@ -5,10 +5,10 @@
   "scripts": {
     "check": "vp run i18n:ensure && vp run fallow && vp check",
     "fix": "vp run i18n:ensure && vp run fallow && vp check --fix",
-    "test:e2e:run": "pnpm dotenvx run -f ./packages/env/.env -- vp run -r test:e2e",
-    "test:unit:run": "pnpm dotenvx run -f ./packages/env/.env -- vp run -r test:unit",
+    "test:e2e:run": "cross-env NODE_ENV=test vp run -F {apps/*} --fail-if-no-match test:e2e",
+    "test:unit:run": "cross-env NODE_ENV=test vp run -F {apps/*} -F {packages/*} -F {tools/*} --fail-if-no-match test:unit",
     "dev": "vp run i18n:ensure && pnpm -r --parallel dev",
-    "build": "vp run -r build",
+    "build": "cross-env IS_BUILD=true vp run -F {apps/*} -F {packages/*} -F {tools/*} --fail-if-no-match build",
     "i18n:ensure": "node -e \"const { existsSync } = require('node:fs'); if (['messages/_index.js', 'messages.js', 'registry.js', 'runtime.js', 'server.js'].some((file) => !existsSync('packages/i18n/src/paraglide/' + file))) require('node:child_process').execSync('vp run --filter @tsu-stack/i18n build', { stdio: 'inherit' })\"",
     "postinstall": "vp run i18n:ensure",
     "prepare": "vp config",
@@ -24,26 +24,28 @@
     "db:generate": "vp run -w db generate",
     "db:migrate": "vp run -w db migrate",
     "db:studio": "vp run -w db studio",
-    "docker:up": "pnpm dotenvx run -f .env.docker docker -- compose up",
-    "docker:up:build": "pnpm dotenvx run -f .env.docker docker -- compose up --build",
-    "docker:down": "pnpm dotenvx run -f .env.docker docker -- compose down",
+    "docker:up": "docker compose --env-file .env.docker up",
+    "docker:up:build": "docker compose --env-file .env.docker up --build",
+    "docker:down": "docker compose --env-file .env.docker down",
     "ui": "vp run --filter @tsu-stack/ui ui",
     "ui:web": "vp run --filter @tsu-stack/web ui",
     "auth:secret": "vpx auth@1.7.29 secret",
-    "auth:generate": "vp run --filter @tsu-stack/db auth:generate"
+    "auth:generate": "vp run --filter @tsu-stack/db auth:generate",
+    "env:types": "varlock codegen && node -e \"const fs = require('node:fs'); const path = 'env.d.ts'; fs.writeFileSync(path, fs.readFileSync(path, 'utf8').replace(/[ \\t]+$/gm, ''))\" && vp fmt env.d.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "catalog:",
     "@commitlint/config-conventional": "catalog:",
-    "@dotenvx/dotenvx": "catalog:",
     "@tanstack/eslint-plugin-query": "catalog:",
     "@tanstack/eslint-plugin-router": "catalog:",
     "@tsu-stack/vite-plus": "workspace:*",
     "@typescript/native-preview": "catalog:",
+    "cross-env": "catalog:",
     "eslint-plugin-fsd-lint": "catalog:",
     "eslint-plugin-react-hooks": "catalog:",
     "oxlint-plugin-react-doctor": "catalog:",
     "typescript": "catalog:",
+    "varlock": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },
@@ -58,5 +60,9 @@
       "@tanstack/*",
       "drizzle-kit"
     ]
+  },
+  "varlock": {
+    "loadPath": "./",
+    "filter": "#app"
   }
 }

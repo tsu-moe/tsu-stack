@@ -1,21 +1,21 @@
 import process from "node:process";
 
 import { openapi } from "@orpc/openapi";
+import { ENV } from "varlock/env";
 import { z } from "zod";
 
 import { HealthChecksSchema, HealthLiveOutputSchema, HealthReadyOutputSchema } from "@tsu-stack/core/health";
-import { ENV_SERVER } from "@tsu-stack/env/server";
 
 import { publicProcedure } from "#@/server/procedures/factory";
 import { checkReadiness } from "#@/server/routers/health/lib/check-readiness";
 
 function buildBaseHealth() {
   return {
-    buildSha: ENV_SERVER.SOURCE_COMMIT,
-    environment: ENV_SERVER.NODE_ENV,
+    buildSha: ENV.SOURCE_COMMIT?.length ? ENV.SOURCE_COMMIT : "unknown",
+    environment: ENV.NODE_ENV,
     timestamp: new Date().toISOString(),
     uptimeMs: Math.floor(process.uptime() * 1000),
-    url: ENV_SERVER.VITE_SERVER_URL
+    url: ENV.VITE_SERVER_URL
   };
 }
 

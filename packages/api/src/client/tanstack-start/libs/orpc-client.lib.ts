@@ -4,9 +4,9 @@ import { createRouterClient } from "@orpc/server";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestHeaders, getResponseHeader } from "@tanstack/react-start/server";
+import { ENV } from "varlock/env";
 
 import { auth } from "@tsu-stack/auth";
-import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
 import { readTraceContext, REQUEST_ID_HEADER, resolveRequestId, TRACEPARENT_HEADER } from "@tsu-stack/logger";
 import { log } from "@tsu-stack/logger/client";
 import { getTanstackStartRequestLogger } from "@tsu-stack/logger/server/tanstack-start";
@@ -34,7 +34,7 @@ const getORPCClient = createIsomorphicFn()
     })
   )
   .client((): AppRouterClient => {
-    const serverUrl = new URL(ENV_WEB_ISOMORPHIC.VITE_SERVER_URL);
+    const serverUrl = new URL(ENV.VITE_SERVER_URL);
     type ClientRequest = { requestId: string; traceId?: string; status?: number };
     const requests = new WeakMap<WeakKey, ClientRequest>();
     const link = new RPCLink({

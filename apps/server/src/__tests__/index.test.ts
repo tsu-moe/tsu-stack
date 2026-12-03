@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import type * as DbModule from "@tsu-stack/db";
 
@@ -7,21 +7,28 @@ vi.mock("@tsu-stack/db", async (importOriginal) => {
   return { ...original, checkIsDbReady: vi.fn().mockResolvedValue(false) };
 });
 
+const env = vi.hoisted(() => {
+  return {
+    NODE_ENV: "development",
+    IS_BUILD: true,
+    DATABASE_URL: "postgresql://postgres:postgres@127.0.0.1:1/tsu-stack-test",
+    BETTER_AUTH_SECRET: "test-secret-at-least-32-characters-long",
+    VITE_SERVER_URL: "http://localhost:5000/server",
+    VITE_WEB_URL: "http://localhost:3000/web",
+    ENABLE_OPEN_API_DOCS: false,
+    SOURCE_COMMIT: "unknown"
+  };
+});
+
+vi.mock("varlock/env", () => {
+  return { ENV: env };
+});
+
 async function loadApp(enableOpenApiDocs = false) {
   vi.resetModules();
-  vi.stubEnv("NODE_ENV", "development");
-  vi.stubEnv("IS_BUILD", "true");
-  vi.stubEnv("DATABASE_URL", "postgresql://postgres:postgres@127.0.0.1:1/tsu-stack-test");
-  vi.stubEnv("BETTER_AUTH_SECRET", "test-secret-at-least-32-characters-long");
-  vi.stubEnv("VITE_SERVER_URL", "http://localhost:5000/server");
-  vi.stubEnv("VITE_WEB_URL", "http://localhost:3000/web");
-  vi.stubEnv("ENABLE_OPEN_API_DOCS", String(enableOpenApiDocs));
+  env.ENABLE_OPEN_API_DOCS = enableOpenApiDocs;
   return import("#@/index");
 }
-
-afterEach(() => {
-  vi.unstubAllEnvs();
-});
 
 it("keeps every OpenAPI documentation endpoint private when docs are disabled", async () => {
   const { app } = await loadApp();

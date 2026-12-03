@@ -1,7 +1,7 @@
 import { Hono } from "hono";
+import { ENV } from "varlock/env";
 
 import { auth, generateAuthOpenApiSchema } from "@tsu-stack/auth";
-import { ENV_SERVER } from "@tsu-stack/env/server";
 import { REQUEST_ID_HEADER } from "@tsu-stack/logger";
 
 import { CLIENT_IP_HEADER } from "#@/http/auth/constants/request-headers.constant";
@@ -9,15 +9,15 @@ import { type ServerAppEnv } from "#@/http/types/server-app.type";
 
 export const authApp = new Hono<ServerAppEnv>();
 authApp.on(["POST", "GET"], "/reference", (c) => {
-  if (!ENV_SERVER.ENABLE_OPEN_API_DOCS) {
+  if (!ENV.ENABLE_OPEN_API_DOCS) {
     return c.notFound();
   }
 
-  return c.redirect(`${ENV_SERVER.VITE_SERVER_URL}/docs#auth-api-reference`, 301);
+  return c.redirect(`${ENV.VITE_SERVER_URL}/docs#auth-api-reference`, 301);
 });
 
 authApp.get("/open-api/generate-schema", async (c) => {
-  if (!ENV_SERVER.ENABLE_OPEN_API_DOCS) {
+  if (!ENV.ENABLE_OPEN_API_DOCS) {
     return c.notFound();
   }
 

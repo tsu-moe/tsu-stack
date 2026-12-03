@@ -1,3 +1,4 @@
 {
+  "files": ["../../env.d.ts"],
   "extends": "@tsu-stack/tsconfig/tsconfig.base.json"
 }

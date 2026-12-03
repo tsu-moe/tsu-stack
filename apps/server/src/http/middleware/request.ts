@@ -6,14 +6,15 @@ import { csrf } from "hono/csrf";
 import { HTTPException } from "hono/http-exception";
 import { secureHeaders } from "hono/secure-headers";
 import { type ContentfulStatusCode } from "hono/utils/http-status";
+import { ENV } from "varlock/env";
 
-import { ENV_SERVER } from "@tsu-stack/env/server";
 import { readTraceContext, REQUEST_ID_HEADER, resolveRequestId, TRACEPARENT_HEADER } from "@tsu-stack/logger";
 import { createRequestLogger, isEvlogError, parseError } from "@tsu-stack/logger/server";
 import { honoLoggerMiddleware } from "@tsu-stack/logger/server/hono";
 
 import { clientIpMiddleware } from "#@/http/libs/client-ip.lib";
 import { type ServerAppEnv } from "#@/http/types/server-app.type";
+import { TrustedProxiesSchema } from "#@/http/types/trusted-proxies.type";
 
 export function registerRequestMiddleware(app: Hono<ServerAppEnv>) {
   const serverHostname = hostname();
@@ -22,7 +23,7 @@ export function registerRequestMiddleware(app: Hono<ServerAppEnv>) {
     "/*",
     secureHeaders({
       referrerPolicy: "strict-origin-when-cross-origin",
-      strictTransportSecurity: ENV_SERVER.VITE_SERVER_URL.startsWith("https:")
+      strictTransportSecurity: ENV.VITE_SERVER_URL.startsWith("https:")
     })
   );
 
@@ -40,14 +41,14 @@ export function registerRequestMiddleware(app: Hono<ServerAppEnv>) {
       allowMethods: ["GET", "POST", "OPTIONS"],
       credentials: true,
       exposeHeaders: [REQUEST_ID_HEADER],
-      origin: [new URL(ENV_SERVER.VITE_WEB_URL).origin]
+      origin: [new URL(ENV.VITE_WEB_URL).origin]
     })
   );
 
-  app.use("/*", clientIpMiddleware(ENV_SERVER.BETTER_AUTH_TRUSTED_PROXIES));
+  app.use("/*", clientIpMiddleware(TrustedProxiesSchema.parse(ENV.BETTER_AUTH_TRUSTED_PROXIES)));
 
   const formCsrf = csrf({
-    origin: [new URL(ENV_SERVER.VITE_WEB_URL).origin, new URL(ENV_SERVER.VITE_SERVER_URL).origin]
+    origin: [new URL(ENV.VITE_WEB_URL).origin, new URL(ENV.VITE_SERVER_URL).origin]
   });
 
   app.use("/*", (c, next) => {
