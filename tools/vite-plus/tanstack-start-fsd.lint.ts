@@ -20,7 +20,10 @@ const WEB_SHARED_FSD_OPTIONS = {
 export const tanstackStartFsdLint = {
   jsPlugins: [{ name: "fsd", specifier: "eslint-plugin-fsd-lint" }],
   rules: {
-    "architecture/closer-web-owner": ["warn", { src: fileURLToPath(new URL("../../apps/web/src/", import.meta.url)) }],
+    "module-boundaries/closer-web-owner": [
+      "warn",
+      { src: fileURLToPath(new URL("../../apps/web/src/", import.meta.url)) }
+    ],
     "fsd/forbidden-imports": ["error", { ...WEB_SHARED_FSD_OPTIONS, alias: { value: "@", withSlash: false } }],
     "fsd/no-relative-imports": [
       "error",

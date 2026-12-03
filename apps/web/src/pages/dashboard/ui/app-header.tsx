@@ -6,7 +6,7 @@ import { Separator } from "@tsu-stack/ui/components/separator";
 import { SidebarTrigger } from "@tsu-stack/ui/components/sidebar";
 import { cn } from "@tsu-stack/ui/lib/utils";
 
-import { AccountMenu } from "@/features/auth";
+import { UserDropdown } from "@/features/auth";
 
 import { getDashboardNavigation } from "@/pages/dashboard/config/dashboard-navigation.config";
 
@@ -35,7 +35,7 @@ export function AppHeader({ activeHash }: { activeHash: string }) {
         <AppSearch />
         <NotificationsPopover />
         <Separator className="h-4 data-[orientation=vertical]:self-center" orientation="vertical" />
-        {user && <AccountMenu user={user} />}
+        {user && <UserDropdown user={user} />}
       </div>
     </header>
   );
