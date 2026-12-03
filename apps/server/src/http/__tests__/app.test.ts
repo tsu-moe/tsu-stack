@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
+import * as authModule from "@tsu-stack/auth";
 import type * as DbModule from "@tsu-stack/db";
+import { initLogger } from "@tsu-stack/logger/server";
+
+import { serverConfig } from "#@/config/server.config";
+import { createHttpApp } from "#@/http/app";
 
 vi.mock("@tsu-stack/db", async (importOriginal) => {
   const original = await importOriginal<typeof DbModule>();
@@ -8,19 +13,21 @@ vi.mock("@tsu-stack/db", async (importOriginal) => {
 });
 
 vi.mock("varlock/env", () => {
-  return { ENV: process.env };
+  return {
+    ENV: {
+      DATABASE_URL: "postgresql://postgres:postgres@127.0.0.1:1/tsu-stack-test",
+      BETTER_AUTH_SECRET: "test-secret-at-least-32-characters-long",
+      VITE_SERVER_URL: "http://localhost:3000/server",
+      VITE_WEB_URL: "http://localhost:3000"
+    }
+  };
 });
 
-async function loadApp(enableOpenApiDocs = false) {
-  vi.resetModules();
-  vi.stubEnv("NODE_ENV", "development");
-  vi.stubEnv("IS_BUILD", "true");
-  vi.stubEnv("DATABASE_URL", "postgresql://postgres:postgres@127.0.0.1:1/tsu-stack-test");
-  vi.stubEnv("BETTER_AUTH_SECRET", "test-secret-at-least-32-characters-long");
-  vi.stubEnv("VITE_SERVER_URL", "http://localhost:3000/server");
-  vi.stubEnv("VITE_WEB_URL", "http://localhost:3000");
+initLogger(serverConfig.logging);
+
+function createTestApp(enableOpenApiDocs = false) {
   vi.stubEnv("ENABLE_OPEN_API_DOCS", String(enableOpenApiDocs));
-  return import("#@/index");
+  return createHttpApp().app;
 }
 
 afterEach(() => {
@@ -28,7 +35,7 @@ afterEach(() => {
 });
 
 it("keeps every OpenAPI documentation endpoint private when docs are disabled", async () => {
-  const { app } = await loadApp();
+  const app = createTestApp();
   const paths = [
     "/server/docs",
     "/server/openapi.json",
@@ -43,7 +50,7 @@ it("keeps every OpenAPI documentation endpoint private when docs are disabled", 
 });
 
 it("publishes one OpenAPI document at both specification URLs when enabled", async () => {
-  const { app } = await loadApp(true);
+  const app = createTestApp(true);
   const response = await app.request("/server/openapi.json");
   expect(response.status).toBe(200);
   expect(response.headers.get("Content-Type")).toMatch(/^application\/json(?:;|$)/i);
@@ -75,7 +82,7 @@ it("publishes one OpenAPI document at both specification URLs when enabled", asy
 });
 
 it("blocks cross-site navigation through the app's OpenAPI handler", async () => {
-  const { app } = await loadApp();
+  const app = createTestApp();
   const response = await app.request("/server/health/live", {
     headers: { "sec-fetch-mode": "navigate", "sec-fetch-site": "cross-site" }
   });
@@ -85,7 +92,7 @@ it("blocks cross-site navigation through the app's OpenAPI handler", async () =>
 
 describe("error responses", () => {
   it("masks unexpected error messages", async () => {
-    const { app } = await loadApp();
+    const app = createTestApp();
     app.get("/boom", () => {
       throw new Error('Failed query: select * from "user" where "email" = $1\nparams: victim@example.com');
     });
@@ -97,7 +104,7 @@ describe("error responses", () => {
   });
 
   it("returns 503 when the readiness database check fails", async () => {
-    const { app } = await loadApp();
+    const app = createTestApp();
 
     const response = await app.request("/server/health/ready");
 
@@ -112,7 +119,7 @@ describe("error responses", () => {
 
 describe("request correlation", () => {
   it("echoes a valid request ID and exposes it to the web origin", async () => {
-    const { app } = await loadApp();
+    const app = createTestApp();
 
     const response = await app.request("/server/health/live", {
       headers: {
@@ -126,8 +133,7 @@ describe("request correlation", () => {
   });
 
   it("passes the same validated request ID to Better Auth and the client", async () => {
-    const { app } = await loadApp();
-    const authModule = await import("@tsu-stack/auth");
+    const app = createTestApp();
     const auth = authModule.createAuth();
     const createAuth = vi.spyOn(authModule, "createAuth").mockReturnValue(auth);
     const handler = vi.spyOn(auth, "handler").mockResolvedValue(new Response(null, { status: 204 }));
@@ -150,7 +156,7 @@ describe("request correlation", () => {
 
 describe("operational rate limits", () => {
   it("applies the configured limit to browser log ingestion", async () => {
-    const { app } = await loadApp();
+    const app = createTestApp();
     const response = await app.request("/server/_logs/ingest", {
       body: "[]",
       headers: { "content-type": "application/json" },
@@ -162,7 +168,7 @@ describe("operational rate limits", () => {
   });
 
   it("applies the browser log body limit before the general request limit", async () => {
-    const { app } = await loadApp();
+    const app = createTestApp();
 
     const response = await app.request("/server/_logs/ingest", {
       body: new Uint8Array(1024 * 1024 + 1),
@@ -176,8 +182,7 @@ describe("operational rate limits", () => {
 });
 
 it("skips session resolution for liveness and passes the session to protected procedures", async () => {
-  const { app } = await loadApp();
-  const authModule = await import("@tsu-stack/auth");
+  const app = createTestApp();
   const auth = authModule.createAuth();
   const createAuth = vi.spyOn(authModule, "createAuth").mockReturnValue(auth);
   const now = new Date();
@@ -221,7 +226,7 @@ it("skips session resolution for liveness and passes the session to protected pr
 });
 
 it("allows the evlog browser transport to preflight log ingestion", async () => {
-  const { app } = await loadApp();
+  const app = createTestApp();
   const response = await app.request("/server/_logs/ingest", {
     method: "OPTIONS",
     headers: {
