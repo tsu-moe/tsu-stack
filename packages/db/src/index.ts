@@ -5,8 +5,8 @@ import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
+import { ENV } from "varlock/env";
 
-import { ENV_SERVER } from "@tsu-stack/env/server";
 import { createLogger } from "@tsu-stack/logger/server";
 
 import { MIGRATION_MAX_ATTEMPTS, MIGRATION_RETRY_DELAY_MS } from "#@/constants/migration.constant";
@@ -15,7 +15,7 @@ import { relations } from "#@/schema/relations/db.relation";
 
 export * from "drizzle-orm/sql";
 
-const client = postgres(ENV_SERVER.DATABASE_URL);
+const client = postgres(ENV.DATABASE_URL);
 
 export const db = drizzle({
   client,
@@ -39,7 +39,7 @@ let migrationFnCalled = false;
  * Throws if the migrator still fails after retrying.
  */
 export async function migrateDatabase(): Promise<void> {
-  if (migrationFnCalled || ENV_SERVER.IS_BUILD || ENV_SERVER.NODE_ENV !== "production") {
+  if (migrationFnCalled || process.env.IS_BUILD === "true" || process.env.NODE_ENV !== "production") {
     return;
   }
 

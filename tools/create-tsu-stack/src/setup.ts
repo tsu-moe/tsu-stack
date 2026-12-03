@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { pathExists } from "fs-extra";
 
 import { type CloudflareAccountPrompt, type ExistingD1Prompt } from "./cloudflare";
+import { usesVarlock } from "./environment";
 import { type CommandRunner, type ProjectInput, type SetupStep } from "./types";
 import { VARIANTS } from "./variants";
 
@@ -36,16 +37,21 @@ export async function assertSetupPrerequisites(input: ProjectInput, runner: Comm
 }
 
 export async function createLocalEnvironment(projectRoot: string, input: ProjectInput): Promise<void> {
-  const examplePath = join(projectRoot, "packages", "env", ".env.example");
-  const envPath = join(projectRoot, "packages", "env", ".env");
+  const varlock = await usesVarlock(projectRoot);
+  const examplePath = varlock
+    ? join(projectRoot, ".env.local.example")
+    : join(projectRoot, "packages", "env", ".env.example");
+  const envPath = varlock ? join(projectRoot, ".env.local") : join(projectRoot, "packages", "env", ".env");
   if (await pathExists(envPath)) return;
   const content = await readFile(examplePath, "utf8");
   const secret = randomBytes(32).toString("base64url");
   const serverUrl = input.variant === "separate" ? "http://localhost:5000/server" : "http://localhost:3000/web/server";
-  const next = content
-    .replace(/^VITE_SERVER_URL=.*$/mu, `VITE_SERVER_URL="${serverUrl}"`)
-    .replace(/^VITE_WEB_URL=.*$/mu, 'VITE_WEB_URL="http://localhost:3000/web"')
-    .replace(/^BETTER_AUTH_SECRET=.*$/mu, `BETTER_AUTH_SECRET="${secret}"`);
+  const localValues = varlock
+    ? content
+    : content
+        .replace(/^VITE_SERVER_URL=.*$/mu, `VITE_SERVER_URL="${serverUrl}"`)
+        .replace(/^VITE_WEB_URL=.*$/mu, 'VITE_WEB_URL="http://localhost:3000/web"');
+  const next = localValues.replace(/^BETTER_AUTH_SECRET=.*$/mu, `BETTER_AUTH_SECRET="${secret}"`);
   // The file holds the generated auth secret and database URL: keep it readable by the owner only.
   await writeFile(envPath, next, { encoding: "utf8", flag: "wx", mode: 0o600 }).catch((error: unknown) => {
     if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error;

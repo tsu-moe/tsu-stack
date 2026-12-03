@@ -110,6 +110,21 @@ describe("guided setup", () => {
     expect(await readFile(join(envDirectory, ".env"), "utf8")).toBe(env);
   });
 
+  it("uses the root local env for Varlock templates and preserves it on retry", async () => {
+    const root = await projectFixture();
+    await writeFile(join(root, ".env.schema"), "BETTER_AUTH_SECRET=\n");
+    const databaseUrl = "postgresql://postgres:fixture@localhost:5432/test-app";
+    await writeFile(join(root, ".env.local.example"), `DATABASE_URL="${databaseUrl}"\nBETTER_AUTH_SECRET=\n`);
+
+    await createLocalEnvironment(root, input);
+    const path = join(root, ".env.local");
+    const env = await readFile(path, "utf8");
+    expect(env).toContain(`DATABASE_URL="${databaseUrl}"`);
+    expect(env).toMatch(/BETTER_AUTH_SECRET="[A-Za-z0-9_-]{43}"/u);
+    await createLocalEnvironment(root, input);
+    expect(await readFile(path, "utf8")).toBe(env);
+  });
+
   it.skipIf(process.platform === "win32")("keeps the local env private to its owner", async () => {
     const root = await projectFixture();
 

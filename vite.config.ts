@@ -127,7 +127,6 @@ export default defineConfig({
             fileURLToPath(new URL("./packages/auth/", import.meta.url)),
             fileURLToPath(new URL("./packages/core/", import.meta.url)),
             fileURLToPath(new URL("./packages/db/", import.meta.url)),
-            fileURLToPath(new URL("./packages/env/", import.meta.url)),
             fileURLToPath(new URL("./packages/logger/", import.meta.url)),
             fileURLToPath(new URL("./packages/seo/", import.meta.url))
           ]

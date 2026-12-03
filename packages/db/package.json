@@ -10,19 +10,18 @@
     "./schema": "./src/schema/index.ts"
   },
   "scripts": {
-    "db": "pnpm dotenvx run -f ../env/.env -- drizzle-kit",
+    "db": "varlock run --filter=DATABASE_URL -- drizzle-kit",
     "db:dev:start": "docker compose -f docker-compose.dev.yaml up -d",
     "db:dev:stop": "docker compose -f docker-compose.dev.yaml stop",
-    "auth:generate": "pnpm dotenvx run -f ../env/.env -- vpx auth@1.7.29 generate --config ../auth/src/index.ts -y --output ./src/schema/auth.schema.ts"
+    "auth:generate": "varlock run -- vpx auth@1.7.29 generate --config ../auth/src/index.ts -y --output ./src/schema/auth.schema.ts"
   },
   "dependencies": {
     "@tsu-stack/logger": "workspace:*",
     "drizzle-orm": "catalog:",
-    "postgres": "catalog:"
+    "postgres": "catalog:",
+    "varlock": "catalog:"
   },
   "devDependencies": {
-    "@dotenvx/dotenvx": "catalog:",
-    "@tsu-stack/env": "workspace:*",
     "@tsu-stack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "drizzle-kit": "catalog:",
@@ -30,5 +29,9 @@
   },
   "peerDependencies": {
     "@tanstack/react-start": "catalog:"
+  },
+  "varlock": {
+    "loadPath": "../../",
+    "filter": "#app"
   }
 }

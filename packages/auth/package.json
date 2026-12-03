@@ -16,10 +16,10 @@
   "dependencies": {
     "@better-auth/drizzle-adapter": "catalog:",
     "@tsu-stack/logger": "workspace:*",
-    "better-auth": "catalog:"
+    "better-auth": "catalog:",
+    "varlock": "catalog:"
   },
   "devDependencies": {
-    "@tsu-stack/env": "workspace:*",
     "@tsu-stack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:"

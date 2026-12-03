@@ -145,7 +145,7 @@ For a Worker deployment, start with the [PostgreSQL Worker](https://github.com/t
 
 Set `VITE_SERVER_URL` and `VITE_WEB_URL` as **Build Time Arguments** and runtime variables. Also set the public imgproxy values if you use imgproxy. Put `DATABASE_URL` and `BETTER_AUTH_SECRET` in the runtime **Environment Variables**.
 
-The Docker build uses the checked-in `packages/env/.env.example` for validation and prerendering. Rebuild when the public URLs change. If you add a build step that requires sensitive input, use a [BuildKit secret mount](https://docs.docker.com/build/building/secrets/) for that step.
+Varlock supplies disposable credentials during Docker builds and validates production credentials at startup. Rebuild when the public URLs change. If you add a build step that requires sensitive input, use a [BuildKit secret mount](https://docs.docker.com/build/building/secrets/) for that step.
 
 ### Deploying to other platforms
 
@@ -157,6 +157,12 @@ TanStack Start uses [Nitro](https://nitro.build) as its server engine. Choose a 
 Set `BETTER_AUTH_TRUSTED_IP_HEADER` only when the ingress overwrites that header with one verified IP and clients cannot reach the app directly.
 
 ## Environment variables
+
+Continue to set `VITE_WEB_URL`, `VITE_SERVER_URL`, and optional `VITE_IMGPROXY_URL` under their existing names. Use HTTP or HTTPS base URLs with an optional mount path. Keep credentials, query strings, and fragments out of these URLs. `VITE_IMGPROXY_SIGNATURE` is public. Supply only a precomputed signature, `_`, or `insecure`.
+
+The [Varlock schema](../.env.schema) defines the project settings. Copy the [local example](../.env.local.example) to `.env.local`, run `vp run auth:secret`, and put the generated value in `BETTER_AUTH_SECRET`. Exported variables override local values.
+
+If you already have `packages/env/.env`, copy its settings into `.env.local`. Preserve your database URL and Better Auth secret. For Workers, also move settings from `apps/web/.dev.vars` and move that file out of the app before starting Vite. Use `vp exec varlock load --agent` to check the result.
 
 The merged TanStack Start and Hono application uses these environment variables:
 

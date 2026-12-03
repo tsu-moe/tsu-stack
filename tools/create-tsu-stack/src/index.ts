@@ -6,6 +6,7 @@ import * as p from "@clack/prompts";
 
 import { HELP_TEXT, parseCliFlags } from "./args";
 import { commandRunner } from "./commands";
+import { usesVarlock } from "./environment";
 import { generateProject } from "./generate";
 import { resolveTemplate } from "./github";
 import { buildNextSteps, changeDirectoryCommand } from "./next-steps";
@@ -128,7 +129,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  showNote(interactive, "Next steps", buildNextSteps(input));
+  showNote(interactive, "Next steps", buildNextSteps(input, process.platform, await usesVarlock(generatedRoot)));
   const success = input.install
     ? `${input.displayName} was created.`
     : `Created ${input.displayName}. Install dependencies to get started.`;

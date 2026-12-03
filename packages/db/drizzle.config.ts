@@ -1,6 +1,5 @@
 import { type Config } from "drizzle-kit";
-
-import { ENV_SERVER } from "@tsu-stack/env/server";
+import { ENV } from "varlock/env";
 
 export default {
   breakpoints: true,
@@ -8,7 +7,7 @@ export default {
     casing: "preserve"
   },
   dbCredentials: {
-    url: ENV_SERVER.DATABASE_URL
+    url: ENV.DATABASE_URL
   },
   dialect: "postgresql",
   out: "./migrations",

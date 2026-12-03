@@ -6,12 +6,12 @@ import mdx from "@mdx-js/rollup";
 import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import { varlockVitePlugin } from "@varlock/vite-integration";
 import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
+import { ENV } from "varlock/env";
 import { defineConfig } from "vite-plus";
 
-import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
-import { ENV_WEB_SERVER } from "@tsu-stack/env/web/server";
 import { locales } from "@tsu-stack/i18n/runtime";
 import { paraglideVitePlugin } from "@tsu-stack/i18n/vite/plugin";
 import { generatePrivateSourceMaps } from "@tsu-stack/vite-plus/generate-private-source-maps.plugin";
@@ -20,7 +20,7 @@ import { type FileRouteTypes } from "@/routeTree.gen";
 
 import { siteDiscoveryPaths } from "./src/config/app.config";
 
-const WEB_BASE_PATH = new URL(ENV_WEB_ISOMORPHIC.VITE_WEB_URL).pathname;
+const WEB_BASE_PATH = new URL(ENV.VITE_WEB_URL).pathname;
 
 /**
  * List localized entry paths explicitly because crawling can miss them.
@@ -59,7 +59,7 @@ export default defineConfig({
   run: {
     tasks: {
       build: {
-        command: "cross-env IS_BUILD=true pnpm dotenvx run -f ../../packages/env/.env -- vp build",
+        command: "cross-env NODE_ENV=production IS_BUILD=true varlock run -- vp build",
         dependsOn: ["@tsu-stack/i18n#build"],
         // Vite+ automatic file tracking currently fails to update this task's cache on Windows
         // when generated and symlinked workspace files change. The build remains fully verified;
@@ -74,7 +74,8 @@ export default defineConfig({
     host: "127.0.0.1"
   },
   base: WEB_BASE_PATH,
-  envDir: resolve(import.meta.dirname, "../../packages/env"),
+  envDir: false,
+  envPrefix: [],
   resolve: {
     alias: {
       "@": resolve(import.meta.dirname, "./src")
@@ -85,10 +86,13 @@ export default defineConfig({
     port: 3000
   },
   define: {
-    __BUILD_ENABLE_OPEN_API_DOCS__: JSON.stringify(ENV_WEB_SERVER.ENABLE_OPEN_API_DOCS),
-    __BUILD_SOURCE_COMMIT__: JSON.stringify(ENV_WEB_SERVER.SOURCE_COMMIT)
+    __BUILD_ENABLE_OPEN_API_DOCS__: JSON.stringify(process.env.ENABLE_OPEN_API_DOCS === "true"),
+    __BUILD_SOURCE_COMMIT__: JSON.stringify(
+      process.env.SOURCE_COMMIT === "" ? "unknown" : (process.env.SOURCE_COMMIT ?? "unknown")
+    )
   },
   plugins: [
+    varlockVitePlugin({ ssrInjectMode: "init-only" }),
     devtools({
       consolePiping: { enabled: false }
     }),
@@ -135,7 +139,7 @@ export default defineConfig({
             "X-Content-Type-Options": "nosniff",
             "Referrer-Policy": "strict-origin-when-cross-origin",
             "X-Frame-Options": "SAMEORIGIN",
-            ...(ENV_WEB_ISOMORPHIC.VITE_WEB_URL.startsWith("https:")
+            ...(ENV.VITE_WEB_URL.startsWith("https:")
               ? { "Strict-Transport-Security": "max-age=15552000; includeSubDomains" }
               : {})
           }

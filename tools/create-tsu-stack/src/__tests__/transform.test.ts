@@ -91,6 +91,22 @@ describe("template identity transformation", () => {
     expect(readme).not.toContain("Template branding");
   });
 
+  it("renames the database in Varlock templates and generates schema-aware CI", async () => {
+    const root = await fixture();
+    await writeFile(join(root, ".env.schema"), "BETTER_AUTH_SECRET=\n");
+    await writeFile(
+      join(root, ".env.local.example"),
+      'DATABASE_URL="postgres://postgres:fixture@localhost:5432/tsu-stack"\n'
+    );
+
+    await transformTemplate(root, input, template, "1.2.3");
+
+    expect(await readFile(join(root, ".env.local.example"), "utf8")).toContain("/moon-garden");
+    const ci = await readFile(join(root, ".github/workflows/ci.yml"), "utf8");
+    expect(ci).toContain("run env:types");
+    expect(ci).not.toContain("packages/env");
+  });
+
   it("rewrites the allowlisted project identity and records provenance", async () => {
     const root = await fixture();
     await transformTemplate(root, input, template, "1.2.3");

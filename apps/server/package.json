@@ -12,7 +12,6 @@
     "test:unit": "vp test"
   },
   "dependencies": {
-    "@dotenvx/dotenvx": "catalog:",
     "@orpc/json-schema": "catalog:",
     "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",
@@ -20,9 +19,9 @@
     "@tsu-stack/api": "workspace:*",
     "@tsu-stack/auth": "workspace:*",
     "@tsu-stack/db": "workspace:*",
-    "@tsu-stack/env": "workspace:*",
     "@tsu-stack/logger": "workspace:*",
     "hono": "catalog:",
+    "varlock": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
