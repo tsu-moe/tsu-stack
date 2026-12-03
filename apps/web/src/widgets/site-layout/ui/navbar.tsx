@@ -23,9 +23,9 @@ import { HomeNavigationLink } from "./home-navigation-link";
 import { LocaleSwitcher } from "./locale-switcher";
 import { MobileNav } from "./mobile-nav";
 
-const AccountMenu = lazy(async () => {
+const UserDropdown = lazy(async () => {
   const auth = await import("@/features/auth");
-  return { default: auth.AccountMenu };
+  return { default: auth.UserDropdown };
 });
 
 function subscribeDesktopNav(onChange: () => void) {
@@ -86,9 +86,13 @@ export function Navbar() {
             <LocaleSwitcher />
             <ThemeSwitcher size="icon-sm" radius="full" />
             {user ? (
-              <Suspense fallback={<span aria-hidden="true" className="size-8 shrink-0" />}>
-                <AccountMenu user={user} />
-              </Suspense>
+              isDesktop && (
+                <div className="hidden lg:flex">
+                  <Suspense fallback={<span aria-hidden="true" className="size-8 shrink-0" />}>
+                    <UserDropdown user={user} />
+                  </Suspense>
+                </div>
+              )
             ) : (
               <Button
                 className="hidden lg:inline-flex"
@@ -100,7 +104,7 @@ export function Navbar() {
                 {m.navbar__get_started()}
               </Button>
             )}
-            <MobileNav key={pathname} showGuestActions={!user} />
+            <MobileNav key={pathname} user={user} />
           </div>
         </div>
       </header>
