@@ -6,13 +6,11 @@ import {
   type TanStackStartSeoHead,
   type TanStackStartSeoMetaTag
 } from "#@/tanstack-start/types/seo.type";
-import {
-  buildOpenGraphImageMeta,
-  formatTanStackStartRobotsContent,
-  formatTanStackStartTitle,
-  generateTanStackStartAlternateLinks,
-  isDefined
-} from "#@/tanstack-start/utils/index";
+import { buildOpenGraphImageMeta } from "#@/tanstack-start/utils/build-open-graph-image-meta.util";
+import { formatTanStackStartRobotsContent } from "#@/tanstack-start/utils/format-tanstack-start-robots-content.util";
+import { formatTanStackStartTitle } from "#@/tanstack-start/utils/format-tanstack-start-title.util";
+import { generateTanStackStartAlternateLinks } from "#@/tanstack-start/utils/generate-tanstack-start-alternate-links.util";
+import { isDefined } from "#@/tanstack-start/utils/is-defined.util";
 
 /**
  * Builds a TanStack Start route `head()` result with title, description, social
