@@ -1,11 +1,19 @@
 import { readdir } from "node:fs/promises";
 
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 import { apiDiscoveryPaths } from "@tsu-stack/api/discovery";
 import { getMarkdownPath } from "@tsu-stack/seo/discovery";
 
 import { projectIdentity, publicMarkdownPaths, siteDiscoveryPaths } from "@/config/app.config";
+
+function readHtmlLink(page: Page, html: string, selector: string) {
+  return page.evaluate(
+    ({ html, selector }) =>
+      new DOMParser().parseFromString(html, "text/html").querySelector(selector)?.getAttribute("href"),
+    { html, selector }
+  );
+}
 
 test("publishes a sitemap discoverable through robots.txt", async ({ page, request, baseURL }) => {
   const robots = await request.get(`.${siteDiscoveryPaths.robots}`);
@@ -57,8 +65,9 @@ test("publishes a sitemap discoverable through robots.txt", async ({ page, reque
       expect(lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(new Date(lastModified!).toISOString().slice(0, 10)).toBe(lastModified);
     }
-    await page.goto(url.href);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", url.href);
+    const html = await request.get(url.href, { headers: { Accept: "text/html" } });
+    await expect(html).toBeOK();
+    expect(await readHtmlLink(page, await html.text(), 'link[rel="canonical"]'), url.href).toBe(url.href);
   }
 });
 
@@ -122,9 +131,10 @@ test("negotiates Markdown and HTML for missing pages", async ({ request, baseURL
 });
 
 test("advertises an agent index with usable public links", async ({ page, request, baseURL }) => {
-  await page.goto(process.env.PLAYWRIGHT_ENTRY_PATH ?? "./");
+  const entry = await request.get(process.env.PLAYWRIGHT_ENTRY_PATH ?? "./", { headers: { Accept: "text/html" } });
+  await expect(entry).toBeOK();
   const indexUrl = new URL(`.${siteDiscoveryPaths.agentIndex}`, baseURL).href;
-  await expect(page.locator('link[rel="describedby"][type="text/plain"]')).toHaveAttribute("href", indexUrl);
+  expect(await readHtmlLink(page, await entry.text(), 'link[rel="describedby"][type="text/plain"]')).toBe(indexUrl);
 
   const index = await request.get(indexUrl);
   await expect(index).toBeOK();
