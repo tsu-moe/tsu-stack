@@ -1,6 +1,6 @@
 # Implementation guides
 
-Read the guides for the boundaries your change touches.
+Open the guides for the boundaries your change touches. Follow their source links to the named symbol before searching the workspace.
 
 - Web behavior and data — [Routes and Query](data-flow.md), [API fetching](api-fetching-patterns.md), [UI](ui.md), [Zustand](zustand.md), [i18n](i18n.md), and [SEO](seo.md).
 - Contracts and security — [TypeScript](typescript.md), [Core](core.md), [oRPC and procedure tests](orpc.md), and [Auth](auth.md).

@@ -4,7 +4,7 @@ Prefer text columns with a string-union type via Drizzle’s `$type<Type>()`. Ke
 
 ## Schema changes and local migrations
 
-After a schema change, run `vp run db:generate` and review the SQL for the current dialect. Use reviewed migrations for existing databases.
+Check the dialect, schema entry, and migration directory in [Drizzle config](../packages/db/drizzle.config.ts). After a schema change, run `vp run db:generate` and review the SQL. Use reviewed migrations for existing databases.
 
 - **PostgreSQL.** Validate against a disposable database with `vp run db:migrate`. Use `vp run db:push` to apply schema changes directly to disposable databases. Resolve the effective `DATABASE_URL` under the command's environment. Varlock gives an exported value precedence over `.env.local`. Check CLI and connection overrides. Report only the host, port, and database name.
 - **D1.** Validate with `vp run db:migrate:local --persist-to <new-directory>`. Use the same persistence directory when inspecting the test database. Wrangler's default local state persists across runs and can contain existing data.
@@ -22,6 +22,6 @@ Keep connection strings, credentials, tokens, and environment dumps out of outpu
 
 ## Better Auth tables
 
-Change the server-side Better Auth config, run `vp run auth:generate`, and inspect the generated database schema. The database package script selects the auth entry point for the active variant. Keep the generated schema consistent with the dialect's migration history. D1 uses the SQLite provider with millisecond integer timestamps and SQLite booleans.
+Change the [Better Auth config](../packages/auth/src/server/auth.ts), run `vp run auth:generate`, and inspect the [generated auth schema](../packages/db/src/schema/auth.schema.ts). The [database scripts](../packages/db/package.json) select the auth entry point for the active variant. Keep the generated schema consistent with the dialect's migration history. D1 uses the SQLite provider with millisecond integer timestamps and SQLite booleans.
 
-Keep the main `defineRelations()` graph with the database relations and merge Better Auth’s generated `defineRelationsPart()` after it. Import tables through the database package's `/schema` export. Narrow generated JSON fields at the application read boundary. Put constraints Better Auth cannot express in a separate schema or the owning authenticated transaction. See [Auth](auth.md) for client inference and session behavior.
+Keep the main `defineRelations()` graph in the [database relations module](../packages/db/src/schema/relations/db.relation.ts). Merge Better Auth's generated `defineRelationsPart()` after it. Import tables through the database package's `/schema` export. Narrow generated JSON fields at the application read boundary. Put constraints Better Auth cannot express in a separate schema or the owning authenticated transaction. See [Auth](auth.md) for client inference and session behavior.

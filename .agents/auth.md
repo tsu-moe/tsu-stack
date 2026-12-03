@@ -6,7 +6,7 @@ Keep each auth form, validation schema, and mutation with the page that owns it.
 
 ## Sessions and guards
 
-- The Start `$getUser` function reads request headers and forwards refresh cookies. Reuse `getAuthUserQueryOptions()` in loaders and React. It is fresh for five minutes, uses ten-minute GC in browsers and infinite GC on the server, and refetches on focus.
+- The Start [`$getUser` server function](../packages/auth/src/tanstack-start/server/get-user.server.ts) reads request headers and forwards refresh cookies. Reuse `getAuthUserQueryOptions()` in loaders and React. It is fresh for five minutes, uses ten-minute GC in browsers and infinite GC on the server, and refetches on focus.
 - Keep a public session query with the widget that displays optional signed-in state. On mount, it reuses fresh cached results and fetches when the result is missing or stale. It revalidates on focus or reconnect. Router dehydration omits anonymous session results so prerendered pages look up the browser session after hydration.
 - Protected and guest layouts use the auth feature’s navigation query to read the static cache and start normal revalidation. Protected routes redirect to sign-in with a validated return URL and recheck on session expiry. Skip the expiry redirect if navigation has already reached a guest route so the original return URL is preserved. Guest routes validate the redirect against the route tree.
 - Use `authMiddleware` or `protectedProcedure` for normal protected work that tolerates the five-minute cookie cache. Use `freshAuthMiddleware` or `freshProtectedProcedure` for custom sensitive or destructive work that must observe revocation immediately, such as credentials, billing, roles, or account deletion. Fresh lookups bypass the cookie cache. Keep resource authorization, CSRF protection, and recent-auth requirements at the server boundary.
@@ -19,7 +19,7 @@ Keep each auth form, validation schema, and mutation with the page that owns it.
 
 ### Resolve the client IP
 
-Hono overwrites Better Auth's configured client IP header. Feature code uses Hono's resolved IP. In-memory limits apply per Node.js process or Worker isolate.
+[Hono request middleware](../apps/server/src/http/middleware/request.ts) overwrites Better Auth's configured client IP header. Feature code uses Hono's resolved IP. In-memory limits apply per Node.js process or Worker isolate.
 
 - For the separate Node.js API, resolve from the socket. Leave `BETTER_AUTH_TRUSTED_PROXIES` empty for direct connections. Behind proxies, trust only their exact addresses or narrow CIDRs. Resolve the forwarding chain from right to left, starting at the socket peer.
 - For merged Node.js, set `BETTER_AUTH_TRUSTED_IP_HEADER` only if a trusted edge overwrites it with one validated address and requests cannot bypass that edge. Leave it unset otherwise. Invalid values and forwarding chains use the shared `unknown` bucket.
