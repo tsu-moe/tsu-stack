@@ -156,8 +156,14 @@ export async function transformTemplate(
   await remove(join(root, ".agents", "cli.md"));
   await remove(join(root, ".github", "workflows", "release.yml"));
   await remove(join(root, ".github", "scripts", "scaffold"));
-  await remove(join(root, "apps", "web", "__e2e__", "mobile-nav.spec.ts"));
-  await remove(join(root, "apps", "web", "__e2e__", "production.starter-content.spec.ts"));
+  for (const spec of [
+    "auth-forms.spec.ts",
+    "mobile-account.spec.ts",
+    "mobile-nav.spec.ts",
+    "production.starter-content.spec.ts"
+  ]) {
+    await remove(join(root, "apps", "web", "__e2e__", spec));
+  }
   await remove(join(root, "packages", "api", "src", "routers", "private", "__tests__", "index.test.ts"));
   await remove(join(root, "packages", "api", "src", "server", "routers", "private", "__tests__", "index.test.ts"));
   await remove(join(root, "pnpm-lock.yaml"));
