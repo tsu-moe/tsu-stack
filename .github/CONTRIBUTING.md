@@ -27,7 +27,7 @@ Maintainers release the package from a clean, current `main` with `vp run releas
 
 ## Browser tests
 
-The entry smoke checks that the configured entry page serves HTML. If your app starts on a different route, set `PLAYWRIGHT_ENTRY_PATH` to a path relative to the web base URL, such as `welcome`. Use role-based locators for tests you add for your app's workflows.
+Follow the [browser test guidance](../.agents/testing.md#placement-and-fixtures) for role-based locators and the entry smoke path.
 
 ## Pull Request Process
 
