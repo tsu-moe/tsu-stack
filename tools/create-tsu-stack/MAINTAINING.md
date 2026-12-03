@@ -11,7 +11,7 @@
 - Keep package manifests and transformation inputs available in each variant. Generated projects retain runnable workspace unit and browser lanes, Playwright config and portable smoke tests, and package test config. Strip generator sources and maintainer references, the generator release workflow, maintainer smoke matrix, root release script, and inherited lockfile. Install, check, unit test, and build in generated CI. Upstream CI covers generation on three OSes and production smoke for each supported target.
 - When adding a variant, validate its branch first, then add registry/schema entries, narrow hooks, transform and command-order tests, a CI smoke, and setup/recovery docs.
 
-For the upstream production smoke, run the Playwright suite against a generated app with the scaffold workflow's fixture settings. The workflow copies the [starter-content spec](../../apps/web/__e2e__/production.starter-content.spec.ts) into the temporary app after generation.
+For the upstream production smoke, run the generated app's Playwright suite with the scaffold workflow's fixture settings. Assert HTTP, discovery, and runtime contracts that survive changes to the starter UI.
 
 For full CLI validation, run `vp check --fix`, `vp run test:unit`, and `vp run pack:check` from the CLI package. Use `vp test <file>` for a focused Vitest run. The pack check verifies the bundled executable, manifest/publication contents, and packed `--help`.
 
