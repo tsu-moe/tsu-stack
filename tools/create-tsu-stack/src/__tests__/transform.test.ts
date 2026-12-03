@@ -177,11 +177,15 @@ describe("template identity transformation", () => {
     const agentsPath = join(root, "AGENTS.md");
     const conventions = "# Project conventions\n\n- [Testing](.agents/testing.md).\n";
     await writeFile(agentsPath, conventions, "utf8");
-    for (const maintainerPath of [
+    const maintainerPaths = [
       ".agents/cli.md",
+      "apps/web/__e2e__/auth-forms.spec.ts",
+      "apps/web/__e2e__/mobile-account.spec.ts",
+      "apps/web/__e2e__/mobile-nav.spec.ts",
       "apps/web/__e2e__/production.starter-content.spec.ts",
       "tools/create-tsu-stack/MAINTAINING.md"
-    ]) {
+    ];
+    for (const maintainerPath of maintainerPaths) {
       const file = join(root, maintainerPath);
       await mkdir(dirname(file), { recursive: true });
       await writeFile(file, "Maintainer only", "utf8");
@@ -190,8 +194,9 @@ describe("template identity transformation", () => {
     await transformTemplate(root, input, template, "1.2.3");
 
     expect(await readFile(agentsPath, "utf8")).toBe(conventions);
-    expect(await pathExists(join(root, ".agents/cli.md"))).toBe(false);
-    expect(await pathExists(join(root, "apps/web/__e2e__/production.starter-content.spec.ts"))).toBe(false);
+    for (const maintainerPath of maintainerPaths) {
+      expect(await pathExists(join(root, maintainerPath))).toBe(false);
+    }
     expect(await pathExists(join(root, "tools/create-tsu-stack"))).toBe(false);
   });
 
