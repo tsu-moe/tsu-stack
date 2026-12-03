@@ -9,7 +9,6 @@
   "ignorePatterns": ["**/*.generated.ts", "packages/i18n/src/paraglide/**", "**/*.d.ts", "**/*.gen.*"],
   "ignoreDependencies": [
     "@types/node",
-    "@dotenvx/dotenvx",
     // The web build task in apps/web/vite.config.ts invokes this CLI.
     "cross-env",
     // Required for React Compiler, https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#react-compiler

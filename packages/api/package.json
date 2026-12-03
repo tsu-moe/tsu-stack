@@ -10,7 +10,7 @@
     "./server": "./src/server/index.ts"
   },
   "scripts": {
-    "test:unit": "vp test"
+    "test:unit": "cross-env NODE_ENV=test IS_BUILD=true varlock run -- vp test"
   },
   "dependencies": {
     "@orpc/client": "catalog:",
@@ -21,15 +21,20 @@
     "@tsu-stack/auth": "workspace:*",
     "@tsu-stack/core": "workspace:*",
     "@tsu-stack/db": "workspace:*",
-    "@tsu-stack/env": "workspace:*",
     "@tsu-stack/logger": "workspace:*",
+    "varlock": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@tsu-stack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
+    "cross-env": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"
+  },
+  "varlock": {
+    "loadPath": "../../",
+    "filter": "#app"
   }
 }

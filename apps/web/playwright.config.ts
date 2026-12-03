@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 const E2E_ORIGIN = "http://127.0.0.1:3100";
 const E2E_BASE_URL = `${E2E_ORIGIN}/web/`;
 const productionVariant = process.env.PLAYWRIGHT_PRODUCTION_VARIANT;
+if (productionVariant) await import("varlock/auto-load");
 
 function fixtureUrl(name: string) {
   const value = process.env[name];
@@ -28,7 +29,7 @@ function productionServers(variant: string, entryURL: string) {
       ? [
           {
             ...options,
-            command: "node ../server/.output/index.mjs",
+            command: "vp exec varlock run -- node ../server/.output/index.mjs",
             env: { HOST: api.hostname, NODE_ENV: "production", PORT: api.port },
             name: "Production API",
             url: `${api.href.replace(/\/$/, "")}/health/live`
@@ -38,8 +39,8 @@ function productionServers(variant: string, entryURL: string) {
     {
       ...options,
       command: cloudflare
-        ? `vp preview --host 127.0.0.1 --port ${web.port} --strictPort`
-        : "node .output/server/index.mjs",
+        ? `vp run preview --port ${web.port}`
+        : "vp exec varlock run -- node .output/server/index.mjs",
       env: { HOST: web.hostname, NODE_ENV: "production", PORT: web.port },
       name: "Production web",
       url: entryURL
@@ -71,7 +72,7 @@ export default defineConfig({
   webServer: productionVariant
     ? productionServers(productionVariant, entryURL.href)
     : {
-        command: "vp run --no-cache build && vp preview --host 127.0.0.1 --port 3100",
+        command: "vp run --no-cache build && vp run preview --port 3100",
         env: {
           BETTER_AUTH_SECRET: "test-secret-at-least-32-characters-long",
           SOURCE_COMMIT: "e2e",

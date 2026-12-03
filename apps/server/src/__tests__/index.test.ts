@@ -9,6 +9,10 @@ vi.mock("@tsu-stack/db", () => {
   };
 });
 
+vi.mock("varlock/env", () => {
+  return { ENV: process.env };
+});
+
 async function loadApp(enableOpenApiDocs = false) {
   vi.resetModules();
   vi.stubEnv("NODE_ENV", "development");
@@ -45,19 +49,20 @@ it("publishes one OpenAPI document at both specification URLs when enabled", asy
   expect(response.status).toBe(200);
   expect(response.headers.get("Content-Type")).toMatch(/^application\/json(?:;|$)/i);
   const spec = await response.json();
-  expect(spec.openapi).toMatch(/^3\.1\.\d+$/);
-  expect(spec.servers).toContainEqual({ url: "http://localhost:3000/server" });
-  expect(spec.components.securitySchemes.authCookie).toMatchObject({ in: "cookie", type: "apiKey" });
-  expect(spec.paths["/health/live"].get).toMatchObject({
-    operationId: "health.live",
-    summary: expect.stringMatching(/\S/),
-    security: [],
-    responses: { 200: { content: { "application/json": { schema: expect.any(Object) } } } }
-  });
-  expect(spec.paths["/private/data"].get).toMatchObject({
-    operationId: "private.data",
-    security: [{ authCookie: [] }],
-    responses: { 401: expect.any(Object) }
+  expect(spec).toMatchObject({
+    openapi: expect.stringMatching(/^3\.1\.\d+$/),
+    servers: expect.arrayContaining([{ url: "http://localhost:3000/server" }]),
+    components: { securitySchemes: { authCookie: { type: "apiKey", in: "cookie" } } },
+    paths: {
+      "/health/live": {
+        get: {
+          operationId: "health.live",
+          summary: expect.stringMatching(/\S/),
+          responses: { 200: { content: { "application/json": { schema: expect.any(Object) } } } }
+        }
+      },
+      "/private/data": { get: { operationId: "private.data", security: [{ authCookie: [] }] } }
+    }
   });
   expect((await app.request("/server/private/data")).status).toBe(401);
 

@@ -1,6 +1,7 @@
+import { ENV } from "varlock/env";
+
 import { apiDiscoveryPaths } from "@tsu-stack/api/discovery";
 import { resolvePublicAssetUrl } from "@tsu-stack/core/assets";
-import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
 import { baseLocale, locales } from "@tsu-stack/i18n/runtime";
 import { type NavigateTo } from "@tsu-stack/i18n/tanstack-start/types";
 import { type ContentSignals } from "@tsu-stack/seo/discovery";
@@ -44,7 +45,7 @@ export const siteDiscoveryPaths = {
   sitemap: "/sitemap.xml"
 } as const satisfies Readonly<Record<string, FileRouteTypes["fullPaths"]>>;
 
-const siteUrl = new URL(ENV_WEB_ISOMORPHIC.VITE_WEB_URL);
+const siteUrl = new URL(ENV.VITE_WEB_URL);
 
 declare const __BUILD_SOURCE_COMMIT__: string;
 declare const __BUILD_ENABLE_OPEN_API_DOCS__: boolean;
@@ -52,8 +53,8 @@ declare const __BUILD_ENABLE_OPEN_API_DOCS__: boolean;
 export const apiLinks =
   typeof __BUILD_ENABLE_OPEN_API_DOCS__ !== "undefined" && __BUILD_ENABLE_OPEN_API_DOCS__
     ? {
-        docs: resolvePublicAssetUrl(ENV_WEB_ISOMORPHIC.VITE_SERVER_URL, apiDiscoveryPaths.reference),
-        spec: resolvePublicAssetUrl(ENV_WEB_ISOMORPHIC.VITE_SERVER_URL, apiDiscoveryPaths.specification)
+        docs: resolvePublicAssetUrl(ENV.VITE_SERVER_URL, apiDiscoveryPaths.reference),
+        spec: resolvePublicAssetUrl(ENV.VITE_SERVER_URL, apiDiscoveryPaths.specification)
       }
     : undefined;
 
@@ -67,7 +68,7 @@ export const appConfig = Object.freeze({
     basePath: siteUrl.pathname,
     baseUrl: siteUrl.origin,
     shortName: projectIdentity.name,
-    url: ENV_WEB_ISOMORPHIC.VITE_WEB_URL,
+    url: ENV.VITE_WEB_URL,
     version: typeof __BUILD_SOURCE_COMMIT__ === "undefined" ? "unknown" : __BUILD_SOURCE_COMMIT__
   }
 });

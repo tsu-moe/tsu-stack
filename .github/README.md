@@ -121,7 +121,7 @@ This template is not configured for Coolify or Docker. Use the Node merged templ
 
 The Cloudflare Vite plugin, Worker entrypoint, and `DB` binding are included. Provision D1 during scaffolding with `--setup cloudflare` or configure the binding in `apps/web/wrangler.jsonc`. The deploy task applies remote D1 migrations before publishing the Worker.
 
-Use the same public origin for both URLs. For a web app mounted at `https://example.com/web`, set `VITE_WEB_URL` to that URL and `VITE_SERVER_URL` to `https://example.com/web/server`. Configure the public URLs for the build and runtime. Set credentials such as `BETTER_AUTH_SECRET` as Worker runtime secrets.
+Use the same public origin for both URLs. For a web app mounted at `https://example.com/web`, set `VITE_WEB_URL` to that URL and `VITE_SERVER_URL` to `https://example.com/web/server`. Configure the public URLs for the build and runtime. Provide `BETTER_AUTH_SECRET` through the deploy job’s secret store.
 
 For a manual deployment, run `vp exec wrangler login` from `apps/web`. Then build and deploy from the project root:
 
@@ -130,9 +130,11 @@ vp run build
 vp run deploy
 ```
 
+Varlock uploads schema-managed values as Worker variables and secrets. Before your first Varlock deploy, add any existing dashboard variables and secrets your app uses to the schema and supply their values to the deploy job. Varlock replaces the previous set. See [Varlock's Cloudflare guide](https://varlock.dev/integrations/cloudflare/).
+
 #### Git-based CI/CD
 
-Connect the project to [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) and select the branch containing the Worker variant. Set the build and deploy commands and configure the build variables and Worker runtime secrets in Cloudflare. Verify the account, Worker, and database before enabling deploys that apply migrations.
+Connect the project to [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) and select the branch containing the Worker variant. Set the build command to `pnpm exec vp run build` and the deploy command to `pnpm exec vp run deploy`. Provide the deployment values in the Workers Builds environment. Verify the account, Worker, and database before enabling deploys that apply migrations.
 
 ### Dokploy
 
@@ -145,20 +147,30 @@ This template is coupled to the Cloudflare Vite plugin, Workers runtime, and D1.
 > [!CAUTION]
 > Changing only the Vite adapter is not sufficient. Runtime bindings and database behavior are part of the deployment contract.
 
-Cloudflare supplies the client IP in `CF-Connecting-IP`. Verify the trust boundary for another ingress or Worker-to-Worker requests. Keep `dist/<worker>/.dev.vars` out of any bundle you share outside Wrangler.
+Cloudflare supplies the client IP in `CF-Connecting-IP`. Verify the trust boundary for another ingress or Worker-to-Worker requests.
+
+### Local production preview
+
+Build with `vp run build`, then run `vp run preview` from `apps/web` to start the built Worker on port 4173. Pass `--port` to choose a different port. Use the same loopback URLs for the build and preview. Varlock loads preview values into local Worker bindings in memory. Use a disposable database.
 
 ## Environment variables
+
+Continue to set `VITE_WEB_URL`, `VITE_SERVER_URL`, and optional `VITE_IMGPROXY_URL` under their existing names. Use HTTP or HTTPS base URLs with an optional mount path. Keep credentials, query strings, and fragments out of these URLs. `VITE_IMGPROXY_SIGNATURE` is public. Supply only a precomputed signature, `_`, or `insecure`.
+
+The [Varlock schema](../.env.schema) defines the project settings. Copy the [local example](../.env.local.example) to `.env.local`, run `vp run auth:secret`, and put the generated value in `BETTER_AUTH_SECRET`. Exported variables override local values.
+
+If you already have `packages/env/.env`, copy its settings into `.env.local`. Preserve your Better Auth secret. For Workers, also move settings from `apps/web/.dev.vars` and move that file out of the app before starting Vite. Start with a clean `apps/web/dist` directory to discard stale generated bindings. Use `vp exec varlock load --agent` to check the result.
 
 ### Server
 
 For the Hono server, use the following environment variables:
 
-| Variable Name          | Required | Default Value | Description                                                                                                                  |
-| ---------------------- | -------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `VITE_SERVER_URL`      | ✅       | -             | Base URL for the server. May also include a subpath if needed, ex: `https://example.com/server`.                             |
-| `VITE_WEB_URL`         | ✅       | -             | Base URL for the web app. May also include a subpath if needed, ex: `https://example.com/web`.                               |
-| `BETTER_AUTH_SECRET`   | ✅       | -             | Secret key for Better-Auth. Generate with `vp run auth:secret`.                                                              |
-| `ENABLE_OPEN_API_DOCS` | ❌       | `false`       | Publishes `/openapi.json` and `/docs` under the API base path. Set at build time. The build passes this value to the Worker. |
+| Variable Name          | Required | Default Value | Description                                                                                             |
+| ---------------------- | -------- | ------------- | ------------------------------------------------------------------------------------------------------- |
+| `VITE_SERVER_URL`      | ✅       | -             | Base URL for the server. May also include a subpath if needed, ex: `https://example.com/server`.        |
+| `VITE_WEB_URL`         | ✅       | -             | Base URL for the web app. May also include a subpath if needed, ex: `https://example.com/web`.          |
+| `BETTER_AUTH_SECRET`   | ✅       | -             | Secret key for Better-Auth. Generate with `vp run auth:secret`.                                         |
+| `ENABLE_OPEN_API_DOCS` | ❌       | `false`       | Publishes `/openapi.json` and `/docs` under the API base path. Pass the same value to build and deploy. |
 
 ### Web
 
@@ -176,7 +188,7 @@ For the web app, use the following environment variables:
 
 `apps/web/src/routes/server/$.ts` forwards the API subpath to the Hono app exported by `apps/server`. Cloudflare owns the network listener, so `apps/server` is an internal package rather than a separately deployed service.
 
-Keep `VITE_SERVER_URL` on the same public origin as `VITE_WEB_URL` and include the API subpath, for example `https://example.com/server`. Configure required values as both Cloudflare build variables and Worker runtime secrets where applicable. Provision the D1 database and replace the placeholder binding ID before deployment.
+Keep `VITE_SERVER_URL` on the same public origin as `VITE_WEB_URL` and include the API subpath, for example `https://example.com/server`. Supply required values to the deploy job and match its public URLs to the build. Provision the D1 database and replace the placeholder binding ID before deployment.
 
 ### Resource usage
 

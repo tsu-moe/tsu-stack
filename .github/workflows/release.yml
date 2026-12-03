@@ -33,9 +33,6 @@ jobs:
           node-version-file: .node-version
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile
-      - name: Prepare environment
-        shell: bash
-        run: cp packages/env/.env.example packages/env/.env
       - name: Verify release commit and tag
         id: release
         shell: bash

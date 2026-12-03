@@ -5,12 +5,12 @@
   "scripts": {
     "check": "vp check",
     "check:fix": "vp check --fix",
-    "cf:types": "vp exec wrangler types worker-configuration.d.ts",
-    "dev": "pnpm dotenvx run -f ../../packages/env/.env -- vp dev",
+    "cf:types": "varlock-wrangler types worker-configuration.d.ts && node -e \"const fs = require('node:fs'); const path = 'worker-configuration.d.ts'; fs.writeFileSync(path, fs.readFileSync(path, 'utf8').replace(/--env-file=[^\\x60]+/, '--env-file=<varlock>').replace(/[ \\t]+$/gm, ''))\"",
+    "dev": "vp dev",
     "db:migrate:local": "vp exec wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "vp exec wrangler d1 migrations apply DB --remote",
-    "deploy": "vp run db:migrate:remote && pnpm dotenvx run -f ../../packages/env/.env -- vp exec wrangler deploy",
-    "preview": "pnpm dotenvx run -f ../../packages/env/.env -- vp preview",
+    "deploy": "cross-env NODE_ENV=production IS_BUILD=false varlock run -- vp run db:migrate:remote && cross-env NODE_ENV=production IS_BUILD=false varlock-wrangler deploy",
+    "preview": "cross-env NODE_ENV=production IS_BUILD=false node scripts/preview-worker.mjs",
     "test:e2e": "vp exec playwright test",
     "ui": "vpx shadcn@latest"
   },
@@ -29,7 +29,6 @@
     "@tsu-stack/auth": "workspace:*",
     "@tsu-stack/core": "workspace:*",
     "@tsu-stack/db": "workspace:*",
-    "@tsu-stack/env": "workspace:*",
     "@tsu-stack/i18n": "workspace:*",
     "@tsu-stack/logger": "workspace:*",
     "@tsu-stack/seo": "workspace:*",
@@ -41,11 +40,11 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "sharp": "catalog:",
+    "varlock": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "catalog:",
-    "@dotenvx/dotenvx": "catalog:",
     "@mdx-js/rollup": "catalog:",
     "@playwright/test": "catalog:",
     "@tailwindcss/vite": "catalog:",
@@ -61,6 +60,7 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@varlock/cloudflare-integration": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "cross-env": "catalog:",
     "oxc-transform-react": "catalog:",
@@ -68,5 +68,9 @@
     "typescript": "catalog:",
     "vite": "catalog:",
     "wrangler": "catalog:"
+  },
+  "varlock": {
+    "loadPath": "../../",
+    "filter": "#app"
   }
 }

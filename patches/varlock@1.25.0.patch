@@ -1,0 +1,31 @@
+diff --git a/dist/env-graph-BJ84igox.mjs b/dist/env-graph-BJ84igox.mjs
+index 0a7930aa16751161d38275f6f587a1312f32beaf..fd0b7ce734397f95437517b87d561bc666566b35 100644
+--- a/dist/env-graph-BJ84igox.mjs
++++ b/dist/env-graph-BJ84igox.mjs
+@@ -6297,7 +6297,16 @@ var ConfigItem = class {
+ 		if (itemsResolvingInThisCallChain.getStore()?.has(this)) return this._resolve(reset);
+ 		if (!reset && this._resolveInFlight) return this._resolveInFlight;
+ 		const callChain = new Set(itemsResolvingInThisCallChain.getStore()).add(this);
+-		const run = itemsResolvingInThisCallChain.run(callChain, () => this._resolve(reset));
++		const run = itemsResolvingInThisCallChain.run(callChain, async () => {
++			await this._resolve(reset);
++			// An invalid public URL may contain credentials. Discard it before rendering diagnostics or serializing the graph.
++			if (this.effectiveDataType?.name === "url" && !this.isSensitive && !this.isValid && this.resolvedRawValue) {
++				this.resolvedRawValue = void 0;
++				this.resolvedValue = void 0;
++				this.coercionError = void 0;
++				this.validationErrors = [new ValidationError("Invalid URL. Check the schema for the allowed format.")];
++			}
++		});
+ 		this._resolveInFlight = run;
+ 		try {
+ 			await run;
+@@ -9361,7 +9370,7 @@ var EnvGraph = class EnvGraph {
+ 			if (item.isInternal && !opts?.includeInternal) continue;
+ 			if (opts?.filterKeys && !opts.filterKeys.has(itemKey)) continue;
+ 			let overrideStr;
+-			if (!item.isSensitive && itemKey in this.overrideValues) {
++			if (item.isValid && !item.isSensitive && itemKey in this.overrideValues) {
+ 				const rawOverride = this.overrideValues[itemKey];
+ 				const injectedForm = item.resolvedEnvStringValue ?? (item.resolvedValue === void 0 ? "" : String(item.resolvedValue));
+ 				if (rawOverride !== void 0 && rawOverride !== injectedForm) overrideStr = rawOverride;

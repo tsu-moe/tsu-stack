@@ -10,14 +10,13 @@
     "./schema": "./src/schema/index.ts"
   },
   "scripts": {
-    "db": "pnpm dotenvx run -f ../env/.env -- drizzle-kit",
-    "auth:generate": "pnpm dotenvx run -f ../env/.env -- vpx auth@1.7.29 generate --config ../auth/src/generate.ts -y --output ./src/schema/auth.schema.ts"
+    "db": "drizzle-kit",
+    "auth:generate": "varlock run -- vpx auth@1.7.29 generate --config ../auth/src/generate.ts -y --output ./src/schema/auth.schema.ts"
   },
   "dependencies": {
     "drizzle-orm": "catalog:"
   },
   "devDependencies": {
-    "@dotenvx/dotenvx": "catalog:",
     "@tsu-stack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "drizzle-kit": "catalog:",
@@ -25,5 +24,9 @@
   },
   "peerDependencies": {
     "@tanstack/react-start": "catalog:"
+  },
+  "varlock": {
+    "loadPath": "../../",
+    "filter": "#app"
   }
 }

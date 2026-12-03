@@ -22,12 +22,10 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Prepare environment
-        shell: bash
+      - name: Verify generated environment types
         run: |
-          cp packages/env/.env.example packages/env/.env
-          secret="$(openssl rand -hex 32)"
-          sed -i "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=\"$secret\"|" packages/env/.env
+          pnpm exec vp run env:types
+          git diff --exit-code -- env.d.ts
       - run: pnpm exec vp run check
       - name: Check generator
         if: github.repository == 'tsu-moe/tsu-stack'
@@ -119,21 +117,9 @@ jobs:
         if: matrix.os == 'ubuntu-latest' && matrix.source-branch == (github.base_ref || github.ref_name)
         working-directory: ${{ runner.temp }}/tsu-${{ matrix.variant }}
         run: |
-          cp packages/env/.env.example packages/env/.env
           "$GITHUB_WORKSPACE/node_modules/.bin/vp" install
           pnpm exec vp run check
           pnpm exec vp run test:unit:run
-
-      - name: Configure local Worker bindings
-        if: matrix.os == 'ubuntu-latest' && matrix.source-branch == (github.base_ref || github.ref_name) && startsWith(matrix.variant, 'cloudflare')
-        working-directory: ${{ runner.temp }}/tsu-${{ matrix.variant }}/apps/web
-        run: |
-          umask 077
-          printf 'VITE_WEB_URL=%s\nVITE_SERVER_URL=%s\nBETTER_AUTH_SECRET=%s\nENABLE_OPEN_API_DOCS=%s\n' \
-            "$VITE_WEB_URL" "$VITE_SERVER_URL" "$BETTER_AUTH_SECRET" "$ENABLE_OPEN_API_DOCS" > .dev.vars
-          if [[ -n "$DATABASE_URL" ]]; then
-            printf 'DATABASE_URL=%s\n' "$DATABASE_URL" >> .dev.vars
-          fi
 
       - name: Migrate PostgreSQL fixture
         if: matrix.os == 'ubuntu-latest' && matrix.source-branch == (github.base_ref || github.ref_name) && (matrix.variant == 'merged' || matrix.variant == 'cloudflare')
@@ -148,7 +134,7 @@ jobs:
       - name: Build generated production app
         if: matrix.os == 'ubuntu-latest' && matrix.source-branch == (github.base_ref || github.ref_name)
         working-directory: ${{ runner.temp }}/tsu-${{ matrix.variant }}
-        run: pnpm exec vp run -r build
+        run: pnpm exec vp run build
 
       - name: Install Chromium
         if: matrix.os == 'ubuntu-latest' && matrix.source-branch == (github.base_ref || github.ref_name)

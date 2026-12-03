@@ -2,9 +2,9 @@ import { matchQuery } from "@tanstack/react-query";
 import { type ErrorRouteComponent } from "@tanstack/react-router";
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
+import { ENV } from "varlock/env";
 
 import { authQueryKeys } from "@tsu-stack/auth/tanstack-start";
-import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
 import { m } from "@tsu-stack/i18n/messages";
 import { type Locale } from "@tsu-stack/i18n/runtime";
 import { initLog, log } from "@tsu-stack/logger/client";
@@ -18,7 +18,7 @@ import { DefaultNotFoundPage } from "@/pages/default-not-found";
 import { appConfig } from "@/config/app.config";
 import { routeTree } from "@/routeTree.gen";
 
-const browserLogEndpoint = `${ENV_WEB_ISOMORPHIC.VITE_SERVER_URL.replace(/\/$/, "")}/_logs/ingest`;
+const browserLogEndpoint = `${ENV.VITE_SERVER_URL.replace(/\/$/, "")}/_logs/ingest`;
 
 export function getRouter() {
   const queryClient = getQueryClient();

@@ -26,8 +26,5 @@
       "persist": true,
       "head_sampling_rate": 1
     }
-  },
-  "secrets": {
-    "required": ["VITE_SERVER_URL", "VITE_WEB_URL", "BETTER_AUTH_SECRET"]
   }
 }
