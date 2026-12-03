@@ -4,7 +4,7 @@ import { useRouter } from "@tanstack/react-router";
 import { authClient } from "@tsu-stack/auth/react";
 import { getAuthUserQueryOptions } from "@tsu-stack/auth/tanstack-start";
 
-export function useSignOutMutation(onResponse?: () => void) {
+export function useSignOutMutation(onSignOut?: () => void) {
   const queryClient = useQueryClient();
   const router = useRouter();
 
@@ -12,10 +12,10 @@ export function useSignOutMutation(onResponse?: () => void) {
     mutationFn: () =>
       authClient.signOut({
         fetchOptions: {
-          onResponse: async () => {
+          onResponse: async ({ response }) => {
             await queryClient.invalidateQueries(getAuthUserQueryOptions());
             await router.invalidate();
-            onResponse?.();
+            if (response.ok) onSignOut?.();
           }
         }
       })

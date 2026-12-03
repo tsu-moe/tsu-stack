@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 
 import { type OxlintOverride } from "vite-plus/lint";
 
-import { type FolderSuffix, defaultFolderSuffixes } from "@tsu-stack/enforce-folder-suffixes";
+import { type FolderSuffix, defaultFolderSuffixes } from "@tsu-stack/eslint-enforce-folder-suffixes";
 
 type FolderSuffixProfile = {
   directory: string;

@@ -1,18 +1,25 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useId, useRef, useState } from "react";
 
+import { type AuthQueryResult } from "@tsu-stack/auth/tanstack-start";
 import { m } from "@tsu-stack/i18n/messages";
 import { Link } from "@tsu-stack/i18n/tanstack-start/components/link";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@tsu-stack/ui/components/accordion";
 import { Button } from "@tsu-stack/ui/components/button";
+import { ScrollArea, ScrollAreaContent } from "@tsu-stack/ui/components/scroll-area";
 import { cn } from "@tsu-stack/ui/lib/utils";
 
 import { desktopNavMediaQuery, getHomeNavigation } from "@/widgets/site-layout/config/nav-links.config";
 
 import { NavLinkItem } from "./nav-link-item";
 
-export function MobileNav({ showGuestActions }: { showGuestActions: boolean }) {
+const UserDropdown = lazy(async () => {
+  const auth = await import("@/features/auth");
+  return { default: auth.UserDropdown };
+});
+
+export function MobileNav({ user }: { user: AuthQueryResult | undefined }) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -23,6 +30,10 @@ export function MobileNav({ showGuestActions }: { showGuestActions: boolean }) {
     { id: "resources", title: m.navbar__resources(), items: [...(releases ? [releases] : []), ...guides, ...project] }
   ];
   const close = () => setOpen(false);
+  const closeAndFocusTrigger = useCallback(() => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -37,8 +48,7 @@ export function MobileNav({ showGuestActions }: { showGuestActions: boolean }) {
         return;
       }
       event.preventDefault();
-      setOpen(false);
-      triggerRef.current?.focus();
+      closeAndFocusTrigger();
     };
     desktop.addEventListener("change", closeOnDesktop);
     document.addEventListener("keydown", handleEscape);
@@ -46,7 +56,7 @@ export function MobileNav({ showGuestActions }: { showGuestActions: boolean }) {
       desktop.removeEventListener("change", closeOnDesktop);
       document.removeEventListener("keydown", handleEscape);
     };
-  }, [open]);
+  }, [closeAndFocusTrigger, open]);
 
   return (
     <>
@@ -66,51 +76,63 @@ export function MobileNav({ showGuestActions }: { showGuestActions: boolean }) {
         ref={menuRef}
         id={menuId}
         aria-label={m.home_page__nav_menu()}
-        className="fixed inset-x-0 top-14 bottom-0 overflow-y-auto overscroll-contain bg-background lg:hidden"
+        className="fixed inset-x-0 top-14 bottom-0 grid grid-rows-[minmax(0,1fr)_auto] bg-background lg:hidden"
         data-slot="mobile-site-nav"
         hidden={!open}
       >
         {open && (
-          <div className="home-container py-4 motion-safe:animate-in motion-safe:duration-200 motion-safe:zoom-in-95">
-            <Accordion className="w-full">
-              {sections.map(({ id, title, items }) => (
-                <AccordionItem key={id} value={id} className="border-0">
-                  <AccordionTrigger
-                    indicatorType="chevron"
-                    className="rounded-md py-2 text-lg text-muted-foreground hover:no-underline"
+          <>
+            <ScrollArea data-slot="mobile-site-nav-links" scrollShadow="vertical" viewportClassName="scroll-py-10">
+              <ScrollAreaContent className="mx-auto max-w-6xl px-5 py-4 sm:px-8" style={{ minWidth: 0 }}>
+                <Accordion className="w-full">
+                  {sections.map(({ id, title, items }) => (
+                    <AccordionItem key={id} value={id} className="border-0">
+                      <AccordionTrigger
+                        indicatorType="chevron"
+                        className="rounded-md py-2 text-lg text-muted-foreground hover:no-underline"
+                      >
+                        {title}
+                      </AccordionTrigger>
+                      <AccordionContent className="py-2">
+                        <div className="grid gap-1">
+                          {items.map(({ href, icon, label }) => (
+                            <NavLinkItem
+                              key={href}
+                              href={href}
+                              icon={icon}
+                              label={label}
+                              onClick={close}
+                              className="px-3"
+                            />
+                          ))}
+                        </div>
+                      </AccordionContent>
+                    </AccordionItem>
+                  ))}
+                </Accordion>
+                {directLinks.map(({ href, label }) => (
+                  <NavLinkItem key={href} href={href} label={label} onClick={close} className="py-2 text-lg" />
+                ))}
+              </ScrollAreaContent>
+            </ScrollArea>
+            <div>
+              <div className="mx-auto w-full max-w-6xl px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+                {user ? (
+                  <Suspense fallback={<span aria-hidden="true" className="block h-12" />}>
+                    <UserDropdown user={user} trigger="profile" onSignOut={closeAndFocusTrigger} />
+                  </Suspense>
+                ) : (
+                  <Button
+                    className="h-12 w-full"
+                    nativeLink
+                    render={<Link to="/sign-in" preload="intent" onClick={close} />}
                   >
-                    {title}
-                  </AccordionTrigger>
-                  <AccordionContent className="py-2">
-                    <div className="grid gap-1">
-                      {items.map(({ href, icon, label }) => (
-                        <NavLinkItem
-                          key={href}
-                          href={href}
-                          icon={icon}
-                          label={label}
-                          onClick={close}
-                          className="px-3"
-                        />
-                      ))}
-                    </div>
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-            {directLinks.map(({ href, label }) => (
-              <NavLinkItem key={href} href={href} label={label} onClick={close} className="py-2 text-lg" />
-            ))}
-            {showGuestActions && (
-              <Button
-                className="mt-5 w-full"
-                nativeLink
-                render={<Link to="/sign-in" preload="intent" onClick={close} />}
-              >
-                {m.navbar__get_started()}
-              </Button>
-            )}
-          </div>
+                    {m.navbar__get_started()}
+                  </Button>
+                )}
+              </div>
+            </div>
+          </>
         )}
       </nav>
     </>
