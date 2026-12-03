@@ -17,7 +17,7 @@ Use `shared/` for pieces independent of a product workflow. Move a primitive to 
 
 Imports flow from `routes → pages → widgets → features → entities → shared`. Peer slices stay independent. Compose peers from a higher layer or extract just their common dependency. Import another slice through its `index.ts`. Use `./` for neighboring files and `@/` for other segments in the same slice or direct access to shared modules.
 
-When refactoring across layers, run `vpr fallow` and review cross-slice duplicate code for shared responsibilities. Confirm the copies serve the same behavior and move that part to the closest lower layer that can serve the actual owners. Keep page-specific inputs, guards, and composition with their owners. Run Fallow again to review the affected clone groups.
+Follow the [Fallow workflow](workflow.md#fallow) before and after layer refactors. Confirm that cross-slice copies serve the same behavior. Move the shared responsibility to the closest lower layer that serves its owners. Keep page-specific inputs, guards, and composition with their owners. Review the affected clone groups after the move.
 
 ## Organize a slice
 
