@@ -7,6 +7,10 @@ vi.mock("@tsu-stack/db", async (importOriginal) => {
   return { ...original, checkIsDbReady: vi.fn().mockResolvedValue(false) };
 });
 
+vi.mock("varlock/env", () => {
+  return { ENV: process.env };
+});
+
 async function loadApp(enableOpenApiDocs = false) {
   vi.resetModules();
   vi.stubEnv("NODE_ENV", "development");

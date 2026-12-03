@@ -26,7 +26,6 @@ const profiles: FolderSuffixProfile[] = [
       { pattern: "src/schema/**", suffixes: [".schema.ts"] }
     ]
   },
-  { directory: "packages/env" },
   { directory: "packages/logger" },
   { directory: "packages/seo" },
   { directory: "packages/ui", folders: [{ pattern: "**/utils/**", suffixes: [".util.ts"] }] }

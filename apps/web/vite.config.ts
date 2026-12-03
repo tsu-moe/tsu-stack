@@ -1,16 +1,15 @@
 import { resolve } from "node:path";
 
-import { cloudflare } from "@cloudflare/vite-plugin";
 import { ohImage } from "@lonik/oh-image/plugin";
 import mdx from "@mdx-js/rollup";
 import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import { varlockCloudflareVitePlugin } from "@varlock/cloudflare-integration";
 import viteReact from "@vitejs/plugin-react";
+import { ENV } from "varlock/env";
 import { defineConfig, mergeConfig } from "vite-plus";
 
-import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
-import { ENV_WEB_SERVER } from "@tsu-stack/env/web/server";
 import { locales } from "@tsu-stack/i18n/runtime";
 import { paraglideVitePlugin } from "@tsu-stack/i18n/vite/plugin";
 import { getNegotiatedPagePaths } from "@tsu-stack/seo/discovery";
@@ -20,7 +19,7 @@ import { type FileRouteTypes } from "@/routeTree.gen";
 
 import { publicMarkdownPaths, siteDiscoveryPaths } from "./src/config/app.config";
 
-const WEB_BASE_PATH = new URL(ENV_WEB_ISOMORPHIC.VITE_WEB_URL).pathname;
+const WEB_BASE_PATH = new URL(ENV.VITE_WEB_URL).pathname;
 const NEGOTIATED_PAGE_PATHS = getNegotiatedPagePaths(WEB_BASE_PATH, Object.values(publicMarkdownPaths), locales);
 
 /**
@@ -66,7 +65,8 @@ const config = defineConfig({
   run: {
     tasks: {
       build: {
-        command: "cross-env IS_BUILD=true pnpm dotenvx run -f ../../packages/env/.env -- vp build",
+        command:
+          "cross-env NODE_ENV=production IS_BUILD=true BETTER_AUTH_SECRET=tsu-stack-build-only-better-auth-secret DATABASE_URL=postgresql://unused:unused@127.0.0.1:1/build varlock run -- vp build",
         dependsOn: ["@tsu-stack/i18n#build"],
         // Vite+ automatic file tracking currently fails to update this task's cache on Windows
         // when generated and symlinked workspace files change. The build remains fully verified;
@@ -81,7 +81,8 @@ const config = defineConfig({
     host: "127.0.0.1"
   },
   base: WEB_BASE_PATH,
-  envDir: resolve(import.meta.dirname, "../../packages/env"),
+  envDir: false,
+  envPrefix: [],
   resolve: {
     alias: {
       "@": resolve(import.meta.dirname, "./src")
@@ -92,17 +93,16 @@ const config = defineConfig({
     port: 3000
   },
   define: {
-    __BUILD_ENABLE_OPEN_API_DOCS__: JSON.stringify(ENV_WEB_SERVER.ENABLE_OPEN_API_DOCS),
-    __BUILD_SOURCE_COMMIT__: JSON.stringify(ENV_WEB_SERVER.SOURCE_COMMIT)
+    __BUILD_ENABLE_OPEN_API_DOCS__: JSON.stringify(process.env.ENABLE_OPEN_API_DOCS === "true"),
+    __BUILD_SOURCE_COMMIT__: JSON.stringify(process.env.SOURCE_COMMIT?.trim() ? process.env.SOURCE_COMMIT : "unknown")
   },
   plugins: [
     devtools({
       consolePiping: { enabled: false }
     }),
     mdx(),
-    cloudflare({
+    varlockCloudflareVitePlugin({
       viteEnvironment: { name: "ssr" },
-      // Workers need explicit runtime bindings for values read through process.env.
       config: (workerConfig) => {
         return {
           assets: {
@@ -113,11 +113,6 @@ const config = defineConfig({
             base_path: WEB_BASE_PATH,
             binding: "ASSETS",
             run_worker_first: NEGOTIATED_PAGE_PATHS
-          },
-          vars: {
-            ENABLE_OPEN_API_DOCS: String(ENV_WEB_SERVER.ENABLE_OPEN_API_DOCS),
-            NODE_ENV: ENV_WEB_SERVER.NODE_ENV,
-            SOURCE_COMMIT: ENV_WEB_SERVER.SOURCE_COMMIT
           }
         };
       }
@@ -152,6 +147,9 @@ const config = defineConfig({
 });
 
 export default defineConfig(({ command, isPreview }) => {
+  if (isPreview && process.env.IS_BUILD !== "true") {
+    throw new Error("Run vp run preview to preview the Worker without writing credentials to the build output.");
+  }
   if (command === "serve" && !isPreview) {
     return mergeConfig(config, {
       resolve: {

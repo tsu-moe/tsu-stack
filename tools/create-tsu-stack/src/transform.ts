@@ -8,7 +8,8 @@ import { z } from "zod";
 import { getBaseFormatOptions } from "@tsu-stack/vite-plus/base-config.fmt";
 
 import { d1DatabaseName } from "./cloudflare";
-import { GENERATED_CI_WORKFLOW } from "./generated-ci";
+import { usesVarlock } from "./environment";
+import { generatedCiWorkflow } from "./generated-ci";
 import { SOURCE_REPOSITORY } from "./github";
 import { type ProjectInput, type ResolvedTemplate } from "./types";
 import { VARIANTS } from "./variants";
@@ -34,7 +35,7 @@ const TEXT_EXTENSIONS = new Set([
   ".yml"
 ]);
 
-const TEXT_FILENAMES = new Set([".dockerignore", ".gitignore", ".npmrc", "Dockerfile", "LICENSE"]);
+const TEXT_FILENAMES = new Set([".dockerignore", ".gitignore", ".npmrc", ".env.schema", "Dockerfile", "LICENSE"]);
 
 const FORMATTABLE_SOURCE_EXTENSIONS = new Set([".js", ".mjs", ".ts", ".tsx"]);
 
@@ -170,7 +171,8 @@ export async function transformTemplate(
       : content.replace(/("ignorePatterns"\s*:\s*\[)(?=")/u, `$1${PARAGLIDE_FALLOW_IGNORE}, `)
   );
   await mkdir(join(root, ".github", "workflows"), { recursive: true });
-  await writeFile(join(root, ".github", "workflows", "ci.yml"), GENERATED_CI_WORKFLOW, "utf8");
+  const varlock = await usesVarlock(root);
+  await writeFile(join(root, ".github", "workflows", "ci.yml"), generatedCiWorkflow(varlock), "utf8");
 
   const textFiles = (await listFiles(root)).filter(isTextFile);
   const transformedSourceFiles: string[] = [];
@@ -224,9 +226,8 @@ export async function transformTemplate(
       content.replace(/("database_name"\s*:\s*)"[^"]*"/u, `$1${JSON.stringify(d1DatabaseName(input.projectName))}`)
     );
   }
-  await replaceInFile(join(root, "packages", "env", ".env.example"), (content) =>
-    content.replaceAll('/tsu-stack"', `/${input.projectName}"`)
-  );
+  const examplePath = varlock ? join(root, ".env.local.example") : join(root, "packages", "env", ".env.example");
+  await replaceInFile(examplePath, (content) => content.replaceAll('/tsu-stack"', `/${input.projectName}"`));
   // The display name is free text: use replacer functions so `$&`-style sequences stay literal and
   // escape it for the format of each file it lands in.
   const displayNameInJson = JSON.stringify(input.displayName).slice(1, -1);
@@ -271,7 +272,7 @@ export async function transformTemplate(
       .replace('alt="tsu!stack Logo"', () => `alt="${escapeHtml(input.displayName)} Logo"`);
   });
 
-  if (variant.transformHook.mergedLocalServer) {
+  if (!varlock && variant.transformHook.mergedLocalServer) {
     await replaceInFile(join(root, "packages", "env", ".env.example"), (content) =>
       content.replace(
         'VITE_SERVER_URL="http://localhost:5000/server"',

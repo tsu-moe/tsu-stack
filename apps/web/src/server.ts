@@ -1,7 +1,6 @@
 import { createStartHandler, defaultStreamHandler } from "@tanstack/react-start/server";
+import { ENV } from "varlock/env";
 
-import { ENV_WEB_ISOMORPHIC } from "@tsu-stack/env/web";
-import { ENV_WEB_SERVER } from "@tsu-stack/env/web/server";
 import { paraglideMiddleware } from "@tsu-stack/i18n/server";
 import { LOG_SERVICES, REQUEST_LOG_SAMPLING, initLogger } from "@tsu-stack/logger/server";
 import { getTanstackStartRequestLogger } from "@tsu-stack/logger/server/tanstack-start";
@@ -25,9 +24,9 @@ const servePublicPage = createPageRepresentationHandler({
 
 initLogger({
   env: {
-    environment: ENV_WEB_SERVER.NODE_ENV,
+    environment: process.env.NODE_ENV ?? "development",
     service: LOG_SERVICES.WEB_SERVER,
-    version: ENV_WEB_SERVER.SOURCE_COMMIT
+    version: process.env.SOURCE_COMMIT === "" ? "unknown" : (process.env.SOURCE_COMMIT ?? "unknown")
   },
   sampling: REQUEST_LOG_SAMPLING
 });
@@ -52,7 +51,7 @@ export default {
     headers.set("X-Content-Type-Options", "nosniff");
     headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
     headers.set("X-Frame-Options", "SAMEORIGIN");
-    if (ENV_WEB_ISOMORPHIC.VITE_WEB_URL.startsWith("https:")) {
+    if (ENV.VITE_WEB_URL.startsWith("https:")) {
       headers.set("Strict-Transport-Security", "max-age=15552000; includeSubDomains");
     }
     if (headers.get("Content-Type")?.includes("text/html")) {

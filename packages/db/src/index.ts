@@ -2,8 +2,7 @@ import "@tanstack/react-start/server-only";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-
-import { ENV_SERVER } from "@tsu-stack/env/server";
+import { ENV } from "varlock/env";
 
 import { authRelations } from "#@/schema/auth.schema";
 import { relations } from "#@/schema/relations/db.relation";
@@ -11,7 +10,7 @@ import { relations } from "#@/schema/relations/db.relation";
 export * from "drizzle-orm/sql";
 
 export function createDb() {
-  const client = postgres(ENV_SERVER.DATABASE_URL, {
+  const client = postgres(ENV.DATABASE_URL, {
     max: 1
   });
 
