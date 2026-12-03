@@ -71,8 +71,8 @@ export default defineConfig({
     ],
     jsPlugins: [
       { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
-      { name: "architecture", specifier: "./tools/eslint-plugin-architecture/src/index.ts" },
-      { name: "enforce-folder-suffixes", specifier: "./tools/enforce-folder-suffixes/src/index.ts" },
+      { name: "module-boundaries", specifier: "./tools/eslint-enforce-module-boundaries/src/index.ts" },
+      { name: "enforce-folder-suffixes", specifier: "./tools/eslint-enforce-folder-suffixes/src/index.ts" },
       { name: "react-hooks-js", specifier: "eslint-plugin-react-hooks" },
       { name: "react-doctor", specifier: "oxlint-plugin-react-doctor" },
       // Oxlint needs aliases for these scoped plugins. https://github.com/oxc-project/oxc/issues/14557
@@ -119,7 +119,7 @@ export default defineConfig({
       }
     ],
     rules: {
-      "architecture/package-public-api": [
+      "module-boundaries/package-public-api": [
         "error",
         {
           packages: [
