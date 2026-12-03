@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 
+import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 import * as p from "@clack/prompts";
+import { z } from "zod";
 
 import { HELP_TEXT, parseCliFlags } from "./args";
 import { commandRunner } from "./commands";
@@ -13,7 +15,14 @@ import { buildNextSteps, changeDirectoryCommand } from "./next-steps";
 import { collectProjectInput, finishPrompt } from "./prompts";
 import { assertSetupPrerequisites, runPostGeneration, SetupFailure } from "./setup";
 import { buildReproducibleCommand } from "./transform";
-import { getCliVersion } from "./version";
+
+async function getCliVersion(): Promise<string> {
+  const packagePath = new URL("../package.json", import.meta.url);
+  const packageJsonResult = z
+    .object({ version: z.string().optional() })
+    .safeParse(JSON.parse(await readFile(packagePath, "utf8")));
+  return packageJsonResult.success ? (packageJsonResult.data.version ?? "0.0.0") : "0.0.0";
+}
 
 async function withSpinner<T>(interactive: boolean, start: string, done: string, task: () => Promise<T>): Promise<T> {
   if (!interactive) {
