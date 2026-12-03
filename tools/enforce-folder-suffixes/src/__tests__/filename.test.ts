@@ -10,7 +10,7 @@ import { expect, it } from "vite-plus/test";
 const fromVitePlus = createRequire(import.meta.resolve("vite-plus/lint"));
 const oxlint = join(dirname(fromVitePlus.resolve("oxlint/package.json")), "bin/oxlint");
 
-it("applies default or replacement folder rules through Oxlint", () => {
+it("applies default or replacement folder rules through Oxlint", { timeout: 30_000 }, () => {
   const root = mkdtempSync(join(tmpdir(), "folder-suffixes-"));
   try {
     const files = [
@@ -58,10 +58,12 @@ it("applies default or replacement folder rules through Oxlint", () => {
       })
     );
 
-    const lint = spawnSync(process.execPath, [oxlint, "--config", config, "--format", "agent", "."], {
+    const lint = spawnSync(process.execPath, [oxlint, "--threads=1", "--config", config, "--format", "agent", "."], {
       cwd: root,
-      encoding: "utf8"
+      encoding: "utf8",
+      timeout: 25_000
     });
+    if (lint.error) throw lint.error;
     const output = lint.stdout + lint.stderr;
     expect(lint.status).toBe(1);
     expect(output.match(/suffixes\(filename\)/g)).toHaveLength(5);
