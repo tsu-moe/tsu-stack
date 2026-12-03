@@ -34,11 +34,15 @@ it.skipIf(!root)("generates the requested starter and keeps only downstream file
     ".agents/skills/sync-template/SKILL.md",
     "apps/web/playwright.config.ts",
     "apps/web/__e2e__/home.spec.ts",
+    "apps/web/__e2e__/production.spec.ts",
     "packages/api/vite.config.ts"
   ];
   const excludedPaths = [
     ".agents/cli.md",
     ".github/scripts/scaffold",
+    "apps/web/__e2e__/auth-forms.spec.ts",
+    "apps/web/__e2e__/mobile-account.spec.ts",
+    "apps/web/__e2e__/mobile-nav.spec.ts",
     "apps/web/__e2e__/production.starter-content.spec.ts",
     "pnpm-lock.yaml",
     "tools/create-tsu-stack"
