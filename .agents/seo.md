@@ -1,6 +1,6 @@
 # Route SEO
 
-Use the app’s SEO helper in TanStack Start route `head()`. The app owns its typed site config, title template, locale defaults, default Open Graph image, and shell links. Keep the SEO package independent of environment variables.
+Use [`generateAppSeo`](../apps/web/src/shared/lib/seo.ts) in TanStack Start route `head()`. The app owns its typed site config, title template, locale defaults, default Open Graph image, and shell links. Keep the SEO package independent of environment variables.
 
 - Give each public page its own title, description, and route-relative `alternates.canonicalPath`. Pass `params.locale` with alternates. Use loader data for dynamic metadata and resolve localized copy at request time.
 - Pass the deployment mount as the site’s `basePath`. Keep route paths mount-relative so the helper can put the mount before the locale in canonical, alternate, and Open Graph URLs.
@@ -13,19 +13,19 @@ Use the app’s SEO helper in TanStack Start route `head()`. The app owns its ty
 - Apply scanner findings that fit the app's purpose. Keep private-app defaults useful. Public About and Contact pages, API references, source-code metadata, and business details require an owner decision.
 - Use the TanStack Start `llms.txt` route for a short summary, when-to-use guidance, and links to verified public resources. Tailor the usage message to the app's purpose.
 - Derive the agent index from app config and published routes. Feed the same content into HTML, Markdown, and JSON-LD where it overlaps. When a page publishes FAQ structured data, derive it from the questions and answers the page displays.
-- Set `contentSignals` in app config to publish the owner's choices for `ai-train`, `search`, and `ai-input` in `robots.txt`. For a mounted app, coordinate the domain-root `robots.txt` with the deployment owner. Robots directives express crawler preferences. Access control belongs at the server.
+- Set `contentSignals` in [app config](../apps/web/src/config/app.config.ts) to publish the owner's choices for `ai-train`, `search`, and `ai-input` in `robots.txt`. For a mounted app, coordinate the domain-root `robots.txt` with the deployment owner. Robots directives express crawler preferences. Access control belongs at the server.
 
 ## HTTP representations
 
-- Keep Markdown blocks in the page slice's `content/` directory and export the block provider through its public entry. Add the mount-relative path to `publicMarkdownPaths` in app config. Use it in `canonicalPath` and in the typed renderer registry in the server entry. The SEO helper uses the same config to advertise the direct Markdown URL. Keep the serializer in the SEO package's server-only `/discovery/markdown` export.
+- Keep Markdown blocks in the page slice's `content/` directory and export the block provider through its public entry. Add the mount-relative path to `publicMarkdownPaths` in app config. Use it in `canonicalPath` and in the renderer registry in the [web server entry](../apps/web/src/server.ts). The SEO helper uses the same config to advertise the direct Markdown URL. Keep the serializer in the SEO package's server-only `/discovery/markdown` export.
 - Serve HTML by default. Honor `Accept` for registered pages, preserve existing `Vary` values, and include `Accept` on negotiated responses. Direct Markdown URLs serve Markdown independently of `Accept`.
-- On Workers, derive `run_worker_first` from the same page paths in Vite config. Use the `ASSETS` binding for prerendered HTML and fall back to Start when the asset is missing. Confirm that the proxy or CDN sends requests to the negotiator before serving an HTML asset. See [Cloudflare's asset binding documentation](https://developers.cloudflare.com/workers/static-assets/binding/).
+- On Workers, derive `run_worker_first` from the same page paths in [web Vite config](../apps/web/vite.config.ts). Use the `ASSETS` binding for prerendered HTML and fall back to Start when the asset is missing. Confirm that the proxy or CDN sends requests to the negotiator before serving an HTML asset. See [Cloudflare's asset binding documentation](https://developers.cloudflare.com/workers/static-assets/binding/).
 - When enabling Markdown 404s, pass the handler's supplied request through middleware and into Start. It can retry a `406` as HTML to confirm a page 404. Preserve status `404`, explain the missing page, and link to the agent index or sitemap. HEAD uses the negotiated status and headers with an empty body. Preserve API responses and missing direct Markdown resources.
 
 ## API discovery
 
 - Keep OpenAPI opt-in. Match `ENABLE_OPEN_API_DOCS` in the web build and API runtime on Node.js. On Workers, pass the same value to the build and to `varlock-wrangler deploy`. Rebuild when it changes so prerendered links and `llms.txt` agree with the API.
-- Use `apiDiscoveryPaths` from the API package's `/discovery` export for web and API links. Publish the spec at `<api-base>/openapi.json` when enabled. Keep routing and environment access inside their owning apps.
+- Use [`apiDiscoveryPaths`](../packages/api/src/discovery/index.ts) from the API package's `/discovery` export for web and API links. Publish the spec at `<api-base>/openapi.json` when enabled. Keep routing and environment access inside their owning apps.
 - Define stable operation IDs, summaries, tags, input and output schemas, and expected errors in the existing oRPC procedures. Document cookie authentication for protected procedures and verify that the handlers enforce it.
 - Keep Hono's default 404 for unmatched API requests. Keep existing oRPC errors for requests that reach a procedure.
 
