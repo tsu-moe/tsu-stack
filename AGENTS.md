@@ -4,7 +4,7 @@ Full-stack TypeScript monorepo with TanStack Start, Hono, oRPC, Drizzle, Better 
 
 Use Vite+ with the pinned pnpm workspace (`vp` for scripts and packages, `vpx` for one-off CLIs). Use `vp run check` for workspace validation and `vp run build` for a workspace build.
 
-Verify changed behavior in proportion to risk. Reuse sufficient coverage and start with the smallest check that can catch a meaningful regression.
+Verify changes in proportion to risk.
 
 When a proposed implementation, code style, or organization materially conflicts with documented guidance, name the rule and ask whether to follow it, make a one-time exception, or update it. Wait for any unresolved decision before taking the conflicting path. A direct request for a specific convention change counts as approval. Update the owning guide when the user approves a lasting change.
 
