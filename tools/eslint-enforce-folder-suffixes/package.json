@@ -1,14 +1,10 @@
 {
-  "name": "@tsu-stack/eslint-plugin-architecture",
+  "name": "@tsu-stack/eslint-enforce-folder-suffixes",
   "private": true,
   "type": "module",
   "exports": "./src/index.ts",
   "scripts": {
     "test:unit": "vp test"
-  },
-  "dependencies": {
-    "oxc-parser": "0.160.0",
-    "oxc-resolver": "11.24.2"
   },
   "devDependencies": {
     "@tsu-stack/tsconfig": "workspace:*",

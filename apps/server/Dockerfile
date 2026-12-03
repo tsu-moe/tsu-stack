@@ -28,7 +28,7 @@ FROM installer AS migrator
 
 COPY --chown=vp:vp --parents \
     .env.schema env.d.ts packages/db packages/logger \
-    tools/enforce-folder-suffixes tools/tsconfig tools/vite-plus \
+    tools/eslint-enforce-folder-suffixes tools/tsconfig tools/vite-plus \
     tsconfig.json vite.config.ts ./
 
 CMD ["vp", "run", "db:migrate"]

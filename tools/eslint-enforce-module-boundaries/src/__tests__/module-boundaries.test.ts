@@ -13,7 +13,7 @@ const fromVitePlus = createRequire(import.meta.resolve("vite-plus/lint"));
 const oxlint = join(dirname(fromVitePlus.resolve("oxlint/package.json")), "bin/oxlint");
 
 function fixture(files: Record<string, string>, run: (root: string) => void) {
-  const root = mkdtempSync(join(tmpdir(), "architecture-lint-"));
+  const root = mkdtempSync(join(tmpdir(), "module-boundaries-lint-"));
   try {
     for (const [path, source] of Object.entries(files)) {
       const file = join(root, path);
@@ -28,7 +28,7 @@ function fixture(files: Record<string, string>, run: (root: string) => void) {
 
 function lint(root: string, rules: OxlintConfig["rules"], paths = ["."]) {
   const config = join(root, ".oxlintrc.json");
-  writeFileSync(config, JSON.stringify({ jsPlugins: [{ name: "architecture", specifier: plugin }], rules }));
+  writeFileSync(config, JSON.stringify({ jsPlugins: [{ name: "module-boundaries", specifier: plugin }], rules }));
   const result = spawnSync(
     process.execPath,
     [oxlint, "--threads=1", "--config", config, "--format", "agent", ...paths],
@@ -68,10 +68,10 @@ it("checks index-backed workspace entries from every external consumer", () => {
     },
     (root) => {
       const { status, output } = lint(root, {
-        "architecture/package-public-api": ["error", { packages: ["packages/kit"] }]
+        "module-boundaries/package-public-api": ["error", { packages: ["packages/kit"] }]
       });
       expect(status).toBe(1);
-      expect(output.match(/architecture\(package-public-api\)/g)).toHaveLength(5);
+      expect(output.match(/module-boundaries\(package-public-api\)/g)).toHaveLength(5);
       expect(output).toContain("@renamed/kit");
       expect(output).toContain("@private");
     }
@@ -95,10 +95,10 @@ it("accepts a public package entry when resolution uses its real path", () => {
       symlinkSync(join(root, "packages/kit"), join(root, "node_modules/@renamed/kit"), "junction");
 
       const { status, output } = lint(root, {
-        "architecture/package-public-api": ["error", { packages: ["packages/kit"] }]
+        "module-boundaries/package-public-api": ["error", { packages: ["packages/kit"] }]
       });
       expect(status).toBe(1);
-      expect(output.match(/architecture\(package-public-api\)/g)).toHaveLength(1);
+      expect(output.match(/module-boundaries\(package-public-api\)/g)).toHaveLength(1);
       expect(output).toContain("../packages/kit/src/entry/index bypasses the public API");
     }
   );
@@ -135,13 +135,13 @@ it("warns only for evidenced closer owners in a targeted app lint", () => {
       "src/routes/(group)/route.tsx": 'import { layout } from "@/shared/lib/layout"; export { layout };'
     },
     (root) => {
-      const { status, output } = lint(root, { "architecture/closer-web-owner": ["warn", { src: "src" }] }, [
+      const { status, output } = lint(root, { "module-boundaries/closer-web-owner": ["warn", { src: "src" }] }, [
         "src/features",
         "src/widgets",
         "src/shared"
       ]);
       expect(status).toBe(0);
-      expect(output.match(/architecture\(closer-web-owner\)/g)).toHaveLength(2);
+      expect(output.match(/module-boundaries\(closer-web-owner\)/g)).toHaveLength(2);
       expect(output).toContain("features/auth/ui/local.ts");
       expect(output).toContain("pages/home/ui/");
       expect(output).toContain("the page slice for routes/sign-in/index.tsx");
@@ -159,7 +159,7 @@ it("withholds placement when an opaque namespace could have other consumers", ()
       "src/pages/other/ui/page.ts": 'export const deferred = () => import("@/features/auth");'
     },
     (root) => {
-      const { status, output } = lint(root, { "architecture/closer-web-owner": ["warn", { src: "src" }] });
+      const { status, output } = lint(root, { "module-boundaries/closer-web-owner": ["warn", { src: "src" }] });
       expect(status).toBe(0);
       expect(output).not.toContain("closer-web-owner");
     }
