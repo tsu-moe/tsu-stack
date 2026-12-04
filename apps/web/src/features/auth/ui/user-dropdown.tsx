@@ -40,7 +40,9 @@ export function UserDropdown({
             size={showProfile ? "default" : "icon-sm"}
             radius={showProfile ? "default" : "full"}
             variant="ghost"
-            className={showProfile ? "h-12 w-full justify-start px-2 text-start" : undefined}
+            className={
+              showProfile ? "-mx-2 h-12 w-[calc(100%_+_--spacing(4))] justify-start px-2 text-start" : undefined
+            }
           />
         }
       >
