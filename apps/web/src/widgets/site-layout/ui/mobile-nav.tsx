@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, lazy, useCallback, useEffect, useId, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { type AuthQueryResult } from "@tsu-stack/auth/tanstack-start";
 import { m } from "@tsu-stack/i18n/messages";
@@ -13,13 +13,11 @@ import { cn } from "@tsu-stack/ui/lib/utils";
 import { desktopNavMediaQuery, getHomeNavigation } from "@/widgets/site-layout/config/nav-links.config";
 
 import { NavLinkItem } from "./nav-link-item";
+import { NavbarUserDropdown } from "./navbar-user-dropdown";
 
-const UserDropdown = lazy(async () => {
-  const auth = await import("@/features/auth");
-  return { default: auth.UserDropdown };
-});
+const accountPlaceholder = <span aria-hidden="true" className="block h-12" />;
 
-export function MobileNav({ user }: { user: AuthQueryResult | undefined }) {
+export function MobileNav({ user, isUserPending }: { user: AuthQueryResult | undefined; isUserPending: boolean }) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -116,11 +114,13 @@ export function MobileNav({ user }: { user: AuthQueryResult | undefined }) {
               </ScrollAreaContent>
             </ScrollArea>
             <div>
-              <div className="mx-auto w-full max-w-6xl px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+              <div className="mx-auto w-full max-w-6xl px-5 pt-3 pb-[max(--spacing(4),env(safe-area-inset-bottom,0px))] sm:px-8">
                 {user ? (
-                  <Suspense fallback={<span aria-hidden="true" className="block h-12" />}>
-                    <UserDropdown user={user} trigger="profile" onSignOut={closeAndFocusTrigger} />
+                  <Suspense fallback={accountPlaceholder}>
+                    <NavbarUserDropdown user={user} trigger="profile" onSignOut={closeAndFocusTrigger} />
                   </Suspense>
+                ) : isUserPending ? (
+                  accountPlaceholder
                 ) : (
                   <Button
                     className="h-12 w-full"
@@ -140,20 +140,37 @@ export function MobileNav({ user }: { user: AuthQueryResult | undefined }) {
 }
 
 function MenuGlyph({ open }: { open: boolean }) {
+  const dashOffset = open ? -26 : 0;
+
   return (
-    <span aria-hidden="true" className="relative size-4">
-      <span
-        className={cn(
-          "absolute start-0 block h-0.5 w-full bg-current motion-safe:transition-all motion-safe:duration-200",
-          open ? "top-[0.4rem] rotate-45" : "top-1"
-        )}
+    <svg
+      aria-hidden="true"
+      className={cn(
+        "size-3.5 overflow-visible motion-safe:transition-transform motion-safe:duration-400",
+        open && "rotate-45"
+      )}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path
+        className="motion-safe:transition-[stroke-dashoffset] motion-safe:duration-400"
+        d="M20 5H4a2.5 3.5 0 0 0 0 7h8V3.5"
+        pathLength={42}
+        strokeDasharray="16 42"
+        strokeDashoffset={dashOffset}
       />
-      <span
-        className={cn(
-          "absolute start-0 block h-0.5 w-full bg-current motion-safe:transition-all motion-safe:duration-200",
-          open ? "top-[0.4rem] -rotate-45" : "top-2.5"
-        )}
+      <path d="M20 12H4" />
+      <path
+        className="motion-safe:transition-[stroke-dashoffset] motion-safe:duration-400"
+        d="M4 19h16a2.5 3.5 0 0 0 0-7h-8v8.5"
+        pathLength={42}
+        strokeDasharray="16 42"
+        strokeDashoffset={dashOffset}
       />
-    </span>
+    </svg>
   );
 }
