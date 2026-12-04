@@ -175,6 +175,10 @@ export default defineConfig({
 
       "eslint/arrow-body-style": ["error", "as-needed", { requireReturnForObjectLiteral: true }],
       "eslint/no-restricted-imports": ["error", { patterns: [loggingImportRestriction] }],
+      "eslint/no-unused-vars": [
+        "warn",
+        { argsIgnorePattern: "^_.", varsIgnorePattern: "^_", fix: { imports: "safe-fix" } }
+      ],
       "typescript/ban-ts-comment": "error",
       "typescript/consistent-indexed-object-style": ["error", "record"],
       "jest/consistent-test-it": ["error", { fn: "it" }],

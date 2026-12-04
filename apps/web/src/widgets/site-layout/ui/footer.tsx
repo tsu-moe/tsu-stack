@@ -4,7 +4,6 @@ import { m } from "@tsu-stack/i18n/messages";
 import { Link } from "@tsu-stack/i18n/tanstack-start/components/link";
 import { Button } from "@tsu-stack/ui/components/button";
 import { Image } from "@tsu-stack/ui/components/image";
-import { Separator } from "@tsu-stack/ui/components/separator";
 import { cn } from "@tsu-stack/ui/lib/utils";
 
 import { GithubIcon } from "@/shared/assets/icons/github-icon";
@@ -25,7 +24,7 @@ export function Footer({ className, ...props }: ComponentProps<"footer">) {
 
   return (
     <footer className={cn("border-t bg-background", className)} {...props}>
-      <div className="home-container pt-14">
+      <div className="mx-auto w-full max-w-6xl px-5 pt-14 sm:px-8">
         <div className="grid gap-10 pb-12 md:grid-cols-[minmax(12rem,1fr)_minmax(0,2fr)] md:gap-12 lg:gap-20 lg:pb-16">
           <div>
             <Link to="/" className="inline-flex rounded-sm focus-visible:outline-2 focus-visible:outline-ring">
@@ -79,7 +78,6 @@ export function Footer({ className, ...props }: ComponentProps<"footer">) {
         </div>
         {(publisher ?? repositoryUrl) && (
           <>
-            <Separator aria-hidden="true" />
             <div className="flex flex-wrap items-center justify-between gap-4 py-5">
               {publisher && (
                 <p className="inline-flex items-center gap-1 text-[13px] text-muted-foreground">

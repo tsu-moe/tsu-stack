@@ -6,21 +6,20 @@
     "packages/auth/src/tanstack-start/middleware/auth.ts",
     "packages/auth/src/generate.ts"
   ],
-  "ignorePatterns": ["**/*.generated.ts", "packages/i18n/src/paraglide/**", "**/*.d.ts", "**/*.gen.*"],
+  "ignorePatterns": ["packages/i18n/src/paraglide/**", "**/*.d.ts", "**/*.gen.*"],
   "ignoreDependencies": [
-    "@types/node",
-    // The web build task in apps/web/vite.config.ts invokes this CLI.
-    "cross-env",
-    // Required for React Compiler, https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#react-compiler
-    "oxc-transform-react",
-    "@tanstack/eslint-plugin-query",
-    "@tanstack/eslint-plugin-router",
     "eslint-plugin-fsd-lint",
-    "eslint-plugin-react-hooks",
-    "vite-plus",
     // The release script invokes bumpp through vp exec.
     "bumpp"
   ],
+  "workspaces": {
+    "settings": {
+      "apps/web": {
+        // The web build loads Tailwind's CSS through @tsu-stack/ui.
+        "ignoreDependencies": ["tailwindcss"]
+      }
+    }
+  },
   "ignoreBinaries": ["auth@1.7.29", "fallow@3.48.0", "shadcn@latest", "taze@21.3.0"],
   "ignoreExports": [{ "file": "**/*.mdx", "exports": ["*"] }],
   "ignoreExportsUsedInFile": true,

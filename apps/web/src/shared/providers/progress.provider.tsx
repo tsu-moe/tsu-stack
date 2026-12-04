@@ -7,7 +7,6 @@ const PROGRESS_DELAY_MS = 175;
 function ProgressBarSubscriber() {
   const router = useRouter();
   const { start, stop } = useProgress();
-  // react-doctor-disable-next-line react-doctor/effect-needs-cleanup -- Teardown invokes clearAndStop to cancel the navigation timer.
   useEffect(() => {
     let timeout: ReturnType<typeof setTimeout> | undefined;
     let isNavigating = false;
