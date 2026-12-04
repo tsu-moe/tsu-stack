@@ -10,7 +10,7 @@
     "dev": "vp run i18n:ensure && pnpm -r --parallel dev",
     "build": "cross-env IS_BUILD=true vp run -F {apps/*} -F {packages/*} -F {tools/*} --fail-if-no-match build",
     "deploy": "vp run -r deploy",
-    "i18n:ensure": "node -e \"const { existsSync } = require('node:fs'); if (['messages/_index.js', 'messages.js', 'registry.js', 'runtime.js', 'server.js'].some((file) => !existsSync('packages/i18n/src/paraglide/' + file))) require('node:child_process').execSync('vp run --filter @tsu-stack/i18n build', { stdio: 'inherit' })\"",
+    "i18n:ensure": "node packages/i18n/scripts/ensure.mjs",
     "postinstall": "vp run i18n:ensure",
     "prepare": "vp config",
     "release": "node tools/create-tsu-stack/scripts/release.mjs",

@@ -31,6 +31,8 @@
   "devDependencies": {
     "@inlang/cli": "catalog:",
     "@inlang/paraglide-js": "catalog:",
+    "@inlang/plugin-m-function-matcher": "catalog:",
+    "@inlang/plugin-message-format": "catalog:",
     "@tsu-stack/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
