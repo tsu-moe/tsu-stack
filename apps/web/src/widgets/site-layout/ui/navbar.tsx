@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocation } from "@tanstack/react-router";
+import { useHydrated, useLocation } from "@tanstack/react-router";
 import { Hydrate } from "@tanstack/react-start";
 import { condition } from "@tanstack/react-start/hydration";
 import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -38,13 +38,16 @@ function matchesDesktopNav() {
 export function Navbar() {
   const topMarkerRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
-  const [controlsFadeSettled, setControlsFadeSettled] = useState(false);
   const { data: user, fetchStatus, isPending: isUserPending } = useNavbarUserQuery();
   const showDesktopControls = !isUserPending || fetchStatus === "paused";
+  const hydrated = useHydrated();
+  const [controlsFadeSettled, setControlsFadeSettled] = useState(hydrated || showDesktopControls);
   const pathname = useLocation({ select: (location) => location.pathname });
   const isDesktop = useSyncExternalStore(subscribeDesktopNav, matchesDesktopNav, () => false);
   const desktopHydration = condition(isDesktop || matchesDesktopNav());
   const controlsFadeState = controlsFadeSettled ? "settled" : isDesktop && showDesktopControls ? "entering" : undefined;
+
+  if (user && !controlsFadeSettled) setControlsFadeSettled(true);
 
   useEffect(() => {
     if (user) preloadNavbarUserDropdown();
