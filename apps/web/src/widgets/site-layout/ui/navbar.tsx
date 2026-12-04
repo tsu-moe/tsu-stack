@@ -7,6 +7,7 @@ import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "rea
 
 import { m } from "@tsu-stack/i18n/messages";
 import { Link } from "@tsu-stack/i18n/tanstack-start/components/link";
+import { BlurFade } from "@tsu-stack/ui/components/blur-fade";
 import { Button } from "@tsu-stack/ui/components/button";
 import { cn } from "@tsu-stack/ui/lib/utils";
 
@@ -37,7 +38,8 @@ function matchesDesktopNav() {
 export function Navbar() {
   const topMarkerRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
-  const { data: user, isPending: isUserPending } = useNavbarUserQuery();
+  const { data: user, fetchStatus, isPending: isUserPending } = useNavbarUserQuery();
+  const showDesktopControls = !isUserPending || fetchStatus === "paused";
   const pathname = useLocation({ select: (location) => location.pathname });
   const isDesktop = useSyncExternalStore(subscribeDesktopNav, matchesDesktopNav, () => false);
   const desktopHydration = condition(isDesktop || matchesDesktopNav());
@@ -69,7 +71,7 @@ export function Navbar() {
           scrolled && "border-border/70"
         )}
       >
-        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 px-5 sm:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
           <HomeNavigationLink
             href="/"
             className="inline-flex shrink-0 justify-self-start rounded-sm transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-ring"
@@ -83,17 +85,20 @@ export function Navbar() {
             </Hydrate>
           </div>
           <div className="-me-2 flex items-center justify-end gap-1.5">
-            <LocaleSwitcher />
-            <ThemeSwitcher size="icon-sm" radius="full" />
-            {user
-              ? isDesktop && (
-                  <div className="hidden lg:flex">
-                    <Suspense fallback={<span aria-hidden="true" className="size-8 shrink-0" />}>
-                      <NavbarUserDropdown user={user} />
-                    </Suspense>
-                  </div>
-                )
-              : !isUserPending && (
+            <Suspense fallback={null}>
+              <BlurFade
+                inView
+                data-blur-fade-state={isDesktop && showDesktopControls ? "entering" : undefined}
+                offset={0}
+                blur="0px"
+                delay={0}
+                duration={0.2}
+                className={cn("flex items-center gap-1.5", !showDesktopControls && "lg:hidden")}
+              >
+                <LocaleSwitcher />
+                <ThemeSwitcher size="icon-sm" radius="full" />
+                {user && isDesktop && <NavbarUserDropdown user={user} />}
+                {!user && showDesktopControls && (
                   <Button
                     className="hidden lg:inline-flex"
                     size="sm"
@@ -104,6 +109,8 @@ export function Navbar() {
                     {m.navbar__get_started()}
                   </Button>
                 )}
+              </BlurFade>
+            </Suspense>
             <MobileNav key={pathname} user={user} isUserPending={isUserPending} />
           </div>
         </div>
