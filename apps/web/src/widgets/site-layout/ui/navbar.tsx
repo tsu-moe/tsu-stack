@@ -92,7 +92,7 @@ export function Navbar() {
                 offset={0}
                 blur="0px"
                 delay={0}
-                duration={0.2}
+                duration={1}
                 className={cn("flex items-center gap-1.5", !showDesktopControls && "lg:hidden")}
               >
                 <LocaleSwitcher />
