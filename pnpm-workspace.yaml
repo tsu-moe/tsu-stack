@@ -19,6 +19,8 @@ catalog:
   "@fontsource-variable/geist-mono": 5.3.0
   "@inlang/cli": 3.7.1
   "@inlang/paraglide-js": 3.2.2
+  "@inlang/plugin-m-function-matcher": 2.3.3
+  "@inlang/plugin-message-format": 4.5.3
   "@lonik/oh-image": 3.5.0
   "@mdx-js/rollup": 3.1.1
   "@playwright/test": 1.65.1

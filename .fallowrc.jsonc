@@ -17,6 +17,10 @@
       "apps/web": {
         // The web build loads Tailwind's CSS through @tsu-stack/ui.
         "ignoreDependencies": ["tailwindcss"]
+      },
+      "packages/i18n": {
+        // Inlang loads these plugins from project.inlang/settings.json.
+        "ignoreDependencies": ["@inlang/plugin-m-function-matcher", "@inlang/plugin-message-format"]
       }
     }
   },
