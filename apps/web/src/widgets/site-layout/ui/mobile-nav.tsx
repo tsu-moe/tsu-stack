@@ -87,7 +87,7 @@ export function MobileNav({ user, isUserPending }: { user: AuthQueryResult | und
                     <AccordionItem key={id} value={id} className="border-0">
                       <AccordionTrigger
                         indicatorType="chevron"
-                        className="rounded-md py-2 text-lg text-muted-foreground hover:no-underline"
+                        className="rounded-md py-2 pe-0.5 text-lg text-muted-foreground hover:no-underline"
                       >
                         {title}
                       </AccordionTrigger>
@@ -123,7 +123,7 @@ export function MobileNav({ user, isUserPending }: { user: AuthQueryResult | und
                   accountPlaceholder
                 ) : (
                   <Button
-                    className="h-12 w-full"
+                    className="h-12 w-full text-lg"
                     nativeLink
                     render={<Link to="/sign-in" preload="intent" onClick={close} />}
                   >
