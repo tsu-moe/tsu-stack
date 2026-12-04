@@ -38,11 +38,13 @@ function matchesDesktopNav() {
 export function Navbar() {
   const topMarkerRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
+  const [controlsFadeSettled, setControlsFadeSettled] = useState(false);
   const { data: user, fetchStatus, isPending: isUserPending } = useNavbarUserQuery();
   const showDesktopControls = !isUserPending || fetchStatus === "paused";
   const pathname = useLocation({ select: (location) => location.pathname });
   const isDesktop = useSyncExternalStore(subscribeDesktopNav, matchesDesktopNav, () => false);
   const desktopHydration = condition(isDesktop || matchesDesktopNav());
+  const controlsFadeState = controlsFadeSettled ? "settled" : isDesktop && showDesktopControls ? "entering" : undefined;
 
   useEffect(() => {
     if (user) preloadNavbarUserDropdown();
@@ -88,12 +90,18 @@ export function Navbar() {
             <Suspense fallback={null}>
               <BlurFade
                 inView
-                data-blur-fade-state={isDesktop && showDesktopControls ? "entering" : undefined}
+                data-blur-fade-state={controlsFadeState}
                 offset={0}
                 blur="0px"
                 delay={0}
                 duration={1}
                 className={cn("flex items-center gap-1.5", !showDesktopControls && "lg:hidden")}
+                onAnimationEnd={(event) => {
+                  if (event.currentTarget === event.target && event.animationName === "blur-fade") {
+                    setControlsFadeSettled(true);
+                  }
+                }}
+                onFocusCapture={() => setControlsFadeSettled(true)}
               >
                 <LocaleSwitcher />
                 <ThemeSwitcher size="icon-sm" radius="full" />
