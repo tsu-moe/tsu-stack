@@ -12,7 +12,6 @@ export function AuthForm({ children, className, disabled, pending, submit }: Aut
   const isClient = useIsClient();
 
   return (
-    // react-doctor-disable-next-line react-doctor/no-prevent-default -- TanStack Form handles credentials after hydration.
     <form
       aria-busy={pending}
       className={className}
