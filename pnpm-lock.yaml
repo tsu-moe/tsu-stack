@@ -213,6 +213,12 @@ catalogs:
     '@inlang/paraglide-js':
       specifier: 3.2.2
       version: 3.2.2
+    '@inlang/plugin-m-function-matcher':
+      specifier: 2.3.3
+      version: 2.3.3
+    '@inlang/plugin-message-format':
+      specifier: 4.5.3
+      version: 4.5.3
     '@lonik/oh-image':
       specifier: 3.5.0
       version: 3.5.0
@@ -473,7 +479,7 @@ importers:
         version: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)'
       vite-plus:
         specifier: 'catalog:'
-        version: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
+        version: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(svelte@5.60.0(@typescript-eslint/types@8.71.0))(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
 
   apps/server:
     dependencies:
@@ -531,7 +537,7 @@ importers:
         version: 7.0.2
       vite-plus:
         specifier: 'catalog:'
-        version: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
+        version: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(svelte@5.60.0(@typescript-eslint/types@8.71.0))(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
 
   apps/web:
     dependencies:
@@ -625,7 +631,7 @@ importers:
         version: 4.3.5(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0))
       '@tanstack/devtools-a11y':
         specifier: 'catalog:'
-        version: 0.3.0(@types/react@19.3.3)(csstype@3.2.3)(react@19.3.1)
+        version: 0.3.0(@types/react@19.3.3)(csstype@3.2.3)(react@19.3.1)(svelte@5.60.0(@typescript-eslint/types@8.71.0))
       '@tanstack/devtools-vite':
         specifier: 'catalog:'
         version: 0.8.7(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0))
@@ -740,7 +746,7 @@ importers:
         version: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)'
       vite-plus:
         specifier: 'catalog:'
-        version: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
+        version: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(svelte@5.60.0(@typescript-eslint/types@8.71.0))(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
 
   packages/auth:
     dependencies:
@@ -761,7 +767,7 @@ importers:
         version: link:../logger
       better-auth:
         specifier: 'catalog:'
-        version: 1.7.29(@tanstack/react-start@1.170.0(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.12)(rollup@4.62.2))(drizzle-kit@1.0.0-rc.5-ab785fc)(drizzle-orm@1.0.0-rc.5-ab785fc(postgres@4.1.1)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(solid-js@1.9.20)
+        version: 1.7.29(@tanstack/react-start@1.170.0(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.12)(rollup@4.62.2))(drizzle-kit@1.0.0-rc.5-ab785fc)(drizzle-orm@1.0.0-rc.5-ab785fc(postgres@4.1.1)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(solid-js@1.9.20)(svelte@5.60.0(@typescript-eslint/types@8.71.0))
       varlock:
         specifier: 'catalog:'
         version: 1.25.0(patch_hash=c7de49de5d4d25c09ad3181bac99218714375df0036e25fc211e0ba8fd5aedfc)
@@ -796,7 +802,7 @@ importers:
         version: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)'
       vite-plus:
         specifier: 'catalog:'
-        version: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
+        version: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(svelte@5.60.0(@typescript-eslint/types@8.71.0))(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
 
   packages/db:
     dependencies:
@@ -844,6 +850,12 @@ importers:
       '@inlang/paraglide-js':
         specifier: 'catalog:'
         version: 3.2.2(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0))(eslint@10.7.0(jiti@2.7.0))(typescript@7.0.2)
+      '@inlang/plugin-m-function-matcher':
+        specifier: 'catalog:'
+        version: 2.3.3(@typescript-eslint/types@8.71.0)
+      '@inlang/plugin-message-format':
+        specifier: 'catalog:'
+        version: 4.5.3
       '@tsu-stack/tsconfig':
         specifier: workspace:*
         version: link:../../tools/tsconfig
@@ -889,7 +901,7 @@ importers:
         version: 7.0.2
       vite-plus:
         specifier: 'catalog:'
-        version: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
+        version: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(svelte@5.60.0(@typescript-eslint/types@8.71.0))(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
 
   packages/seo:
     dependencies:
@@ -911,7 +923,7 @@ importers:
         version: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)'
       vite-plus:
         specifier: 'catalog:'
-        version: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
+        version: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(svelte@5.60.0(@typescript-eslint/types@8.71.0))(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
 
   packages/ui:
     dependencies:
@@ -972,7 +984,7 @@ importers:
     dependencies:
       oxfmt:
         specifier: 0.80.0
-        version: 0.80.0(vite-plus@1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0))
+        version: 0.80.0(svelte@5.60.0(@typescript-eslint/types@8.71.0))(vite-plus@1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(svelte@5.60.0(@typescript-eslint/types@8.71.0))(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0))
     devDependencies:
       '@clack/prompts':
         specifier: 1.9.0
@@ -1015,7 +1027,7 @@ importers:
         version: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)'
       vite-plus:
         specifier: 'catalog:'
-        version: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
+        version: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(svelte@5.60.0(@typescript-eslint/types@8.71.0))(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -1033,7 +1045,7 @@ importers:
         version: 7.0.2
       vite-plus:
         specifier: 'catalog:'
-        version: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
+        version: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(svelte@5.60.0(@typescript-eslint/types@8.71.0))(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
 
   tools/eslint-enforce-module-boundaries:
     dependencies:
@@ -1055,7 +1067,7 @@ importers:
         version: 7.0.2
       vite-plus:
         specifier: 'catalog:'
-        version: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
+        version: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(svelte@5.60.0(@typescript-eslint/types@8.71.0))(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
 
   tools/tsconfig: {}
 
@@ -1067,7 +1079,7 @@ importers:
     devDependencies:
       vite-plus:
         specifier: 'catalog:'
-        version: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
+        version: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(svelte@5.60.0(@typescript-eslint/types@8.71.0))(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
 
 packages:
 
@@ -2028,8 +2040,18 @@ packages:
       vite:
         optional: true
 
+  '@inlang/plugin-m-function-matcher@2.3.3':
+    resolution: {integrity: sha512-WoMECm09zxlBOE4AxPGzaIQHz4KfSw7qH7akvSoP6K3gJ0WuNQf/wEH1FQPyZ0UFaeG4rycjNgKcopLcjaj8tw==}
+
+  '@inlang/plugin-message-format@4.5.3':
+    resolution: {integrity: sha512-6rEkx02uEbnOtCTzFS6pCWqD1KXZyPJbsxK+D3pbDWMViAM54rG8HbQjBKQ2o06vyLgRqOyWPDQjddWGGIvZJA==}
+
   '@inlang/recommend-sherlock@0.2.1':
     resolution: {integrity: sha512-ckv8HvHy/iTqaVAEKrr+gnl+p3XFNwe5D2+6w6wJk2ORV2XkcRkKOJ/XsTUJbPSiyi4PI+p+T3bqbmNx/rDUlg==}
+
+  '@inlang/sdk@4.0.3':
+    resolution: {integrity: sha512-ajOudqasLcSU1AI00oDhL2zd3u5I4cq5vwn3yu4nnFqEM1sZDgAFK5AY8jID7sh5Lomk+obrCiwpPR3omKPITw==}
+    engines: {node: '>=20.0.0'}
 
   '@inlang/sdk@4.2.0':
     resolution: {integrity: sha512-Cmaqvn34wsxiF27318Zw2rg+017HHNJWV5MH8rfyVKVANZNpzlztxzRbFienE/gASMLD8oluYHHolIb/p6Egrw==}
@@ -2077,6 +2099,9 @@ packages:
     resolution: {integrity: sha512-jRVXr+zsVHxzDXRoh+CDeXzvCsFJ6uiHhqqNQ26Cw9ZsZ3D6nqPUBt1gGVtj2ZPmRL3a9Uk1v8D1aJ8/I12Dow==}
     peerDependencies:
       solid-js: ^1.8.8
+
+  '@lix-js/sdk@0.19.0':
+    resolution: {integrity: sha512-ks7hKZdJGH0APlSLWtFYCXDO3yIoleoPqzLgkZYtMbaiWRN2Ih772tNGGBZFLKbutq6DuNRwcjNkG94KqWRbBA==}
 
   '@lix-js/sdk@0.20.1':
     resolution: {integrity: sha512-oscOFP8Cr1My6Wh2KVYC9+aJ1mHs+d7vnD+7PPJaA4L+Y1FR37Sm99SrFGfvUizaj/XtRi2GlDF2IOFt9iXMNQ==}
@@ -3684,6 +3709,11 @@ packages:
   '@standard-server/shared@0.16.0':
     resolution: {integrity: sha512-biBTEcL1dbAOW8ou5DorzWNPmMZyXmu9CpxHd724RbrKvqo91fpzrJrS8QoyGUIr7hbgR8xHqejL6GYM6za6Dw==}
 
+  '@sveltejs/acorn-typescript@1.0.13':
+    resolution: {integrity: sha512-wgKggnhZVL9Bfx1OaKKTrYY9BFRk6C8UAkQNUcIv1+llzYrIqy+RZm5HPKzn0NpEBvTVhTqB4kQyllZywsRBRQ==}
+    peerDependencies:
+      acorn: ^8.9.0
+
   '@swc/helpers@0.5.23':
     resolution: {integrity: sha512-5lSsMOTXURePglDfvuAQUqkGek9Hg2kksOYay2m0+XR++b2NWYL/4sWyuvVBIs8oKnJaxkdi9whaL/sqN13afw==}
 
@@ -4808,6 +4838,11 @@ packages:
     engines: {node: '>=0.4.0'}
     hasBin: true
 
+  acorn@8.19.0:
+    resolution: {integrity: sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==}
+    engines: {node: '>=0.4.0'}
+    hasBin: true
+
   ajv@6.15.0:
     resolution: {integrity: sha512-fgFx7Hfoq60ytK2c7DhnF8jIvzYgOMxfugjLOSMHjLIPgenqa7S7oaagATUq99mV6IYvN2tRmC0wnTYX6iPbMw==}
 
@@ -4847,6 +4882,10 @@ packages:
   aria-query@5.3.0:
     resolution: {integrity: sha512-b0P0sZPKtyu8HkeRAfCq0IfURZK+SuwMjY1UXGBU27wpAiTwQAIlq56IbIO+ytk/JjS1fMR14ee5WBBfKi5J6A==}
 
+  aria-query@5.3.1:
+    resolution: {integrity: sha512-Z/ZeOgVl7bcSYZ/u/rh0fOpvEpq//LZmdbkXyc7syVzjPAhfOa9ebsdTSjEBDU4vs5nC98Kfduj1uFo0qyET3g==}
+    engines: {node: '>= 0.4'}
+
   array-timsort@1.0.3:
     resolution: {integrity: sha512-/+3GRL7dDAGEfM6TseQk/U+mi18TU2Ms9I3UlLdUMhz2hbvGNTKdj9xniwXfUqgYhHxRx0+8UnKkvlNwVU+cWQ==}
 
@@ -4861,6 +4900,10 @@ packages:
   axe-core@4.12.1:
     resolution: {integrity: sha512-s7iGf5GaVMxEG0ENN9x+xTr7GFZCb1ZP/1uATUpCEK2X78nDB3RwbtFCo9pGAf9ru+VwoQ464DkaLEeRM08wJA==}
     engines: {node: '>=4'}
+
+  axobject-query@4.1.0:
+    resolution: {integrity: sha512-qIj0G9wZbMGNLjLmg1PT6v2mE9AH2zlnADJD/2tC6E00hgmhUOfEB6greHPAfLRSufHqROIUTkw6E+M3lH0PTQ==}
+    engines: {node: '>= 0.4'}
 
   babel-dead-code-elimination@1.0.12:
     resolution: {integrity: sha512-GERT7L2TiYcYDtYk1IpD+ASAYXjKbLTDPhBtYj7X1NuRMDTMtAx9kyBenub1Ev41lo91OHCKdmP+egTDmfQ7Ig==}
@@ -5175,6 +5218,10 @@ packages:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
 
+  devalue@6.0.4:
+    resolution: {integrity: sha512-8L3d5HaKt6/wnWKRtwmJu7qrLM6YiGb6mxktIFfgjQzQzIAR5vAZdHioZv/252Pp4SN/xu47oxe7RlwoZzWTTA==}
+    engines: {node: '>=18'}
+
   devlop@1.1.0:
     resolution: {integrity: sha512-RWmIqhcFf1lRYBvNmr7qTNuyCt/7/ns2jbpp1+PalgE/rDQcBT0fioSMUpJ93irlUhC5hrg4cYqe6U+0ImW0rA==}
 
@@ -5431,6 +5478,9 @@ packages:
       jiti:
         optional: true
 
+  esm-env@1.2.2:
+    resolution: {integrity: sha512-Epxrv+Nr/CaL4ZcFGPJIYLWFom+YeV1DqMLHJoEd9SYRxNbaFruBwfEX/kkHUJf55j2+TUbmDcmuilbP1TmXHA==}
+
   espree@11.2.0:
     resolution: {integrity: sha512-7p3DrVEIopW1B1avAGLuCSh1jubc01H2JHc8B4qqGblmg5gI9yumBgACjWo4JlIc04ufug4xJ3SQI8HkS/Rgzw==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
@@ -5443,6 +5493,14 @@ packages:
   esquery@1.7.0:
     resolution: {integrity: sha512-Ap6G0WQwcU/LHsvLwON1fAQX9Zp0A2Y6Y/cJBl9r/JbW90Zyg4/zbG6zzKa2OTALELarYHmKu0GhpM5EO+7T0g==}
     engines: {node: '>=0.10'}
+
+  esrap@2.4.2:
+    resolution: {integrity: sha512-WpVZsWnSheHBy+fGrO/0duwnbe6ODZH1QyBbjupreSCJGojaBWRncrq+HVeIJ8eHQjEwSJg9hC4yPJyNVOrpqg==}
+    peerDependencies:
+      '@typescript-eslint/types': ^8.2.0
+    peerDependenciesMeta:
+      '@typescript-eslint/types':
+        optional: true
 
   esrecurse@4.3.0:
     resolution: {integrity: sha512-KmfKL3b6G+RXvP8N1vr3Tq1kL/oCFgn2NYXEtqP8/L3pKapUA4G8cFVaoF3SU323CD4XypR/ffioHmkti6/Tag==}
@@ -5772,6 +5830,9 @@ packages:
     resolution: {integrity: sha512-+Pgi+vMuUNkJyExiMBt5IlFoMyKnr5zhJ4Uspz58WOhBF5QoIZkFyNHIbBAtHwzVAgk5RtndVNsDRN61/mmDqg==}
     engines: {node: '>=12'}
 
+  is-reference@3.0.3:
+    resolution: {integrity: sha512-ixkJoqQvAP88E6wLydLGGqCJsrFUnqoH6HnaczB8XmDH1oaWU+xxdptvikTgaEhtZ53Ky6YXiBuUI2WXLMCwjw==}
+
   is-stream@4.0.1:
     resolution: {integrity: sha512-Dnz92NInDqYckGEUJv689RbRiTSEHCQ7wOVeALbkOz999YpqT46yMRIGtSNl2iCL1waAZSx40+h59NV/EwzV/A==}
     engines: {node: '>=18'}
@@ -5929,6 +5990,9 @@ packages:
 
   lines-and-columns@1.2.4:
     resolution: {integrity: sha512-7ylylesZQ/PV29jhEDl3Ufjo6ZX7gCqJr5F7PKrqc93v7fzSymt1BpwEU8nAUXs8qzzvqhbjhK5QZg6Mt/HkBg==}
+
+  locate-character@3.0.0:
+    resolution: {integrity: sha512-SW13ws7BjaeJ6p7Q6CO2nchbYEc3X3J6WrmTTDto7yMPqVSZTUyY5Tjbid+Ab8gLnATtygYtiDIJGQRRn2ZOiA==}
 
   locate-path@6.0.0:
     resolution: {integrity: sha512-iPZK6eYjbxRu3uB4/WZ3EsEIMJFMqAoopl3R+zuq0UjcAm/MO6KCweDgPfP3elTztoKP3KtnVHxTn2NHBSDVUw==}
@@ -6585,6 +6649,10 @@ packages:
     resolution: {integrity: sha512-H+ue8Zo4vJmV2nRjpx86P35lzwDT3nItnIsocgumgr0hHMQ+ZGq5vrERg9kJBo5AWGmxZDhzDo+WVIJqkB0cGA==}
     engines: {node: '>=16'}
 
+  svelte@5.60.0:
+    resolution: {integrity: sha512-bDTfmx+ShVS/q+spRLZ5DEHGzdOivIMlWzapnDO/SonFmL5QhRPhs6E/RsnkIyjLYwFCctXlre0uFLFUQGoKmQ==}
+    engines: {node: '>=18'}
+
   tagged-tag@1.0.0:
     resolution: {integrity: sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng==}
     engines: {node: '>=20'}
@@ -6960,6 +7028,9 @@ packages:
     resolution: {integrity: sha512-XrBh9ZiQK5mJVRxZBAvD6LwRyAYrK3MFtH3+onyuxFL5hFD44EC3QOmIC1FjTj6H2MMwq46/NAI+NZxLZPZgxg==}
     engines: {node: '>=14.18.0'}
     deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
+
+  zimmerframe@1.1.5:
+    resolution: {integrity: sha512-msJxIvYDYcoNL+PJsu+7qmpDWsYmAxTY+2TNYXXF0hzBzBk0BMecOqDOG/EckUoKCuKwObfbugIl8QpqHDXeFA==}
 
   zod-validation-error@4.0.2:
     resolution: {integrity: sha512-Q6/nZLe6jxuU80qb/4uJ4t5v2VEZ44lzQjPDhYJNztRQ4wyWc6VF3D3Kb/fAuPetZQnhS3hnajCf9CsWesghLQ==}
@@ -7762,9 +7833,29 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
+  '@inlang/plugin-m-function-matcher@2.3.3(@typescript-eslint/types@8.71.0)':
+    dependencies:
+      '@babel/parser': 7.29.8
+      '@inlang/sdk': 4.0.3
+      svelte: 5.60.0(@typescript-eslint/types@8.71.0)
+    transitivePeerDependencies:
+      - '@typescript-eslint/types'
+
+  '@inlang/plugin-message-format@4.5.3':
+    dependencies:
+      '@inlang/sdk': 4.0.3
+      '@sinclair/typebox': 0.31.30
+
   '@inlang/recommend-sherlock@0.2.1':
     dependencies:
       comment-json: 4.6.2
+
+  '@inlang/sdk@4.0.3':
+    dependencies:
+      '@lix-js/sdk': 0.19.0
+      '@sinclair/typebox': 0.31.30
+      kysely: 0.29.9
+      uuid: 14.0.1
 
   '@inlang/sdk@4.2.0':
     dependencies:
@@ -7832,6 +7923,12 @@ snapshots:
       '@solid-primitives/refs': 1.1.4(solid-js@1.9.20)
       '@solid-primitives/utils': 6.4.1(solid-js@1.9.20)
       solid-js: 1.9.20
+
+  '@lix-js/sdk@0.19.0':
+    dependencies:
+      '@bytecodealliance/jco-transpile': 0.13.0
+      binaryen: 130.0.0
+      fflate: 0.8.3
 
   '@lix-js/sdk@0.20.1':
     dependencies:
@@ -8840,6 +8937,10 @@ snapshots:
 
   '@standard-server/shared@0.16.0': {}
 
+  '@sveltejs/acorn-typescript@1.0.13(acorn@8.19.0)':
+    dependencies:
+      acorn: 8.19.0
+
   '@swc/helpers@0.5.23':
     dependencies:
       tslib: 2.8.1
@@ -8912,11 +9013,11 @@ snapshots:
       tailwindcss: 4.3.5
       vite: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)'
 
-  '@tanstack/devtools-a11y@0.3.0(@types/react@19.3.3)(csstype@3.2.3)(react@19.3.1)':
+  '@tanstack/devtools-a11y@0.3.0(@types/react@19.3.3)(csstype@3.2.3)(react@19.3.1)(svelte@5.60.0(@typescript-eslint/types@8.71.0))':
     dependencies:
       '@solidjs/web': 2.0.4(solid-js@2.0.4)
       '@tanstack/devtools-ui': 0.8.0(csstype@3.2.3)
-      '@tanstack/devtools-utils': 0.8.0(@solidjs/web@2.0.4(solid-js@2.0.4))(@types/react@19.3.3)(react@19.3.1)(solid-js@2.0.4)
+      '@tanstack/devtools-utils': 0.8.0(@solidjs/web@2.0.4(solid-js@2.0.4))(@types/react@19.3.3)(react@19.3.1)(solid-js@2.0.4)(svelte@5.60.0(@typescript-eslint/types@8.71.0))
       '@types/react': 19.3.3
       axe-core: 4.12.1
       goober: 2.1.19(csstype@3.2.3)
@@ -8982,12 +9083,13 @@ snapshots:
       react: 19.3.1
       solid-js: 1.9.20
 
-  '@tanstack/devtools-utils@0.8.0(@solidjs/web@2.0.4(solid-js@2.0.4))(@types/react@19.3.3)(react@19.3.1)(solid-js@2.0.4)':
+  '@tanstack/devtools-utils@0.8.0(@solidjs/web@2.0.4(solid-js@2.0.4))(@types/react@19.3.3)(react@19.3.1)(solid-js@2.0.4)(svelte@5.60.0(@typescript-eslint/types@8.71.0))':
     optionalDependencies:
       '@solidjs/web': 2.0.4(solid-js@2.0.4)
       '@types/react': 19.3.3
       react: 19.3.1
       solid-js: 2.0.4
+      svelte: 5.60.0(@typescript-eslint/types@8.71.0)
 
   '@tanstack/devtools-vite@0.8.7(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0))':
     dependencies:
@@ -9866,6 +9968,8 @@ snapshots:
 
   acorn@8.17.0: {}
 
+  acorn@8.19.0: {}
+
   ajv@6.15.0:
     dependencies:
       fast-deep-equal: 3.1.3
@@ -9900,6 +10004,8 @@ snapshots:
     dependencies:
       dequal: 2.0.3
 
+  aria-query@5.3.1: {}
+
   array-timsort@1.0.3: {}
 
   assertion-error@2.0.1: {}
@@ -9907,6 +10013,8 @@ snapshots:
   astring@1.9.0: {}
 
   axe-core@4.12.1: {}
+
+  axobject-query@4.1.0: {}
 
   babel-dead-code-elimination@1.0.12:
     dependencies:
@@ -9928,7 +10036,7 @@ snapshots:
 
   baseline-browser-mapping@2.11.28: {}
 
-  better-auth@1.7.29(@tanstack/react-start@1.170.0(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.12)(rollup@4.62.2))(drizzle-kit@1.0.0-rc.5-ab785fc)(drizzle-orm@1.0.0-rc.5-ab785fc(postgres@4.1.1)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(solid-js@1.9.20):
+  better-auth@1.7.29(@tanstack/react-start@1.170.0(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.12)(rollup@4.62.2))(drizzle-kit@1.0.0-rc.5-ab785fc)(drizzle-orm@1.0.0-rc.5-ab785fc(postgres@4.1.1)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(solid-js@1.9.20)(svelte@5.60.0(@typescript-eslint/types@8.71.0)):
     dependencies:
       '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.29.9)(nanostores@1.4.0)
       '@better-auth/drizzle-adapter': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.3)(kysely@0.29.9)(nanostores@1.4.0))(@better-auth/utils@0.5.1)(drizzle-orm@1.0.0-rc.5-ab785fc(postgres@4.1.1)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))
@@ -9954,6 +10062,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       solid-js: 1.9.20
+      svelte: 5.60.0(@typescript-eslint/types@8.71.0)
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
@@ -10180,6 +10289,8 @@ snapshots:
 
   detect-libc@2.1.2: {}
 
+  devalue@6.0.4: {}
+
   devlop@1.1.0:
     dependencies:
       dequal: 2.0.3
@@ -10371,6 +10482,8 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  esm-env@1.2.2: {}
+
   espree@11.2.0:
     dependencies:
       acorn: 8.17.0
@@ -10382,6 +10495,12 @@ snapshots:
   esquery@1.7.0:
     dependencies:
       estraverse: 5.3.0
+
+  esrap@2.4.2(@typescript-eslint/types@8.71.0):
+    dependencies:
+      '@jridgewell/sourcemap-codec': 1.6.0
+    optionalDependencies:
+      '@typescript-eslint/types': 8.71.0
 
   esrecurse@4.3.0:
     dependencies:
@@ -10654,6 +10773,10 @@ snapshots:
 
   is-plain-obj@4.1.0: {}
 
+  is-reference@3.0.3:
+    dependencies:
+      '@types/estree': 1.0.9
+
   is-stream@4.0.1: {}
 
   is-unicode-supported@2.1.0: {}
@@ -10766,6 +10889,8 @@ snapshots:
       lightningcss-win32-x64-msvc: 1.33.0
 
   lines-and-columns@1.2.4: {}
+
+  locate-character@3.0.0: {}
 
   locate-path@6.0.0:
     dependencies:
@@ -11324,7 +11449,7 @@ snapshots:
       '@oxc-transform-react/binding-win32-ia32-msvc': 0.156.0
       '@oxc-transform-react/binding-win32-x64-msvc': 0.156.0
 
-  oxfmt@0.79.0(vite-plus@1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)):
+  oxfmt@0.79.0(svelte@5.60.0(@typescript-eslint/types@8.71.0))(vite-plus@1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(svelte@5.60.0(@typescript-eslint/types@8.71.0))(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)):
     dependencies:
       tinypool: 2.2.0
     optionalDependencies:
@@ -11347,9 +11472,10 @@ snapshots:
       '@oxfmt/binding-win32-arm64-msvc': 0.79.0
       '@oxfmt/binding-win32-ia32-msvc': 0.79.0
       '@oxfmt/binding-win32-x64-msvc': 0.79.0
-      vite-plus: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
+      svelte: 5.60.0(@typescript-eslint/types@8.71.0)
+      vite-plus: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(svelte@5.60.0(@typescript-eslint/types@8.71.0))(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
 
-  oxfmt@0.80.0(vite-plus@1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)):
+  oxfmt@0.80.0(svelte@5.60.0(@typescript-eslint/types@8.71.0))(vite-plus@1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(svelte@5.60.0(@typescript-eslint/types@8.71.0))(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)):
     dependencies:
       tinypool: 2.2.0
     optionalDependencies:
@@ -11372,7 +11498,8 @@ snapshots:
       '@oxfmt/binding-win32-arm64-msvc': 0.80.0
       '@oxfmt/binding-win32-ia32-msvc': 0.80.0
       '@oxfmt/binding-win32-x64-msvc': 0.80.0
-      vite-plus: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
+      svelte: 5.60.0(@typescript-eslint/types@8.71.0)
+      vite-plus: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(svelte@5.60.0(@typescript-eslint/types@8.71.0))(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
 
   oxlint-plugin-react-doctor@0.9.23:
     dependencies:
@@ -11383,7 +11510,7 @@ snapshots:
       lightningcss: 1.33.0
       oxc-parser: 0.148.0
 
-  oxlint@1.94.0(vite-plus@1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)):
+  oxlint@1.94.0(vite-plus@1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(svelte@5.60.0(@typescript-eslint/types@8.71.0))(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)):
     optionalDependencies:
       '@oxlint/binding-android-arm-eabi': 1.94.0
       '@oxlint/binding-android-arm64': 1.94.0
@@ -11404,7 +11531,7 @@ snapshots:
       '@oxlint/binding-win32-arm64-msvc': 1.94.0
       '@oxlint/binding-win32-ia32-msvc': 1.94.0
       '@oxlint/binding-win32-x64-msvc': 1.94.0
-      vite-plus: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
+      vite-plus: 1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(svelte@5.60.0(@typescript-eslint/types@8.71.0))(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)
 
   p-limit@3.1.0:
     dependencies:
@@ -11813,6 +11940,26 @@ snapshots:
     dependencies:
       copy-anything: 4.1.0
 
+  svelte@5.60.0(@typescript-eslint/types@8.71.0):
+    dependencies:
+      '@jridgewell/remapping': 2.3.5
+      '@jridgewell/sourcemap-codec': 1.6.0
+      '@sveltejs/acorn-typescript': 1.0.13(acorn@8.19.0)
+      '@types/estree': 1.0.9
+      acorn: 8.19.0
+      aria-query: 5.3.1
+      axobject-query: 4.1.0
+      clsx: 2.1.1
+      devalue: 6.0.4
+      esm-env: 1.2.2
+      esrap: 2.4.2(@typescript-eslint/types@8.71.0)
+      is-reference: 3.0.3
+      locate-character: 3.0.0
+      magic-string: 0.30.21
+      zimmerframe: 1.1.5
+    transitivePeerDependencies:
+      - '@typescript-eslint/types'
+
   tagged-tag@1.0.0: {}
 
   tailwind-variants@4.1.0: {}
@@ -12026,7 +12173,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.3
 
-  vite-plus@1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0):
+  vite-plus@1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(svelte@5.60.0(@typescript-eslint/types@8.71.0))(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0):
     dependencies:
       '@oxc-project/runtime': 0.159.0
       '@oxc-project/types': 0.159.0
@@ -12038,8 +12185,8 @@ snapshots:
       '@vitest/snapshot': 5.1.1
       '@vitest/spy': 5.1.1
       '@vitest/utils': 5.1.1
-      oxfmt: 0.79.0(vite-plus@1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0))
-      oxlint: 1.94.0(vite-plus@1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0))
+      oxfmt: 0.79.0(svelte@5.60.0(@typescript-eslint/types@8.71.0))(vite-plus@1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(svelte@5.60.0(@typescript-eslint/types@8.71.0))(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0))
+      oxlint: 1.94.0(vite-plus@1.8.0(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(@vitest/ui@5.1.1)(esbuild@0.28.1)(jiti@2.7.0)(playwright@1.65.1)(publint@0.3.25)(svelte@5.60.0(@typescript-eslint/types@8.71.0))(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0))
       tsrs: 7.1.0-beta.tsrs4
       vite: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0)'
       vitest: 5.1.1(@types/node@26.6.11)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(@typescript/native-preview@7.0.0-dev.20260707.2)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.0))
@@ -12191,6 +12338,8 @@ snapshots:
     dependencies:
       '@yuku-toolchain/types': 0.19.0
       yuku-core: 0.19.0
+
+  zimmerframe@1.1.5: {}
 
   zod-validation-error@4.0.2(zod@4.6.7):
     dependencies:
