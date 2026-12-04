@@ -11,7 +11,7 @@ import { getHomeFaq, HomePage } from "@/pages/home";
 import { publicMarkdownPaths } from "@/config/app.config";
 
 export const Route = createFileRoute("/{-$locale}/(root-layout)/")({
-  staticData: { sitemap: { lastModified: sitemapDate("2026-12-02") } },
+  staticData: { sitemap: { lastModified: sitemapDate("2026-12-04") } },
   head: ({ params }) =>
     generateAppSeo({
       alternates: {

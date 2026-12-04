@@ -17,10 +17,6 @@
   --font-heading: var(--font-sans);
 }
 
-@utility home-container {
-  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
-}
-
 @layer components {
   @media (width < 64rem) {
     html:has([data-slot="mobile-site-nav"]:not([hidden])) {
