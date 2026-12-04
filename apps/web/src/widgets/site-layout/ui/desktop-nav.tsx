@@ -14,7 +14,7 @@ import {
 import { LogoIcon } from "@/shared/assets/brand/logo-icon";
 
 import { getHomeNavigation } from "@/widgets/site-layout/config/nav-links.config";
-import { type LinkItemType } from "@/widgets/site-layout/types";
+import { type SiteLayoutLinkItem } from "@/widgets/site-layout/types";
 
 import { HomeNavigationLink } from "./home-navigation-link";
 
@@ -66,7 +66,7 @@ export function DesktopNav() {
   );
 }
 
-function NavColumn({ title, items }: { title: string; items: LinkItemType[] }) {
+function NavColumn({ title, items }: { title: string; items: SiteLayoutLinkItem[] }) {
   if (items.length === 0) return null;
   return (
     <div className="flex min-w-0 flex-col gap-0.5">

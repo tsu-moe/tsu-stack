@@ -13,7 +13,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <main className="min-h-dvh lg:grid lg:grid-cols-2">
       <div className="grid min-h-dvh grid-rows-[auto_1fr_auto] pb-6 sm:pb-8 lg:gap-6 lg:p-10">
-        <div className="home-container flex h-14 items-center lg:contents">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center px-5 sm:px-8 lg:contents">
           <Link
             aria-label={m.navbar__home({ siteName: appConfig.site.shortName })}
             className="inline-flex justify-self-start rounded-sm focus-visible:outline-2 focus-visible:outline-ring"

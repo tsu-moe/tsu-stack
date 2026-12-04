@@ -69,7 +69,7 @@ export function Navbar() {
           scrolled && "border-border/70"
         )}
       >
-        <div className="home-container flex h-14 items-center justify-between gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">
           <HomeNavigationLink
             href="/"
             className="inline-flex shrink-0 justify-self-start rounded-sm transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-ring"
@@ -82,7 +82,7 @@ export function Navbar() {
               <DesktopNav />
             </Hydrate>
           </div>
-          <div className="flex items-center justify-end gap-1.5">
+          <div className="-me-2 flex items-center justify-end gap-1.5">
             <LocaleSwitcher />
             <ThemeSwitcher size="icon-sm" radius="full" />
             {user ? (

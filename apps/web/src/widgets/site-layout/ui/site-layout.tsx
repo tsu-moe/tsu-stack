@@ -8,7 +8,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
     <>
       <Navbar />
       <main>
-        <div className="home-container">{children}</div>
+        <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">{children}</div>
       </main>
       <Footer />
     </>

@@ -16,7 +16,7 @@ import {
 
 import { m } from "@tsu-stack/i18n/messages";
 
-import { type LinkItemType } from "@/widgets/site-layout/types";
+import { type SiteLayoutLinkItem } from "@/widgets/site-layout/types";
 
 import { apiLinks, githubRepositoryUrl, projectIdentity } from "@/config/app.config";
 
@@ -25,7 +25,7 @@ export const desktopNavMediaQuery = "(min-width: 64rem)";
 export function getHomeNavigation() {
   const { documentationUrl, repositoryUrl } = projectIdentity;
   const source = githubRepositoryUrl && `${githubRepositoryUrl}/tree/HEAD`;
-  const application: LinkItemType[] = source
+  const application: SiteLayoutLinkItem[] = source
     ? [
         {
           label: m.navbar__web_app(),
@@ -47,7 +47,7 @@ export function getHomeNavigation() {
         }
       ]
     : [];
-  const foundations: LinkItemType[] = source
+  const foundations: SiteLayoutLinkItem[] = source
     ? [
         {
           label: m.navbar__database(),
@@ -69,7 +69,7 @@ export function getHomeNavigation() {
         }
       ]
     : [];
-  const guides: LinkItemType[] = [
+  const guides: SiteLayoutLinkItem[] = [
     ...(documentationUrl
       ? [
           {
@@ -81,7 +81,7 @@ export function getHomeNavigation() {
       : []),
     { label: m.navbar__faq(), href: "#faq", icon: <CircleHelpIcon /> }
   ];
-  const project: LinkItemType[] = githubRepositoryUrl
+  const project: SiteLayoutLinkItem[] = githubRepositoryUrl
     ? [
         {
           label: m.navbar__issues(),

@@ -1,6 +1,6 @@
 import { cn } from "@tsu-stack/ui/lib/utils";
 
-import { type LinkItemType } from "@/widgets/site-layout/types";
+import { type SiteLayoutLinkItem } from "@/widgets/site-layout/types";
 
 import { HomeNavigationLink } from "./home-navigation-link";
 
@@ -10,7 +10,7 @@ export function NavLinkItem({
   className,
   href,
   ...props
-}: React.ComponentProps<"a"> & Pick<LinkItemType, "href" | "icon" | "label">) {
+}: React.ComponentProps<"a"> & Pick<SiteLayoutLinkItem, "href" | "icon" | "label">) {
   return (
     <HomeNavigationLink
       className={cn(
