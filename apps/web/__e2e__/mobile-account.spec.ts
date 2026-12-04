@@ -18,6 +18,9 @@ test("waits for the session before showing the mobile account action", async ({ 
   try {
     await page.goto("./");
     await sessionRequest;
+    const header = page.getByRole("banner");
+    await expect(header.getByRole("button", { name: "Switch language" })).toBeVisible();
+    await expect(header.getByRole("button", { name: "Toggle theme" })).toBeVisible();
     await page.getByRole("button", { name: "Toggle menu" }).click();
     await expect(menu).toBeVisible();
     await expect(menu.getByRole("link", { name: "Get Started" })).toHaveCount(0);

@@ -29,14 +29,21 @@
   }
 
   .ogl-background {
-    background-color: #a34e35;
-    background-image:
-      radial-gradient(ellipse at 14% 2%, #f2b596, transparent 67%),
-      linear-gradient(135deg, #d88a68, #a34e35 51%, #170d09);
+    background: #a34e35 url("../assets/ogl-background.webp") center / 100% 100% no-repeat;
+  }
+
+  @media (width >= 64rem) {
+    .ogl-background {
+      background-image: url("../assets/ogl-background-desktop.webp");
+    }
+  }
+
+  .ogl-background[data-snapshot="portrait"] {
+    background-image: url("../assets/ogl-background-portrait.webp");
   }
 
   .ogl-background:has(> canvas) {
-    /* Composite the gradient and canvas together before the panel clips their rounded edges. */
+    /* Composite the snapshot and canvas together before the panel clips their rounded edges. */
     mask-image: linear-gradient(black, black);
   }
 
@@ -46,11 +53,5 @@
 
   .ogl-background > canvas[data-ready] {
     opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .ogl-background > canvas:not([data-reused]) {
-    transition: opacity 240ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 }
