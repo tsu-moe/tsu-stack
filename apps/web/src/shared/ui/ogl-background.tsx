@@ -5,10 +5,12 @@ let parkedBackground: ReturnType<typeof mountOglBackground>;
 
 export function OglBackground({
   reuseOnNavigation = false,
-  deferUntilIdle = false
+  deferUntilIdle = false,
+  snapshot = "landscape"
 }: {
   reuseOnNavigation?: boolean;
   deferUntilIdle?: boolean;
+  snapshot?: "landscape" | "portrait";
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -51,7 +53,7 @@ export function OglBackground({
       parkedBackground = undefined;
     };
 
-    // A warm canvas can fit and draw in the new panel before its first paint.
+    // A warm canvas can draw the opening frame in the new panel before its first paint.
     reuseBackground();
 
     const syncBackground = () => {
@@ -76,9 +78,7 @@ export function OglBackground({
             ogl = module;
             syncBackground();
           })
-          .catch(() => {
-            // The server-rendered gradient remains available if the chunk fails to load.
-          });
+          .catch(() => undefined);
       }
 
       background?.setVisible(playing);
@@ -90,7 +90,7 @@ export function OglBackground({
 
       if (!ogl || attempted || mountFrame) return;
       const oglModule = ogl;
-      // Let the browser paint the static gradient before compiling shaders.
+      // Let the browser paint the snapshot before compiling shaders.
       mountFrame = requestAnimationFrame(() => {
         mountFrame = requestAnimationFrame(() => {
           mountFrame = 0;
@@ -157,7 +157,12 @@ export function OglBackground({
   }, [reuseOnNavigation, deferUntilIdle]);
 
   return (
-    <div ref={containerRef} aria-hidden="true" className="ogl-background pointer-events-none absolute inset-0 -z-10" />
+    <div
+      ref={containerRef}
+      aria-hidden="true"
+      data-snapshot={snapshot}
+      className="ogl-background pointer-events-none absolute inset-0 -z-10"
+    />
   );
 }
 
@@ -236,9 +241,10 @@ void main() {
 
 const PIXEL_BUDGET = 1280 * 720;
 const FRAME_INTERVAL_MS = 1000 / 30;
+const LOOP_DURATION_MS = 12_000;
+const FADE_DURATION_MS = 500;
 
 function getDrawingBufferSize(container: HTMLDivElement, devicePixelRatio: number) {
-  // Read the fractional layout size before any transforms are applied.
   const styles = getComputedStyle(container);
   const width = Number.parseFloat(styles.width);
   const height = Number.parseFloat(styles.height);
@@ -268,8 +274,10 @@ function mountOglBackground(container: HTMLDivElement, ogl: typeof Ogl) {
   let visible = false;
   let disposed = false;
   let playbackFrame = 0;
-  let revealFrame = 0;
   let lastDraw = 0;
+  let resumedAt = 0;
+  let elapsedPlayback = 0;
+  let drawnLoop = 0;
   const resolution = { value: new Float32Array(2) };
   const time = { value: 0 };
 
@@ -277,7 +285,6 @@ function mountOglBackground(container: HTMLDivElement, ogl: typeof Ogl) {
     if (disposed) return;
     disposed = true;
     cancelAnimationFrame(playbackFrame);
-    cancelAnimationFrame(revealFrame);
     resizeObserver?.disconnect();
     host = null;
     canvas.removeEventListener("webglcontextlost", dispose);
@@ -318,6 +325,12 @@ function mountOglBackground(container: HTMLDivElement, ogl: typeof Ogl) {
     if (visible && !disposed && updateSize()) draw();
   }
 
+  function setLoopOpacity(loopTime: number) {
+    const fade = Math.min(loopTime, LOOP_DURATION_MS - loopTime, FADE_DURATION_MS) / FADE_DURATION_MS;
+    const opacity = String(fade * fade * (3 - 2 * fade));
+    if (canvas.style.opacity !== opacity) canvas.style.opacity = opacity;
+  }
+
   function animate(now: number) {
     if (window.devicePixelRatio !== devicePixelRatio) {
       resize();
@@ -327,7 +340,16 @@ function mountOglBackground(container: HTMLDivElement, ogl: typeof Ogl) {
     if (elapsed >= FRAME_INTERVAL_MS) {
       const frameTime = elapsed - (elapsed % FRAME_INTERVAL_MS);
       lastDraw += frameTime;
-      time.value += Math.min(frameTime, 40) / 1000;
+      const playbackTime = elapsedPlayback + now - resumedAt;
+      const loop = Math.floor(playbackTime / LOOP_DURATION_MS);
+      if (loop === drawnLoop) {
+        time.value += Math.min(frameTime, 40) / 1000;
+        setLoopOpacity(playbackTime % LOOP_DURATION_MS);
+      } else {
+        drawnLoop = loop;
+        time.value = 0;
+        setLoopOpacity(0);
+      }
       draw();
     }
     if (!disposed) playbackFrame = requestAnimationFrame(animate);
@@ -336,13 +358,15 @@ function mountOglBackground(container: HTMLDivElement, ogl: typeof Ogl) {
   function setVisible(next: boolean) {
     if (disposed || visible === next) return;
     visible = next;
-    if (visible) {
+    if (next) {
       resize();
       if (disposed) return;
-      lastDraw = performance.now();
+      resumedAt = performance.now();
+      lastDraw = resumedAt;
       playbackFrame = requestAnimationFrame(animate);
     } else {
       cancelAnimationFrame(playbackFrame);
+      elapsedPlayback += performance.now() - resumedAt;
     }
   }
 
@@ -378,6 +402,7 @@ function mountOglBackground(container: HTMLDivElement, ogl: typeof Ogl) {
     mesh = new ogl.Mesh(gl, { geometry, program });
     updateResolution();
     canvas.className = "block size-full";
+    setLoopOpacity(0);
     canvas.addEventListener("webglcontextlost", dispose);
     container.append(canvas);
     draw();
@@ -386,9 +411,7 @@ function mountOglBackground(container: HTMLDivElement, ogl: typeof Ogl) {
       return;
     }
 
-    revealFrame = requestAnimationFrame(() => {
-      if (!disposed) canvas.dataset.ready = "";
-    });
+    canvas.dataset.ready = "";
     if (typeof ResizeObserver !== "undefined") {
       resizeObserver = new ResizeObserver(resize);
       resizeObserver.observe(container);
@@ -401,7 +424,7 @@ function mountOglBackground(container: HTMLDivElement, ogl: typeof Ogl) {
   return {
     setVisible,
     park() {
-      if (disposed || !canvas.hasAttribute("data-ready")) return false;
+      if (disposed) return false;
       setVisible(false);
       resizeObserver?.disconnect();
       host = null;
@@ -412,10 +435,12 @@ function mountOglBackground(container: HTMLDivElement, ogl: typeof Ogl) {
       if (disposed) return false;
       try {
         host = nextHost;
-        canvas.dataset.reused = "";
         nextHost.append(canvas);
         updateSize();
-        // The drawing buffer may have been cleared while detached.
+        elapsedPlayback = 0;
+        drawnLoop = 0;
+        time.value = 0;
+        setLoopOpacity(0);
         draw();
         if (disposed || renderer.gl.isContextLost()) {
           dispose();

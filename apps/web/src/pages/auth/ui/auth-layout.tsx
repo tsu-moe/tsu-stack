@@ -43,7 +43,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         aria-hidden="true"
         className="relative isolate my-3 me-3 hidden min-w-0 items-center overflow-hidden rounded-2xl ps-16 lg:flex xl:ps-26"
       >
-        <OglBackground reuseOnNavigation />
+        <OglBackground reuseOnNavigation snapshot="portrait" />
         <DashboardPreview alt="" className="w-[max(100%,min(80vw,135dvh))] shrink-0" />
       </div>
     </main>
