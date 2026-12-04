@@ -3,7 +3,7 @@
 import { useLocation } from "@tanstack/react-router";
 import { Hydrate } from "@tanstack/react-start";
 import { condition } from "@tanstack/react-start/hydration";
-import { Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { m } from "@tsu-stack/i18n/messages";
 import { Link } from "@tsu-stack/i18n/tanstack-start/components/link";
@@ -22,11 +22,7 @@ import { DesktopNav } from "./desktop-nav";
 import { HomeNavigationLink } from "./home-navigation-link";
 import { LocaleSwitcher } from "./locale-switcher";
 import { MobileNav } from "./mobile-nav";
-
-const UserDropdown = lazy(async () => {
-  const auth = await import("@/features/auth");
-  return { default: auth.UserDropdown };
-});
+import { NavbarUserDropdown, preloadNavbarUserDropdown } from "./navbar-user-dropdown";
 
 function subscribeDesktopNav(onChange: () => void) {
   const mediaQuery = window.matchMedia(desktopNavMediaQuery);
@@ -41,10 +37,14 @@ function matchesDesktopNav() {
 export function Navbar() {
   const topMarkerRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
-  const { data: user } = useNavbarUserQuery();
+  const { data: user, isPending: isUserPending } = useNavbarUserQuery();
   const pathname = useLocation({ select: (location) => location.pathname });
   const isDesktop = useSyncExternalStore(subscribeDesktopNav, matchesDesktopNav, () => false);
   const desktopHydration = condition(isDesktop || matchesDesktopNav());
+
+  useEffect(() => {
+    if (user) preloadNavbarUserDropdown();
+  }, [user]);
 
   useEffect(() => {
     const marker = topMarkerRef.current;
@@ -85,26 +85,26 @@ export function Navbar() {
           <div className="-me-2 flex items-center justify-end gap-1.5">
             <LocaleSwitcher />
             <ThemeSwitcher size="icon-sm" radius="full" />
-            {user ? (
-              isDesktop && (
-                <div className="hidden lg:flex">
-                  <Suspense fallback={<span aria-hidden="true" className="size-8 shrink-0" />}>
-                    <UserDropdown user={user} />
-                  </Suspense>
-                </div>
-              )
-            ) : (
-              <Button
-                className="hidden lg:inline-flex"
-                size="sm"
-                radius="full"
-                nativeLink
-                render={<Link to="/sign-in" preload="intent" />}
-              >
-                {m.navbar__get_started()}
-              </Button>
-            )}
-            <MobileNav key={pathname} user={user} />
+            {user
+              ? isDesktop && (
+                  <div className="hidden lg:flex">
+                    <Suspense fallback={<span aria-hidden="true" className="size-8 shrink-0" />}>
+                      <NavbarUserDropdown user={user} />
+                    </Suspense>
+                  </div>
+                )
+              : !isUserPending && (
+                  <Button
+                    className="hidden lg:inline-flex"
+                    size="sm"
+                    radius="full"
+                    nativeLink
+                    render={<Link to="/sign-in" preload="intent" />}
+                  >
+                    {m.navbar__get_started()}
+                  </Button>
+                )}
+            <MobileNav key={pathname} user={user} isUserPending={isUserPending} />
           </div>
         </div>
       </header>
