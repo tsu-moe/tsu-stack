@@ -114,7 +114,7 @@ export function MobileNav({ user, isUserPending }: { user: AuthQueryResult | und
               </ScrollAreaContent>
             </ScrollArea>
             <div>
-              <div className="mx-auto w-full max-w-6xl px-5 pt-3 pb-[max(--spacing(4),env(safe-area-inset-bottom,0px))] sm:px-8">
+              <div className="mx-auto w-full max-w-6xl px-5 pt-3 pb-[max(--spacing(5),env(safe-area-inset-bottom,0px))] sm:px-8 sm:pb-[max(--spacing(8),env(safe-area-inset-bottom,0px))]">
                 {user ? (
                   <Suspense fallback={accountPlaceholder}>
                     <NavbarUserDropdown user={user} trigger="profile" onSignOut={closeAndFocusTrigger} />
