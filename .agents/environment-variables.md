@@ -1,6 +1,6 @@
 # Environment variables
 
-Start with the [local example](../.env.local.example). Save overrides in gitignored `.env.local`. The [Varlock schema](../.env.schema) declares defaults, validation, and sensitivity. Exported variables take precedence over local files.
+Use guided CLI setup to generate `.env.local`, or follow the [manual setup instructions](../.github/README.md#environment-variables). The [Varlock schema](../.env.schema) declares defaults, validation, and sensitivity. Exported variables take precedence over local files.
 
 - Edit `.env.schema` and run `vp run env:types`. Tag application keys with `@tag(app)` so the loaders include them. Update the [configuration reference](../.github/README.md#environment-variables) when operators need to change a setting.
 - Read typed config from `varlock/env`. Keep database and Better Auth credentials sensitive and behind server-only imports. Browser code reads approved Varlock values. Vite exposes its built-in flags and leaves app config to Varlock. The schema validates the public `VITE_*` URLs before build or startup. The pinned Varlock patch withholds invalid URL values from diagnostics. In Vite config and prerender startup, read dynamic flags from Varlock's normalized `process.env` values.

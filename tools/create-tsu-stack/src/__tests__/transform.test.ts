@@ -91,7 +91,18 @@ describe("template identity transformation", () => {
     expect(readme).not.toContain("Template branding");
   });
 
-  it("renames the database in Varlock templates and generates schema-aware CI", async () => {
+  it("generates schema-aware CI for templates without an env example", async () => {
+    const root = await fixture();
+    await writeFile(join(root, ".env.schema"), "BETTER_AUTH_SECRET=\n");
+
+    await transformTemplate(root, input, template, "1.2.3");
+
+    const ci = await readFile(join(root, ".github/workflows/ci.yml"), "utf8");
+    expect(ci).toContain("run env:types");
+    expect(ci).not.toContain("packages/env");
+  });
+
+  it("renames the database in historical Varlock env examples", async () => {
     const root = await fixture();
     await writeFile(join(root, ".env.schema"), "BETTER_AUTH_SECRET=\n");
     await writeFile(
@@ -102,9 +113,6 @@ describe("template identity transformation", () => {
     await transformTemplate(root, input, template, "1.2.3");
 
     expect(await readFile(join(root, ".env.local.example"), "utf8")).toContain("/moon-garden");
-    const ci = await readFile(join(root, ".github/workflows/ci.yml"), "utf8");
-    expect(ci).toContain("run env:types");
-    expect(ci).not.toContain("packages/env");
   });
 
   it("rewrites the allowlisted project identity and records provenance", async () => {

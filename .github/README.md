@@ -37,15 +37,16 @@
   - [Keeping template changes](#keeping-template-changes)
   - [Database migrations](#database-migrations)
 - [Tech stack](#tech-stack)
+- [Environment variables](#environment-variables)
+  - [Required variables](#required-variables)
+  - [Manual local setup](#manual-local-setup)
+  - [Optional overrides](#optional-overrides)
 - [Deployment](#deployment)
   - [Coolify](#coolify)
   - [Cloudflare Workers](#cloudflare-workers)
     - [Git-based CI/CD](#git-based-cicd)
   - [Dokploy](#dokploy)
   - [Deploying to other platforms](#deploying-to-other-platforms)
-- [Environment variables](#environment-variables)
-  - [Server](#server)
-  - [Web](#web)
 - [Merged Worker architecture](#merged-worker-architecture)
   - [Resource usage](#resource-usage)
 - [Contributing](#contributing)
@@ -76,7 +77,7 @@ cd my-app
 vp run dev
 ```
 
-If you skip guided local setup, use the commands the CLI prints to prepare your environment and database.
+If you skip guided local setup, follow the steps the CLI prints to prepare your environment and database.
 
 Before publishing a generated app, set its public identity, review its legal copy, and configure the crawler preferences you want to publish. See [Project identity](../.agents/seo.md#project-identity) and [Public discovery](../.agents/seo.md#public-discovery-and-agents).
 
@@ -102,6 +103,39 @@ Run `vp run db:migrate:local` against disposable local D1. Use `vp run db:migrat
 | [Cloudflare D1](https://developers.cloudflare.com/d1/) | Serverless SQLite database bound directly to the Worker.                                                                                                                | Turso, hosted SQLite                                                               |
 | [Better Auth](https://better-auth.com/)                | Handles self-hosted authentication and OAuth providers.                                                                                                                 | Auth.js                                                                            |
 | [shadcn/ui](https://ui.shadcn.com/)                    | Provides accessible React components that you can customize.                                                                                                            | Chakra UI, Material UI, Mantine UI                                                 |
+
+## Environment variables
+
+The web app and API share the [Varlock schema](../.env.schema). Guided setup creates a gitignored `.env.local`. Exported variables override values in that file.
+
+### Required variables
+
+These requirements apply to the `cloudflare-d1` variant. The build and deploy commands manage `IS_BUILD`. Leave it out of `.env.local` and deployment settings.
+
+| Variable             | Local development              | Production runtime | Builds and tests   |
+| -------------------- | ------------------------------ | ------------------ | ------------------ |
+| `BETTER_AUTH_SECRET` | **Required**                   | **Required**       | Placeholder secret |
+| `VITE_SERVER_URL`    | `http://localhost:3000/server` | **Required**       | Local default      |
+| `VITE_WEB_URL`       | `http://localhost:3000`        | **Required**       | Local default      |
+
+Use the same public base URLs for the deployment build and runtime. Public URLs use HTTP or HTTPS and can include a mount path. Leave out credentials, query strings, and fragments.
+
+### Manual local setup
+
+If you skipped guided setup, create `.env.local` at the project root. D1 uses the `DB` binding in `apps/web/wrangler.jsonc`.
+
+1. Run `vp run auth:secret`. Set `BETTER_AUTH_SECRET` to the generated value. The secret must be at least 32 characters.
+2. Run `vp exec varlock load --agent` to validate your configuration.
+
+### Optional overrides
+
+| Variable                  | Default       | Purpose                                                                                            |
+| ------------------------- | ------------- | -------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                | `development` | Runtime mode. Accepts `development`, `production`, or `test`.                                      |
+| `VITE_IMGPROXY_URL`       | Unset         | Public imgproxy base URL. imgproxy is disabled when unset.                                         |
+| `VITE_IMGPROXY_SIGNATURE` | `_`           | Public imgproxy signature path segment. Accepts `_`, `insecure`, or a precomputed signature.       |
+| `ENABLE_OPEN_API_DOCS`    | `false`       | Publishes `/openapi.json` and `/docs` under the API base path. Match the build and runtime values. |
+| `SOURCE_COMMIT`           | `unknown`     | Commit SHA of the deployed build.                                                                  |
 
 ## Deployment
 
@@ -152,37 +186,6 @@ Cloudflare supplies the client IP in `CF-Connecting-IP`. Verify the trust bounda
 ### Local production preview
 
 Build with `vp run build`, then run `vp run preview` from `apps/web` to start the built Worker on port 4173. Pass `--port` to choose a different port. Use the same loopback URLs for the build and preview. Varlock loads preview values into local Worker bindings in memory. Use a disposable database.
-
-## Environment variables
-
-Continue to set `VITE_WEB_URL`, `VITE_SERVER_URL`, and optional `VITE_IMGPROXY_URL` under their existing names. Use HTTP or HTTPS base URLs with an optional mount path. Keep credentials, query strings, and fragments out of these URLs. `VITE_IMGPROXY_SIGNATURE` is public. Supply only a precomputed signature, `_`, or `insecure`.
-
-The [Varlock schema](../.env.schema) defines the project settings. Copy the [local example](../.env.local.example) to `.env.local`, run `vp run auth:secret`, and put the generated value in `BETTER_AUTH_SECRET`. Exported variables override local values.
-
-If you already have `packages/env/.env`, copy its settings into `.env.local`. Preserve your Better Auth secret. For Workers, also move settings from `apps/web/.dev.vars` and move that file out of the app before starting Vite. Start with a clean `apps/web/dist` directory to discard stale generated bindings. Use `vp exec varlock load --agent` to check the result.
-
-### Server
-
-For the Hono server, use the following environment variables:
-
-| Variable Name          | Required | Default Value | Description                                                                                             |
-| ---------------------- | -------- | ------------- | ------------------------------------------------------------------------------------------------------- |
-| `VITE_SERVER_URL`      | ✅       | -             | Base URL for the server. May also include a subpath if needed, ex: `https://example.com/server`.        |
-| `VITE_WEB_URL`         | ✅       | -             | Base URL for the web app. May also include a subpath if needed, ex: `https://example.com/web`.          |
-| `BETTER_AUTH_SECRET`   | ✅       | -             | Secret key for Better-Auth. Generate with `vp run auth:secret`.                                         |
-| `ENABLE_OPEN_API_DOCS` | ❌       | `false`       | Publishes `/openapi.json` and `/docs` under the API base path. Pass the same value to build and deploy. |
-
-### Web
-
-For the web app, use the following environment variables:
-
-| Variable Name             | Required | Default Value | Description                                                                                                                         |
-| ------------------------- | -------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `VITE_SERVER_URL`         | ✅       | -             | Base URL for the server. May also include a subpath if needed, ex: `https://example.com/server`.                                    |
-| `VITE_WEB_URL`            | ✅       | -             | Base URL for the web app. May also include a subpath if needed, ex: `https://example.com/web`.                                      |
-| `BETTER_AUTH_SECRET`      | ✅       | -             | Secret key for Better-Auth. Generate with `vp run auth:secret`.                                                                     |
-| `VITE_IMGPROXY_URL`       | ❌       | -             | URL for image optimization. You'll need to deploy your own [imgproxy](https://hub.docker.com/r/darthsim/imgproxy/) container first. |
-| `VITE_IMGPROXY_SIGNATURE` | ❌       | `_`           | imgproxy signature path segment. Use `insecure` or a precomputed signature if your imgproxy setup requires it.                      |
 
 ## Merged Worker architecture
 
