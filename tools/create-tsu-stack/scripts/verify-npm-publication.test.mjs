@@ -56,6 +56,25 @@ test("retries transient network failures", async () => {
   assert.equal(fetchCount, 2);
 });
 
+test("waits for npm to make a version visible after three minutes", async () => {
+  let elapsedMs = 0;
+  const result = await verifyNpmPublication({
+    fetchImpl: async () => {
+      if (elapsedMs < 180_000) return new Response("version not found", { status: 404 });
+      return Response.json(metadata);
+    },
+    log: { log() {}, warn() {} },
+    packageName: "create-tsu-stack",
+    sleep: async (milliseconds) => {
+      elapsedMs += milliseconds;
+    },
+    version: "1.2.3"
+  });
+
+  assert.deepEqual(result, metadata);
+  assert.equal(elapsedMs, 180_000);
+});
+
 test("fails when npm only returns a stale version or incomplete distribution metadata", async () => {
   const responses = [
     { ...metadata, version: "1.2.2" },
