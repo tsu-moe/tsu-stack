@@ -1,47 +1,57 @@
 # create-tsu-stack
 
-Create a [tsu-stack](https://github.com/tsu-moe/tsu-stack) project with interactive prompts or command-line flags.
+Create a TypeScript project with TanStack Start and a Hono API. Choose a template for Node.js or Cloudflare Workers.
 
-The CLI requires Node.js 22.18 or newer. Before running the generated app, check the [project's Node.js and Vite+ prerequisites](https://github.com/tsu-moe/tsu-stack#getting-started).
+## Quick start
+
+The CLI requires Node.js 22.18 or newer. Before installing project dependencies or running the app, check the template's [Node.js, Vite+, and pnpm requirements](https://github.com/tsu-moe/tsu-stack/blob/main/.github/README.md#prerequisites).
 
 ```bash
 npm create tsu-stack@latest my-app
-# or
-vpx create-tsu-stack@latest my-app
 ```
 
-The CLI asks where to create the project, what to name it, which package scope to use, and which variant to generate. It also asks whether to install dependencies, initialize Git, and set up a database. Use flags to provide the same answers in scripts.
+Choose a variant and whether to install dependencies, initialize Git, and set up the database. If you choose local setup, start the app after the CLI finishes.
 
 ```bash
-vpx create-tsu-stack@latest my-app \
-  --display-name "My App" \
-  --scope @my-app \
-  --variant cloudflare \
-  --install \
-  --git \
-  --setup none \
-  --yes
+cd my-app
+vp run dev
 ```
 
-`--yes` selects `separate`, installs dependencies, initializes Git, and skips database and cloud setup by default. Use `--dry-run` to see the resolved source commit and replay command without writing files or running setup commands.
+If you skip installation or database setup, follow the commands the CLI prints after generation. The generated project's `.github/README.md` covers setup and deployment for the selected variant.
 
-## Destinations and recovery
+## Choose a variant
 
-Use a new path, an empty directory, or `.` if the current directory is empty. In an interactive session, the CLI asks for a different path if the directory is occupied. In scripts, pass an explicit path and `--yes`. An occupied directory causes the command to fail. Run Cloudflare setup in a terminal so you can select the account.
+| Variant         | Deployment                               | Database      |
+| --------------- | ---------------------------------------- | ------------- |
+| `separate`      | Separate web app and Node.js API         | PostgreSQL    |
+| `merged`        | Web app and API in one Node.js app       | PostgreSQL    |
+| `cloudflare`    | Web app and API in one Cloudflare Worker | PostgreSQL    |
+| `cloudflare-d1` | Web app and API in one Cloudflare Worker | Cloudflare D1 |
 
-The CLI prepares files in a staging directory before it puts them in place. If copying into the current directory fails, the CLI prints the staging path and leaves the files it already copied. If installation, local setup, or Git initialization fails after the files are in place, the CLI prints the failed step, project path, and instructions for continuing. Setup preserves the local environment file and its auth secret on retry. Current templates use `.env.local`. Older refs use `packages/env/.env`.
+`--setup local` uses Docker for PostgreSQL or Wrangler for local D1. With `cloudflare-d1`, `--setup cloudflare` requires an interactive terminal. It creates or reuses a remote D1 database, writes the binding to `apps/web/wrangler.jsonc`, and applies remote migrations.
 
-## Variants
+## Run in a script
 
-- `separate` uses `main` to run the TanStack Start web app and Hono API as separate applications. The API runs on Node.js.
-- `merged` uses `variant/merged` to run the web app and API in one Node.js app.
-- `cloudflare` uses `variant/merged-cloudflare` to run the web app and API in one Cloudflare Worker with PostgreSQL.
-- `cloudflare-d1` uses `variant/merged-cloudflare-d1` to run the web app and API in one Cloudflare Worker with D1.
+Pass a destination and `--yes` to skip project prompts. With `npm create`, put generator flags after `--`. The first `--yes` answers npm's package installation prompt.
 
-For `cloudflare-d1`, `--setup local` creates the environment file and runs local D1 migrations through Wrangler without Docker. For remote setup, `--setup cloudflare` signs in through Wrangler and creates a remote D1 database named after your project. It writes the binding to `apps/web/wrangler.jsonc` and applies remote migrations. The other variants use Docker and PostgreSQL for guided local setup.
+```bash
+npm create --yes tsu-stack@latest my-app -- --variant cloudflare-d1 --yes --dry-run
+```
 
-Check `.tsu-stack.jsonc` for the inputs, source branch, exact commit SHA, and replay command. The generator removes its own package, its maintainer documentation, and the template lockfile from the generated project.
+`--dry-run` resolves the template commit and prints the replay command without creating the project or running setup. Remove `--dry-run` to generate the project. The generated `.tsu-stack.jsonc` records the inputs, source branch, commit, and replay command. Use `--ref <sha>` to reuse the same template revision.
 
-If you use `--no-install`, run `vp install` in the project and commit `pnpm-lock.yaml` before the first CI run. CI uses `--frozen-lockfile`.
+With the generator's `--yes`, the defaults are `separate`, dependency installation, Git initialization, and `--setup none`. Use `--display-name` and `--scope` to override the names derived from the destination. If you pass `--no-install`, run `vp install` in the generated project and commit `pnpm-lock.yaml` before the first CI run.
 
-Run `vpx create-tsu-stack@latest --help` to list the flags. For CLI development and releases, see the [CLI maintainer guide](MAINTAINING.md).
+```bash
+npx create-tsu-stack@latest --help
+```
+
+## Recover from a failed run
+
+Choose a new or empty destination. Use `.` for an empty current directory. If the destination contains files, interactive mode asks you to choose another path and `--yes` exits with an error.
+
+If a step fails after generation, follow the recovery commands the CLI prints for the generated project. If copying into the current directory fails, the CLI prints the staging path and keeps the files it already copied.
+
+## Support
+
+Report CLI bugs in [tsu-stack issues](https://github.com/tsu-moe/tsu-stack/issues). For CLI development and release instructions, see the [maintainer guide](https://github.com/tsu-moe/tsu-stack/blob/main/tools/create-tsu-stack/MAINTAINING.md).
