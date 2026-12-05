@@ -11,7 +11,7 @@ export function changeDirectoryCommand(directory: string, platform = process.pla
 export function buildNextSteps(input: NextStepsInput, platform = process.platform, varlock = false): string {
   const copy = platform === "win32" ? "Copy-Item" : "cp";
   const createEnv = varlock
-    ? [`${copy} .env.local.example .env.local`, "vp run auth:secret", "# Set BETTER_AUTH_SECRET in .env.local."]
+    ? ["# Set up .env.local as described in .github/README.md#environment-variables."]
     : [`${copy} packages/env/.env.example packages/env/.env`];
   const commands = [
     ...(input.projectDirectory === "." ? [] : [changeDirectoryCommand(input.projectDirectory, platform)]),
