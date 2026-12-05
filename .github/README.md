@@ -38,6 +38,10 @@
   - [Running PostgreSQL variants with Docker locally](#running-postgresql-variants-with-docker-locally)
   - [Database migrations](#database-migrations)
 - [Tech stack](#tech-stack)
+- [Environment variables](#environment-variables)
+  - [Required variables](#required-variables)
+  - [Manual local setup](#manual-local-setup)
+  - [Optional overrides](#optional-overrides)
 - [Deployment](#deployment)
   - [Coolify](#coolify)
     - [Option 1: separate Dockerfiles](#option-1-separate-dockerfiles)
@@ -48,9 +52,6 @@
     - [Git-based CI/CD](#git-based-cicd)
   - [Dokploy](#dokploy)
   - [Deploying to other platforms](#deploying-to-other-platforms)
-- [Environment variables](#environment-variables)
-  - [Server](#server)
-  - [Web](#web)
 - [Contributing](#contributing)
 - [Acknowledgements](#acknowledgements)
 - [License](#license)
@@ -79,7 +80,7 @@ cd my-app
 vp run dev
 ```
 
-If you skip guided local setup, use the commands the CLI prints to prepare your environment and database.
+If you skip guided local setup, follow the steps the CLI prints to prepare your environment and database.
 
 Before publishing a generated app, set its public identity, review its legal copy, and configure the crawler preferences you want to publish. See [Project identity](../.agents/seo.md#project-identity) and [Public discovery](../.agents/seo.md#public-discovery-and-agents).
 
@@ -122,6 +123,42 @@ Verify the target before applying migrations. For PostgreSQL, check the effectiv
 | [Better Auth](https://better-auth.com/)       | Handles self-hosted authentication and OAuth providers.                                                                                                                                               | Auth.js                                                                            |
 | [Docker](https://www.docker.com/)             | Runs containers for local development and deployment.                                                                                                                                                 | Podman                                                                             |
 | [shadcn/ui](https://ui.shadcn.com/)           | Provides accessible React components that you can customize.                                                                                                                                          | Chakra UI, Material UI, Mantine UI                                                 |
+
+## Environment variables
+
+The web app and API share the [Varlock schema](../.env.schema). Guided setup creates a gitignored `.env.local`. Exported variables override values in that file.
+
+### Required variables
+
+These requirements apply to the `separate` variant. The build and startup commands manage `IS_BUILD`. Leave it out of `.env.local` and deployment settings.
+
+| Variable             | Local development              | Production runtime | Builds and tests   |
+| -------------------- | ------------------------------ | ------------------ | ------------------ |
+| `DATABASE_URL`       | **Required**                   | **Required**       | Loopback URL       |
+| `BETTER_AUTH_SECRET` | **Required**                   | **Required**       | Placeholder secret |
+| `VITE_SERVER_URL`    | `http://localhost:5000/server` | **Required**       | Local default      |
+| `VITE_WEB_URL`       | `http://localhost:3000/web`    | **Required**       | Local default      |
+
+Use the same public base URLs for the deployment build and runtime. Public URLs use HTTP or HTTPS and can include a mount path. Leave out credentials, query strings, and fragments.
+
+### Manual local setup
+
+If you skipped guided setup, create `.env.local` at the project root.
+
+1. Set `DATABASE_URL` to your PostgreSQL connection URL. With the bundled database, use `postgresql://postgres:changeme@localhost:5432/<database-name>`. Match `<database-name>` to `POSTGRES_DB` in the [development Compose file](../packages/db/docker-compose.dev.yaml).
+2. Run `vp run auth:secret`. Set `BETTER_AUTH_SECRET` to the generated value. The secret must be at least 32 characters.
+3. Run `vp exec varlock load --agent` to validate your configuration.
+
+### Optional overrides
+
+| Variable                      | Default       | Purpose                                                                                            |
+| ----------------------------- | ------------- | -------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                    | `development` | Runtime mode. Accepts `development`, `production`, or `test`.                                      |
+| `BETTER_AUTH_TRUSTED_PROXIES` | Unset         | Comma-separated IP addresses or CIDR ranges for proxies that append `X-Forwarded-For`.             |
+| `VITE_IMGPROXY_URL`           | Unset         | Public imgproxy base URL. imgproxy is disabled when unset.                                         |
+| `VITE_IMGPROXY_SIGNATURE`     | `_`           | Public imgproxy signature path segment. Accepts `_`, `insecure`, or a precomputed signature.       |
+| `ENABLE_OPEN_API_DOCS`        | `false`       | Publishes `/openapi.json` and `/docs` under the API base path. Match the build and runtime values. |
+| `SOURCE_COMMIT`               | `unknown`     | Commit SHA of the deployed build.                                                                  |
 
 ## Deployment
 
@@ -219,36 +256,6 @@ Varlock supplies disposable credentials during Docker builds and validates produ
 The TanStack Start web app uses [Nitro](https://nitro.build). To deploy to a platform such as Cloudflare Workers, Vercel, AWS Lambda, or Deno Deploy, set its Nitro preset in `apps/web/vite.config.ts`. See the [Nitro deployment targets](https://nitro.build/deploy).
 
 Run the standalone API in `apps/server` on Node.js, such as in a container, on a virtual server, or on a Node.js serverless platform. For Cloudflare Workers, use a Worker variant.
-
-## Environment variables
-
-Continue to set `VITE_WEB_URL`, `VITE_SERVER_URL`, and optional `VITE_IMGPROXY_URL` under their existing names. Use HTTP or HTTPS base URLs with an optional mount path. Keep credentials, query strings, and fragments out of these URLs. `VITE_IMGPROXY_SIGNATURE` is public. Supply only a precomputed signature, `_`, or `insecure`.
-
-The [Varlock schema](../.env.schema) defines the project settings. Copy the [local example](../.env.local.example) to `.env.local`, run `vp run auth:secret`, and put the generated value in `BETTER_AUTH_SECRET`. Exported variables override local values.
-
-If you already have `packages/env/.env`, copy its settings into `.env.local`. Preserve your database URL and Better Auth secret. For Workers, also move settings from `apps/web/.dev.vars` and move that file out of the app before starting Vite. Use `vp exec varlock load --agent` to check the result.
-
-### Server
-
-| Variable                      | Required           | Default | Description                                                                                                                  |
-| ----------------------------- | ------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `VITE_SERVER_URL`             | Yes                | -       | API base URL, including any subpath, such as `https://example.com/server`.                                                   |
-| `VITE_WEB_URL`                | Yes                | -       | Web app base URL, including any subpath, such as `https://example.com/web`.                                                  |
-| `BETTER_AUTH_SECRET`          | Yes                | -       | Shared production secret for the web app and API. Generate it with `vp run auth:secret`.                                     |
-| `BETTER_AUTH_TRUSTED_PROXIES` | No                 | -       | Exact IPs or narrow CIDRs of proxies that append `X-Forwarded-For`, separated by commas. Leave empty for direct connections. |
-| `DATABASE_URL`                | Yes for PostgreSQL | -       | PostgreSQL connection string.                                                                                                |
-| `ENABLE_OPEN_API_DOCS`        | No                 | `false` | Publishes `/openapi.json` and `/docs` under the API base path. Use the same value when building the web app.                 |
-
-### Web
-
-| Variable                  | Required           | Default | Description                                                                                            |
-| ------------------------- | ------------------ | ------- | ------------------------------------------------------------------------------------------------------ |
-| `VITE_SERVER_URL`         | Yes                | -       | API base URL, including any subpath, such as `https://example.com/server`.                             |
-| `VITE_WEB_URL`            | Yes                | -       | Web app base URL, including any subpath, such as `https://example.com/web`.                            |
-| `BETTER_AUTH_SECRET`      | Yes                | -       | Use the same Better Auth secret as the API.                                                            |
-| `DATABASE_URL`            | Yes for PostgreSQL | -       | PostgreSQL connection string.                                                                          |
-| `VITE_IMGPROXY_URL`       | No                 | -       | URL of your [imgproxy](https://hub.docker.com/r/darthsim/imgproxy/) container for image optimization.  |
-| `VITE_IMGPROXY_SIGNATURE` | No                 | `_`     | imgproxy signature path segment. If your setup requires it, use `insecure` or a precomputed signature. |
 
 ## Contributing
 

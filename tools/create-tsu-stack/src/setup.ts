@@ -43,7 +43,16 @@ export async function createLocalEnvironment(projectRoot: string, input: Project
     : join(projectRoot, "packages", "env", ".env.example");
   const envPath = varlock ? join(projectRoot, ".env.local") : join(projectRoot, "packages", "env", ".env");
   if (await pathExists(envPath)) return;
-  const content = await readFile(examplePath, "utf8");
+  let content: string;
+  if (varlock && !(await pathExists(examplePath))) {
+    const database =
+      input.variant === "cloudflare-d1"
+        ? ""
+        : `DATABASE_URL="postgresql://postgres:changeme@localhost:5432/${input.projectName}"\n`;
+    content = `${database}BETTER_AUTH_SECRET=\n`;
+  } else {
+    content = await readFile(examplePath, "utf8");
+  }
   const secret = randomBytes(32).toString("base64url");
   const serverUrl = input.variant === "separate" ? "http://localhost:5000/server" : "http://localhost:3000/web/server";
   const localValues = varlock
