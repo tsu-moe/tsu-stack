@@ -11,8 +11,8 @@ function formatError(error) {
 }
 
 export async function verifyNpmPublication({
-  attempts = 12,
-  delayMs = 10_000,
+  attempts = 21,
+  delayMs = 30_000,
   fetchImpl = fetch,
   log = console,
   now = Date.now,
