@@ -17,11 +17,11 @@ import { type RequestLogger } from "@tsu-stack/logger/server";
 import { serverConfig } from "#@/config/server.config";
 import { rpcBasePath } from "#@/http/config/orpc-paths.config";
 import { createOpenApiReferenceConfig } from "#@/orpc/config/openapi-reference.config";
-import { ERROR_STATUS_MAP } from "#@/orpc/constants/error-status.constant";
+import { ERROR_STATUSES } from "#@/orpc/constants/error-status.constant";
 
 export function createOrpcHandlers() {
   const openApiHandler = new OpenAPIHandler(appRouter, {
-    errorStatusMap: ERROR_STATUS_MAP,
+    errorStatuses: ERROR_STATUSES,
     interceptors: [
       (options) => {
         const { context, path, procedure } = options;
@@ -49,7 +49,7 @@ export function createOrpcHandlers() {
   });
 
   const rpcHandler = new RPCHandler(appRouter, {
-    errorStatusMap: ERROR_STATUS_MAP,
+    errorStatuses: ERROR_STATUSES,
     interceptors: [
       (options) => {
         options.context.logger.set({
@@ -69,7 +69,7 @@ export function createOrpcHandlers() {
 function recordProcedureError(logger: RequestLogger, handler: "openapi" | "rpc", error: unknown) {
   logger.set({ handler });
   if (error instanceof ORPCError) {
-    const status = Object.hasOwn(ERROR_STATUS_MAP, error.code) ? (ERROR_STATUS_MAP[error.code] ?? 500) : 500;
+    const status = Object.hasOwn(ERROR_STATUSES, error.code) ? (ERROR_STATUSES[error.code] ?? 500) : 500;
     if (status < 500) {
       logger.set({ failure: { code: error.code } });
       return;

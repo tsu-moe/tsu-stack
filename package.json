@@ -49,7 +49,7 @@
       "@commitlint/config-conventional"
     ]
   },
-  "packageManager": "pnpm@12.24.0",
+  "packageManager": "pnpm@12.28.0",
   "intent": {
     "skills": [
       "@tanstack/*",

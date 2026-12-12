@@ -32,7 +32,7 @@ function switchThemeWithTransitionsSuppressed(updateTheme: () => void) {
   try {
     flushSync(updateTheme);
     // Commit the new styles while motion is suppressed so restoring it cannot start a transition.
-    void root.offsetWidth;
+    root.getBoundingClientRect();
   } finally {
     root.removeAttribute("data-theme-switching");
   }
