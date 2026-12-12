@@ -63,12 +63,13 @@ export function honoLoggerMiddleware(options: HonoLoggerMiddlewareOptions = {}):
     context.header(requestIdOptions.headerName ?? REQUEST_ID_HEADER, requestId);
     const rawPath = context.req.path;
     const selected = shouldLog(rawPath, include, exclude);
+    const matchedPath = routePath(context, -1);
 
     const middleware = createMiddlewareLogger({
       ...evlogOptions,
       exclude: selected ? undefined : ["**"],
       method: raw.method,
-      path: routePath(context, -1) || "unmatched",
+      path: matchedPath || "unmatched",
       requestId,
       headers: { [REQUEST_ID_HEADER.toLowerCase()]: requestId },
       waitUntil: evlogOptions.waitUntil ?? honoWaitUntil(context),
@@ -97,8 +98,8 @@ export function honoLoggerMiddleware(options: HonoLoggerMiddlewareOptions = {}):
     }
 
     const response = context.res;
-    const route = logger.getContext().route ?? routePath(context);
-    if (route && route !== "*") logSafely(() => logger.set({ path: route, route }));
+    const route = logger.getContext().route ?? matchedPath;
+    if (route && route !== "*" && route !== "/*") logSafely(() => logger.set({ path: route, route }));
     if (context.error && response.status >= 500) scoped.error(context.error);
     try {
       const updated = await middleware.finishResponse(response);
