@@ -41,18 +41,32 @@ export function SetupTerminalOutput({
         return (
           <div key={fullText} data-slot="setup-terminal-line" className="flex items-baseline gap-2 font-mono text-sm">
             <span aria-hidden="true" className="w-3 shrink-0 text-muted-foreground">
-              <span className={cn(promptChanged && "motion-safe:hidden")}>{line.prompt}</span>
+              <span
+                className={cn(
+                  promptChanged && "motion-safe:hidden",
+                  line.prompt === "✓" &&
+                    "inline-block text-emerald-700 motion-safe:animate-in motion-safe:duration-200 motion-safe:zoom-in-50 motion-safe:fade-in dark:text-emerald-400"
+                )}
+              >
+                {line.prompt}
+              </span>
               {promptChanged && (
                 <span data-slot={spinner ? "setup-terminal-spinner" : undefined} className="motion-reduce:hidden">
                   {spinner ?? prompt}
                 </span>
               )}
             </span>
-            <pre className="relative min-w-0 wrap-anywhere whitespace-pre-wrap">
+            <pre className="relative min-w-0 flex-1 wrap-anywhere whitespace-pre-wrap">
               <code>
                 <span className={cn(!showFullText && "motion-safe:opacity-0")}>{fullText}</span>
                 {!showFullText && cue && (
-                  <span aria-hidden="true" className="absolute inset-0 motion-reduce:hidden">
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute inset-0 motion-reduce:hidden",
+                      typing && "after:absolute after:ml-px after:h-[1lh] after:w-px after:bg-current"
+                    )}
+                  >
                     {shownText}
                   </span>
                 )}
