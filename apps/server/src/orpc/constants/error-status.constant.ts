@@ -1,3 +1,3 @@
-import { COMMON_ERROR_STATUS_MAP } from "@orpc/server";
+import { COMMON_ERROR_STATUSES } from "@orpc/server";
 
-export const ERROR_STATUS_MAP: Record<string, number> = { ...COMMON_ERROR_STATUS_MAP, SERVICE_UNAVAILABLE: 503 };
+export const ERROR_STATUSES: Record<string, number> = { ...COMMON_ERROR_STATUSES, SERVICE_UNAVAILABLE: 503 };

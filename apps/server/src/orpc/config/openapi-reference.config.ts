@@ -11,7 +11,7 @@ import { appRouter } from "@tsu-stack/api/server";
 import { createAuth } from "@tsu-stack/auth";
 
 import { serverConfig } from "#@/config/server.config";
-import { ERROR_STATUS_MAP } from "#@/orpc/constants/error-status.constant";
+import { ERROR_STATUSES } from "#@/orpc/constants/error-status.constant";
 
 const openApiGenerator = new OpenAPIGenerator({
   converters: [new ZodToJsonSchemaConverter()]
@@ -47,7 +47,7 @@ export async function generateOpenApiSpec(): Promise<OpenAPIDocument<"3.1.1">> {
 
   return openApiGenerator.generate(appRouter, {
     version: "3.1.1",
-    errorStatusMap: ERROR_STATUS_MAP,
+    errorStatuses: ERROR_STATUSES,
     base: {
       components: {
         securitySchemes: {
