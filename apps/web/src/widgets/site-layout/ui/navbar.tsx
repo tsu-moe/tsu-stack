@@ -47,8 +47,6 @@ export function Navbar() {
   const desktopHydration = condition(isDesktop || matchesDesktopNav());
   const controlsFadeState = controlsFadeSettled ? "settled" : isDesktop && showDesktopControls ? "entering" : undefined;
 
-  if (user && !controlsFadeSettled) setControlsFadeSettled(true);
-
   useEffect(() => {
     if (user) preloadNavbarUserDropdown();
   }, [user]);
