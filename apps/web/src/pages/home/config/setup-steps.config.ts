@@ -66,7 +66,27 @@ export const setupSteps: readonly {
     command: scaffoldCommand,
     title: m.home_page__setup_cli,
     description: m.home_page__setup_cli_description,
-    lines: [{ text: scaffoldCommand, from: 0.04, typeUntil: 0.7, prompt: "$" }]
+    lines: [
+      { text: scaffoldCommand, from: 0.02, typeUntil: 0.31, prompt: "$" },
+      {
+        text: m.home_page__setup_cli_generated,
+        from: 0.54,
+        prompt: "✓",
+        before: [{ text: m.home_page__setup_cli_generating, from: 0.36, prompt: "spinner" }]
+      },
+      {
+        text: m.home_page__setup_cli_installed,
+        from: 0.79,
+        prompt: "✓",
+        before: [{ text: m.home_page__setup_cli_installing, from: 0.54, prompt: "spinner" }]
+      },
+      {
+        text: m.home_page__setup_cli_database_ready,
+        from: 0.98,
+        prompt: "✓",
+        before: [{ text: m.home_page__setup_cli_setting_up_database, from: 0.79, prompt: "spinner" }]
+      }
+    ]
   },
   {
     id: "stack",
