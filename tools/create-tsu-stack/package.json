@@ -42,19 +42,19 @@
     "test:unit": "vp test && node --test scripts/release-state.test.mjs scripts/verify-npm-publication.test.mjs"
   },
   "dependencies": {
-    "oxfmt": "0.82.0"
+    "oxfmt": "0.83.0"
   },
   "devDependencies": {
     "@clack/prompts": "1.9.0",
     "@tsu-stack/vite-plus": "workspace:*",
     "@types/fs-extra": "11.0.4",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "bumpp": "12.3.0",
     "changelogithub": "15.0.5",
     "execa": "10.2.1",
     "fs-extra": "11.4.1",
     "publint": "0.3.25",
-    "tar": "8.1.5",
+    "tar": "8.1.8",
     "typescript": "7.0.2",
     "validate-npm-package-name": "8.0.0",
     "vite": "catalog:",
