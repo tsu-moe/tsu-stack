@@ -7,7 +7,7 @@
     "test:unit": "vp test"
   },
   "dependencies": {
-    "oxc-parser": "0.162.0",
+    "oxc-parser": "0.163.0",
     "oxc-resolver": "11.25.0"
   },
   "devDependencies": {
