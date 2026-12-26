@@ -5,10 +5,7 @@ type BaseFormatOptionsInput = {
   sortTailwindcss?: boolean;
 };
 
-export function getBaseFormatOptions({
-  scope = "@tsu-stack",
-  sortTailwindcss = true
-}: BaseFormatOptionsInput = {}): FormatConfig {
+export function getBaseFormatOptions({ scope = "@tsu-stack", sortTailwindcss = true }: BaseFormatOptionsInput = {}) {
   return {
     printWidth: 120,
     sortImports: {
@@ -64,5 +61,5 @@ export function getBaseFormatOptions({
         }
       : false,
     trailingComma: "none"
-  };
+  } satisfies FormatConfig;
 }
