@@ -7,8 +7,8 @@
     "test:unit": "vp test"
   },
   "dependencies": {
-    "oxc-parser": "0.164.0",
-    "oxc-resolver": "11.25.0"
+    "oxc-parser": "0.165.1",
+    "oxc-resolver": "11.25.1"
   },
   "devDependencies": {
     "@tsu-stack/tsconfig": "workspace:*",
